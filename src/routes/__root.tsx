@@ -102,8 +102,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:site", content: "@Lovable" },
       { name: "twitter:title", content: "IsaHaven — hogar de IsaBot 💕" },
       { name: "twitter:description", content: "IsaHaven: el hogar digital de herramientas, IA y comunidad, con IsaBot." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/o4Wm35ZJYUgQGUPBeJ7N4IvQh962/social-images/social-1784520592093-Gemini_Generated_Image_.webp" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/o4Wm35ZJYUgQGUPBeJ7N4IvQh962/social-images/social-1784520592093-Gemini_Generated_Image_.webp" },
     ],
     links: [
       {

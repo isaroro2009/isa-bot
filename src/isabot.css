@@ -7519,9 +7519,8 @@ body.tool-workspace-active .chat-container.tool-workspace-mode {
   width: min(30vw, 330px);
   max-height: 88%;
   object-fit: contain;
-  border-radius: 50%;
-  filter: saturate(.78) contrast(1.04) drop-shadow(0 24px 44px color-mix(in oklab, var(--haven-purple) 28%, transparent));
-  mask-image: linear-gradient(to bottom, black 72%, transparent 100%);
+  border-radius: 0;
+  filter: drop-shadow(0 24px 44px color-mix(in oklab, var(--haven-purple) 28%, transparent));
 }
 
 .haven-stream-catalog { position: relative; z-index: 4; margin-top: -68px; display: grid; gap: 42px; background: var(--haven-night) !important; }
@@ -7602,7 +7601,7 @@ body.tool-workspace-active .chat-container.tool-workspace-mode {
   .haven-stream-hero-copy { width: 100%; }
   .haven-stream-hero h1 { font-size: clamp(3.2rem, 16vw, 5rem); }
   .haven-stream-intro { max-width: 92%; font-size: .9rem; }
-  .haven-stream-mascot { width: min(66vw, 300px); right: -8%; bottom: 130px; opacity: .52; }
+  .haven-stream-mascot { width: 100px; height: 155px; right: 20px; top: 12px; bottom: auto; opacity: 1; }
   .haven-stream-actions { gap: 8px; }
   .haven-stream-actions > * { flex: 1 1 145px; padding-inline: 14px !important; }
   .haven-stream-catalog { margin-top: -42px; gap: 29px; }
