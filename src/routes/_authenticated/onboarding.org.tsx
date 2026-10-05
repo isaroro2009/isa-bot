@@ -4,6 +4,14 @@ import { useServerFn } from "@tanstack/react-start";
 import { createOrganization, checkSlugAvailable } from "@/lib/organizations.functions";
 
 export const Route = createFileRoute("/_authenticated/onboarding/org")({
+  head: () => ({ meta: [
+    { title: "Crear equipo — IsaHaven" },
+    { name: "description", content: "Crea el espacio de tu empresa y personaliza su asistente en IsaHaven." },
+    { property: "og:title", content: "Crear equipo — IsaHaven" },
+    { property: "og:description", content: "Un nuevo espacio para tu empresa y su asistente en IsaHaven." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: OnboardingOrg,
 });
 

@@ -4,6 +4,14 @@ import { useServerFn } from "@tanstack/react-start";
 import { getOrgBySlug } from "@/lib/organizations.functions";
 
 export const Route = createFileRoute("/_authenticated/e/$slug/")({
+  head: () => ({ meta: [
+    { title: "Espacio de equipo — IsaHaven" },
+    { name: "description", content: "El espacio de tu equipo y su asistente en IsaHaven." },
+    { property: "og:title", content: "Espacio de equipo — IsaHaven" },
+    { property: "og:description", content: "Colabora con tu equipo y su asistente en IsaHaven." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: OrgHome,
 });
 

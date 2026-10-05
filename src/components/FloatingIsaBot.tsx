@@ -69,6 +69,7 @@ export function FloatingIsaBot() {
     setPosition(bounded(event.clientX - current.x, event.clientY - current.y));
   };
   const stopDrag = () => {
+    if (!drag.current) return;
     suppressClick.current = drag.current?.moved ?? false;
     drag.current = null;
     setWalking(false);
