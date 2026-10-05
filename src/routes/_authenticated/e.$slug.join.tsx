@@ -4,6 +4,14 @@ import { useServerFn } from "@tanstack/react-start";
 import { acceptOrgInvite } from "@/lib/orgMembers.functions";
 
 export const Route = createFileRoute("/_authenticated/e/$slug/join")({
+  head: () => ({ meta: [
+    { title: "Unirse a un equipo — IsaHaven" },
+    { name: "description", content: "Acepta tu invitación y únete a tu equipo en IsaHaven." },
+    { property: "og:title", content: "Unirse a un equipo — IsaHaven" },
+    { property: "og:description", content: "Acepta tu invitación al espacio de equipo de IsaHaven." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   validateSearch: (s: Record<string, unknown>) => ({ token: (s.token as string) ?? "" }),
   component: JoinOrg,
 });

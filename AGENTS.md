@@ -10,4 +10,5 @@
 <!-- LOVABLE:END -->
 
 - The authenticated root opens with a streaming-style IsaHaven catalog; the existing chat becomes visible through its dedicated action so tool and conversation logic stay isolated.
-- Import the same project-owned mascot asset pointer for the catalog, floating assistant, face, and chat variants to avoid stale cross-project asset references after migration.
+- Use the project-owned official mascot for catalog and face; derive chat illustrations and layered animation assets from it to preserve identity without cross-project references.
+- Assign the ten chat illustrations by creation order independently of pin sorting; keep mascot movement and expression state isolated in FloatingIsaBot so dragging never changes chat state.

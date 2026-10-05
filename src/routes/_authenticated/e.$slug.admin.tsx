@@ -9,6 +9,14 @@ import {
 } from "@/lib/orgMembers.functions";
 
 export const Route = createFileRoute("/_authenticated/e/$slug/admin")({
+  head: () => ({ meta: [
+    { title: "Administrar equipo — IsaHaven" },
+    { name: "description", content: "Administra los miembros y la identidad de tu equipo en IsaHaven." },
+    { property: "og:title", content: "Administrar equipo — IsaHaven" },
+    { property: "og:description", content: "Gestiona tu equipo y su identidad en IsaHaven." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: OrgAdmin,
 });
 
