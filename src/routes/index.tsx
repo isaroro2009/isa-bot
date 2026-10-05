@@ -784,8 +784,8 @@ function ChatListItem({
           onBlur={() => { onRename(name.trim()); setEditing(false); }}
         />
       ) : (
-        <MascotVariant id={chat.id} size={34} />
-        <span className="chat-title">{chat.pinned ? "📌 " : ""}{displayName}</span>
+        <><MascotVariant id={chat.id} size={34} />
+        <span className="chat-title">{chat.pinned ? "📌 " : ""}{displayName}</span></>
       )}
       <span className="chat-actions" onClick={(e) => e.stopPropagation()}>
         <button title={chat.pinned ? "Desfijar" : "Fijar"} onClick={onTogglePin}>{chat.pinned ? "📍" : "📌"}</button>
