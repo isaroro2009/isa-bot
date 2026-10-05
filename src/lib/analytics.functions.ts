@@ -136,18 +136,12 @@ export const getAdminMetrics = createServerFn({ method: "GET" })
         .gte("created_at", since7),
     ]);
 
-    // Active users today (auth listUsers via last_sign_in_at)
-    let activeToday = 0;
-    try {
-      const { data: usersList } = await supabaseAdmin.auth.admin.listUsers({
-        perPage: 500,
-      });
-      activeToday = (usersList?.users ?? []).filter(
-        (u) =>
-          u.last_sign_in_at &&
-          new Date(u.last_sign_in_at).getTime() >= startOfToday.getTime(),
-      ).length;
-    } catch {}
+    // Count daily activity from persisted heartbeats, not capped auth sign-in lists.
+    const { count: activeToday, error: activeError } = await context.supabase
+      .from("profiles")
+      .select("id", { count: "exact", head: true })
+      .gte("last_active_at", startOfToday.toISOString());
+    if (activeError) throw activeError;
 
     const messagesByDay = bucketByDay(
       (events14 ?? []).filter((e) => e.event_type === "message_sent"),
@@ -234,7 +228,7 @@ export const getAdminMetrics = createServerFn({ method: "GET" })
     return {
       kpis: {
         totalUsers: totalUsers ?? 0,
-        activeToday,
+        activeToday: activeToday ?? 0,
         messagesToday: messagesToday ?? 0,
         premiumUsers: premiumUsers ?? 0,
         premiumConversion:

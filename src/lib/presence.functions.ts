@@ -7,10 +7,11 @@ export const heartbeat = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     const now = new Date().toISOString();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await (context.supabase as any)
+    const { error } = await context.supabase
       .from("profiles")
       .update({ last_seen_at: now, last_active_at: now })
       .eq("id", context.userId);
+    if (error) throw error;
 
     return { ok: true };
   });
@@ -33,14 +34,20 @@ export const getPresence = createServerFn({ method: "GET" })
     if (roleErr) throw new Error("No se pudo verificar el rol");
     if (!isAdmin) throw new Error("Forbidden: se requiere rol admin");
 
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data } = await supabaseAdmin
+    const threshold = Date.now() - 5 * 60 * 1000;
+    const [{ data, error }, { count: online, error: countError }] = await Promise.all([
+      context.supabase
       .from("profiles")
       .select("id, display_name, email, last_seen_at")
       .order("last_seen_at", { ascending: false, nullsFirst: false })
-      .limit(30);
+      .limit(30),
+      context.supabase.from("profiles")
+        .select("id", { count: "exact", head: true })
+        .gte("last_seen_at", new Date(threshold).toISOString()),
+    ]);
+    if (error) throw error;
+    if (countError) throw countError;
 
-    const threshold = Date.now() - 5 * 60 * 1000;
     const users = (data ?? []).map((p) => ({
       id: p.id,
       name: p.display_name || (p.email ?? "").split("@")[0] || "Anónima",
@@ -48,5 +55,5 @@ export const getPresence = createServerFn({ method: "GET" })
       last_seen_at: p.last_seen_at ?? null,
       online: !!p.last_seen_at && new Date(p.last_seen_at).getTime() >= threshold,
     }));
-    return { online: users.filter((u) => u.online).length, users };
+    return { online: online ?? 0, users };
   });

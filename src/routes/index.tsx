@@ -170,7 +170,7 @@ const KawaiiRobot = () => (
 );
 
 // ─────────── Mascota Virtual: IsaBot interactiva ───────────
-import isabotMascot from "@/assets/isabot-mascot.png.asset.json";
+import isabotMascot from "@/assets/isabot-mascot-current.png.asset.json";
 import accGlasses from "@/assets/acc-glasses.png.asset.json";
 import accCap from "@/assets/acc-cap.png.asset.json";
 import accBrush from "@/assets/acc-brush.png.asset.json";
@@ -2675,7 +2675,7 @@ ${rows}
                   key={c.id}
                   chat={c}
                   active={c.id === currentChatId}
-                  onOpen={() => { setCurrentChatId(c.id); setSidebarOpen(false); }}
+                  onOpen={() => { if (needAuth()) return; setCurrentChatId(c.id); setDashboardOpen(false); setSidebarOpen(false); }}
                   onTogglePin={() =>
                     setChats((prev) => prev.map((x) => (x.id === c.id ? { ...x, pinned: !x.pinned } : x)))
                   }
@@ -2811,6 +2811,9 @@ ${rows}
             <span>El mundo de Isa</span>
           </div>
           <nav aria-label="Accesos de cuenta">
+            <Button variant="ghost" size="icon" className="haven-header-icon" title="Mis chats" aria-label="Mis chats" onClick={() => { if (needAuth()) return; setSidebarOpen(true); }}>
+              <MessageCircle />
+            </Button>
             <button type="button" className="haven-balance-chip" onClick={ibc.openVault} aria-label={`Saldo: ${ibc.balance} IsaBot Coins`}>
               <span aria-hidden="true">✦</span>
               <span><small>Saldo actual</small><b>{ibc.unlimited ? "∞" : ibc.balance} IBC</b></span>
@@ -2901,7 +2904,7 @@ ${rows}
                   </Button>
                 </div>
               </div>
-              <img className="haven-stream-mascot" src="/icons/isabot-icon-192.png" alt="IsaBot, tu copiloto dentro de IsaHaven" />
+              <img className="haven-stream-mascot" src={isabotMascot.url} alt="IsaBot, tu copiloto dentro de IsaHaven" />
             </section>
 
             <div className="haven-stream-catalog" aria-label="Catálogo de herramientas">

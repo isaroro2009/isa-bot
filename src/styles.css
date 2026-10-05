@@ -164,7 +164,7 @@
 }
 
 /* ── Mascota por chat ── */
-.mascot-variant{position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;margin-right:8px}
+.mascot-variant{position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;margin:6px 10px 4px 0}
 .mascot-variant img{width:100%;height:100%;object-fit:contain}
 .mv-hat{position:absolute;top:-28%;left:50%;transform:translateX(-50%) rotate(-8deg);line-height:1}
 .mv-item{position:absolute;bottom:-6%;right:-14%;line-height:1}
@@ -179,9 +179,10 @@
 /* ── Mascota flotante ── */
 .floating-isabot{position:fixed;right:18px;bottom:18px;z-index:9000;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
 .fib-btn{pointer-events:auto;width:76px;height:76px;border:0;background:transparent;cursor:pointer;padding:0;animation:fib-float 3.2s ease-in-out infinite}
+.fib-btn:hover{background:transparent}
 .fib-btn:hover{animation:fib-bounce .6s ease}
 .fib-btn img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 16px rgba(180,140,220,.5))}
-.fib-bubble{pointer-events:auto;max-width:230px;background:#fff;color:#3a2459;border-radius:18px 18px 4px 18px;padding:10px 14px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.18);animation:fib-pop .3s ease;cursor:pointer}
+.fib-bubble{pointer-events:auto;max-width:min(230px,calc(100vw - 36px));background:var(--popover);color:var(--popover-foreground);border-radius:18px 18px 4px 18px;padding:10px 14px;font-size:14px;line-height:1.5;overflow-wrap:anywhere;box-shadow:var(--haven-shadow);animation:fib-pop .3s ease;cursor:pointer}
 @keyframes fib-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 @keyframes fib-bounce{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-16px) scale(1.06)}70%{transform:translateY(2px) scale(.97)}}
 @keyframes fib-pop{from{opacity:0;transform:scale(.85) translateY(8px)}to{opacity:1;transform:none}}
