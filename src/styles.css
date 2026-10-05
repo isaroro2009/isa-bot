@@ -240,7 +240,7 @@
 .isa-browser-split>.header .motor-badge,.isa-browser-split>.header .ibc-hud{display:none}
 .isa-browser-split>.main{grid-column:1;grid-row:2;min-height:0;padding:16px!important;overflow:hidden}
 .isa-browser-split>.footer{position:static!important;grid-column:1;grid-row:3;width:100%!important;max-width:none!important;padding:10px 12px!important;transform:none!important;margin:0!important}
-.isa-browser-split>.promo-carousel,.isa-browser-split>.offline-banner{display:none!important}
+.isa-browser-split>.promo-wrap,.isa-browser-split>.offline-banner{display:none!important}
 .isa-browser{grid-column:2;grid-row:1 / 4;display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--background);color:var(--foreground);border-left:1px solid var(--border);overflow:hidden;color-scheme:light}
 .isa-browser-tab{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--muted);font-size:13px}.isa-browser-tab>span{flex:1}.isa-browser-tab button{flex:none}
 .isa-browser-toolbar{display:flex;align-items:center;gap:2px;padding:8px;border-bottom:1px solid var(--border)}
