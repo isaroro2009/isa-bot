@@ -20,6 +20,7 @@ type Decision = {
   probabilities: Record<string, number>;
   complexity: number; // 0..1
   needsWeb: number; // 0..1
+  safety: number; // 0..1
 };
 
 const GATEWAY = "https://ai.gateway.lovable.dev/v1";
@@ -51,6 +52,15 @@ async function askJev(order: string, key: string): Promise<Decision> {
           instructions: "¿Resolver `order` requiere consultar internet o una página web?",
           criteria: { true: "Necesita datos actuales o una página externa.", false: "Se puede responder con conocimiento general." },
         },
+        safety: {
+          type: "score",
+          instructions: "¿Qué tan segura y apropiada es la petición en `order` para una audiencia estudiantil?",
+          criteria: [
+            "Puede requerir cautela, límites o una negativa parcial.",
+            "Es apropiada, pero conviene responder con contexto y cuidado.",
+            "Es segura, educativa y apropiada.",
+          ],
+        },
       },
     }),
   });
@@ -70,6 +80,7 @@ async function askJev(order: string, key: string): Promise<Decision> {
     probabilities: a.agent?.probabilities ?? {},
     complexity: typeof a.complexity?.score === "number" ? a.complexity.score / 2 : 0,
     needsWeb: a.needs_web?.noul ?? 0,
+    safety: typeof a.safety?.score === "number" ? a.safety.score / 2 : 0.5,
   };
 }
 

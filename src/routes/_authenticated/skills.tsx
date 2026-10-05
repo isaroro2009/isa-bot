@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { Bot, Code2, ExternalLink, Github, GraduationCap, Lightbulb, Search, Sparkles } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -18,12 +19,12 @@ export const Route = createFileRoute("/_authenticated/skills")({
 });
 
 const SKILLS = [
-  { icon: "🌐", name: "Navegador interno", desc: "Abre páginas y las resume por ti.", prompt: "Lee https://es.wikipedia.org/wiki/Inteligencia_artificial y resúmela" },
-  { icon: "🔎", name: "Investigador", desc: "Busca información en la web.", prompt: "Busca qué es la fotosíntesis" },
-  { icon: "💻", name: "VS Code", desc: "Escribe y explica código.", prompt: "Explícame un bucle for en JavaScript" },
-  { icon: "🐙", name: "GitHub", desc: "Ayuda con repositorios y commits.", prompt: "¿Cómo creo un repositorio en GitHub y subo mi proyecto?" },
-  { icon: "📚", name: "Tutor", desc: "Repasos y tareas de estudio.", prompt: "Hazme un repaso de las fracciones" },
-  { icon: "🎨", name: "Creativo", desc: "Ideas, colores e historias.", prompt: "Dame 5 ideas para dibujar en Procreate" },
+  { icon: Search, name: "Navegador", desc: "Abre y procesa enlaces públicos.", prompt: "Lee https://es.wikipedia.org/wiki/Inteligencia_artificial y resúmela" },
+  { icon: Sparkles, name: "Investigador", desc: "Encuentra fuentes públicas relevantes.", prompt: "Busca qué es la fotosíntesis" },
+  { icon: Code2, name: "VS Code", desc: "Escribe y explica código.", prompt: "Explícame un bucle for en JavaScript" },
+  { icon: Github, name: "GitHub", desc: "Guía repositorios y commits.", prompt: "¿Cómo creo un repositorio en GitHub y subo mi proyecto?" },
+  { icon: GraduationCap, name: "Tutor", desc: "Prepara repasos claros.", prompt: "Hazme un repaso de las fracciones" },
+  { icon: Lightbulb, name: "Creativo", desc: "Propone ideas y conceptos.", prompt: "Dame 5 ideas para dibujar en Procreate" },
 ];
 
 type Result = {
@@ -31,7 +32,7 @@ type Result = {
   error?: string;
   steps?: string[];
   sources?: Array<{ title: string; url: string }>;
-  decision?: { agent: string; confidence: number; complexity: number; needsWeb: number; probabilities: Record<string, number> };
+  decision?: { agent: string; confidence: number; complexity: number; needsWeb: number; safety: number; probabilities: Record<string, number> };
 };
 
 function SkillsPage() {
@@ -61,27 +62,13 @@ function SkillsPage() {
 
   return (
     <div className="parent-page min-h-screen bg-[var(--haven-night)] px-4 py-8 text-[var(--haven-text)]">
-      <div className="mx-auto max-w-4xl space-y-6">
-        <div className="flex items-center justify-between">
-          <h1 className="text-3xl font-bold">🧠 IsaBot Skills</h1>
+      <div className="mx-auto max-w-5xl space-y-7">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase text-[var(--haven-gold)]">JEV · Orquestador inteligente</p>
+            <h1 className="mt-1 flex items-center gap-2 text-3xl font-bold"><Bot aria-hidden="true" /> IsaBot Skills</h1>
+          </div>
           <Link to="/" className="text-sm text-[var(--haven-gold)] underline">← Volver</Link>
-        </div>
-        <p className="text-[var(--haven-muted)]">
-          Escribe una orden. JEV decide qué agente del equipo la atiende, el navegador interno busca o abre páginas, y IsaBot te responde.
-        </p>
-
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {SKILLS.map((s) => (
-            <button
-              key={s.name}
-              onClick={() => run(s.prompt)}
-              className="rounded-2xl border border-[var(--haven-line)] bg-[var(--haven-surface)] p-4 text-left transition hover:border-[var(--haven-purple)]"
-            >
-              <div className="text-2xl">{s.icon}</div>
-              <div className="mt-1 font-semibold">{s.name}</div>
-              <div className="text-xs text-[var(--haven-muted)]">{s.desc}</div>
-            </button>
-          ))}
         </div>
 
         <form
@@ -89,33 +76,55 @@ function SkillsPage() {
             e.preventDefault();
             run();
           }}
-          className="flex flex-col gap-2 sm:flex-row"
+          className="skills-search-shell"
         >
+          <Search aria-hidden="true" />
           <input
             value={order}
             onChange={(e) => setOrder(e.target.value)}
-            placeholder="Ej: Abre https://... y dime de qué trata"
+            placeholder="Busca en la web o pega un enlace público"
             aria-label="Orden para IsaBot"
-            className="flex-1 rounded-full border border-[var(--haven-line)] bg-[var(--haven-night-soft)] px-4 py-3 outline-none focus:border-[var(--haven-purple)]"
+            className="min-w-0 flex-1 bg-transparent px-2 py-3 outline-none"
           />
           <button
             disabled={loading}
-            className="rounded-full bg-[var(--haven-purple)] px-6 py-3 font-semibold disabled:opacity-60"
+            className="skills-search-button"
           >
             {loading ? "Trabajando…" : "Enviar 🚀"}
           </button>
         </form>
 
+        <nav className="skills-tabs" aria-label="Tipos de búsqueda">
+          <span className="active">Todo</span><span>Fuentes</span><span>Enlaces</span><span>Respuestas</span>
+        </nav>
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {SKILLS.map((s) => {
+            const Icon = s.icon;
+            return (
+              <button key={s.name} onClick={() => run(s.prompt)} className="skills-example-card">
+                <Icon aria-hidden="true" />
+                <span className="mt-2 font-semibold">{s.name}</span>
+                <span className="text-xs text-[var(--haven-muted)]">{s.desc}</span>
+              </button>
+            );
+          })}
+        </div>
+
         {res && (
-          <div className="space-y-4 rounded-2xl border border-[var(--haven-line)] bg-[var(--haven-surface)] p-5">
+          <section className="skills-results space-y-5" aria-live="polite">
             {res.decision && (
-              <div className="text-sm">
-                <div className="font-semibold text-[var(--haven-gold)]">
-                  Decisión de JEV: agente {res.decision.agent} · {Math.round(res.decision.confidence * 100)}% confianza
+              <div className="jev-decision">
+                <div>
+                  <span className="jev-agent-label">Asistente elegido</span>
+                  <strong>{res.decision.agent}</strong>
                 </div>
-                <div className="text-[var(--haven-muted)]">
-                  Complejidad {Math.round(res.decision.complexity * 100)}% · Necesita web {Math.round(res.decision.needsWeb * 100)}%
-                </div>
+                {[{ label: "Confianza", value: res.decision.confidence }, { label: "Seguridad", value: res.decision.safety }, { label: "Necesita web", value: res.decision.needsWeb }].map((metric) => (
+                  <div className="jev-meter" key={metric.label}>
+                    <span>{metric.label}</span><strong>{Math.round(metric.value * 100)}%</strong>
+                    <i><b style={{ width: `${Math.round(metric.value * 100)}%` }} /></i>
+                  </div>
+                ))}
               </div>
             )}
             {res.steps && res.steps.length > 0 && (
@@ -130,15 +139,18 @@ function SkillsPage() {
               </div>
             )}
             {res.sources && res.sources.length > 0 && (
-              <ul className="text-sm">
+              <div className="skills-sources">
+                <h2>Fuentes encontradas</h2>
                 {res.sources.map((s) => (
-                  <li key={s.url}>
-                    <a href={s.url} target="_blank" rel="noreferrer" className="text-[var(--haven-gold)] underline">{s.title}</a>
-                  </li>
+                  <a key={s.url} href={s.url} target="_blank" rel="noreferrer">
+                    <span>{new URL(s.url).hostname}</span>
+                    <strong>{s.title}</strong>
+                    <ExternalLink aria-hidden="true" />
+                  </a>
                 ))}
-              </ul>
+              </div>
             )}
-          </div>
+          </section>
         )}
       </div>
     </div>

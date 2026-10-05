@@ -212,6 +212,20 @@
 .haven-stream-dashboard::after,.parent-page::after{background-image:radial-gradient(1px 1px at 60px 120px,#fff,transparent),radial-gradient(2px 2px at 180px 20px,#ffe9a8,transparent),radial-gradient(1px 1px at 260px 190px,#fff,transparent);background-size:300px 240px;animation:twinkle 5.5s ease-in-out 1.5s infinite}
 @keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.fib-btn,.fib-character,.fib-eye,.fib-talking .fib-mouth,.fib-walking .fib-character,.fib-walking .fib-leg,.fib-jumping .fib-character,.haven-stream-dashboard::before,.haven-stream-dashboard::after,.parent-page::before,.parent-page::after{animation:none}}
+/* ── IsaBot Skills / búsqueda interna ── */
+.skills-search-shell{display:flex;align-items:center;gap:8px;width:100%;min-height:58px;padding:6px 8px 6px 18px;border:1px solid var(--haven-line);border-radius:999px;background:var(--haven-surface);box-shadow:var(--haven-shadow)}
+.skills-search-shell:focus-within{border-color:var(--haven-purple)}
+.skills-search-shell>svg{width:20px;color:var(--haven-muted)}
+.skills-search-button{min-width:112px;border:0;border-radius:999px;background:var(--haven-purple);color:var(--haven-text);padding:12px 20px;font-weight:750;cursor:pointer}
+.skills-search-button:disabled{opacity:.55;cursor:wait}
+.skills-tabs{display:flex;gap:22px;overflow-x:auto;border-bottom:1px solid var(--haven-line);color:var(--haven-muted);font-size:13px}
+.skills-tabs span{padding:0 2px 10px;white-space:nowrap}.skills-tabs .active{border-bottom:2px solid var(--haven-gold);color:var(--haven-text)}
+.skills-example-card{display:flex;min-height:132px;flex-direction:column;align-items:flex-start;border:1px solid var(--haven-line);border-radius:8px;background:var(--haven-surface);padding:16px;text-align:left;color:var(--haven-text);transition:transform .18s ease,border-color .18s ease}
+.skills-example-card:hover{transform:translateY(-2px);border-color:var(--haven-purple)}.skills-example-card>svg{width:24px;color:var(--haven-gold)}
+.skills-results{border-top:1px solid var(--haven-line);padding-top:22px}.jev-decision{display:grid;grid-template-columns:minmax(150px,1.2fr) repeat(3,minmax(120px,1fr));gap:12px;padding:16px;border:1px solid var(--haven-line);border-radius:8px;background:var(--haven-surface)}
+.jev-decision>div{display:flex;flex-direction:column;gap:5px}.jev-agent-label,.jev-meter span{color:var(--haven-muted);font-size:11px;text-transform:uppercase}.jev-decision strong{text-transform:capitalize}.jev-meter i{display:block;height:5px;overflow:hidden;border-radius:999px;background:var(--haven-night-soft)}.jev-meter b{display:block;height:100%;border-radius:inherit;background:var(--haven-gold)}
+.skills-sources{display:grid;gap:10px}.skills-sources h2{font-size:16px}.skills-sources a{position:relative;display:grid;gap:3px;border-left:2px solid var(--haven-purple);padding:5px 36px 5px 14px;color:var(--haven-text)}.skills-sources a span{font-size:11px;color:var(--haven-muted)}.skills-sources a svg{position:absolute;right:8px;top:14px;width:16px}
+@media(max-width:720px){.jev-decision{grid-template-columns:1fr 1fr}.skills-search-shell{border-radius:8px}.skills-search-button{min-width:auto;padding-inline:14px}}
 /* ── Arco del museo ── */
 .museum-arc{position:relative;height:340px;margin:10px 0 30px;overflow:hidden}
 .museum-arc-item{position:absolute;left:50%;bottom:0;width:150px;transform-origin:50% 620px;cursor:pointer;transition:transform .4s}

@@ -97,7 +97,8 @@ export const getAdminMetrics = createServerFn({ method: "GET" })
     const since7 = new Date(now - 7 * 86400_000).toISOString();
 
     const [
-      { count: totalUsers },
+      { count: profileUsers },
+      { count: unclaimedLegacyUsers },
       { count: premiumUsers },
       { count: messagesToday },
       { data: events14 },
@@ -106,6 +107,10 @@ export const getAdminMetrics = createServerFn({ method: "GET" })
       { data: topAgg },
     ] = await Promise.all([
       supabaseAdmin.from("profiles").select("*", { count: "exact", head: true }),
+      supabaseAdmin
+        .from("legacy_members")
+        .select("*", { count: "exact", head: true })
+        .is("claimed_by", null),
       supabaseAdmin
         .from("profiles")
         .select("*", { count: "exact", head: true })
@@ -142,6 +147,7 @@ export const getAdminMetrics = createServerFn({ method: "GET" })
       .select("id", { count: "exact", head: true })
       .gte("last_active_at", startOfToday.toISOString());
     if (activeError) throw activeError;
+    const totalUsers = (profileUsers ?? 0) + (unclaimedLegacyUsers ?? 0);
 
     const messagesByDay = bucketByDay(
       (events14 ?? []).filter((e) => e.event_type === "message_sent"),
@@ -227,7 +233,7 @@ export const getAdminMetrics = createServerFn({ method: "GET" })
 
     return {
       kpis: {
-        totalUsers: totalUsers ?? 0,
+        totalUsers,
         activeToday: activeToday ?? 0,
         messagesToday: messagesToday ?? 0,
         premiumUsers: premiumUsers ?? 0,
