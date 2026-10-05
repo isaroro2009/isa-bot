@@ -3045,7 +3045,7 @@ ${rows}
             <h2 id="pro-limit-title">¡Llenaste tus 10 chats con mascota! 🎉</h2>
             <p>Con el Plan PRO tienes chats ilimitados, cada uno con su propia IsaBot personalizada.</p>
             <div className="pro-limit-actions">
-              <button className="pro-limit-cta" onClick={() => { setProLimitOpen(false); tryOpenPremium(); }}>👑 Pasar a PRO</button>
+              <button className="pro-limit-cta" onClick={() => { setProLimitOpen(false); setPanel("subscribe"); }}>👑 Pasar a PRO</button>
               <button className="pro-limit-ghost" onClick={() => setProLimitOpen(false)}>Ahora no</button>
             </div>
             <small>Tip: elimina un chat viejo para liberar espacio.</small>

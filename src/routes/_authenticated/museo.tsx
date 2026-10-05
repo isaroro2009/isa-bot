@@ -94,6 +94,20 @@ function Museum() {
         </div>
 
         {shown.length === 0 && <div className="parent-card parent-note">Aún no hay certificados aquí. ¡Sé la primera persona en exhibir uno! 🏆</div>}
+        {shown.length > 0 && (
+          <div className="museum-arc" aria-label="Arco de certificados">
+            {shown.slice(0, 9).map((c, i, arr) => {
+              const n = arr.length; const step = n > 1 ? Math.min(16, 100 / (n - 1)) : 0;
+              const ang = (i - (n - 1) / 2) * step;
+              return (
+                <button key={c.id} type="button" className="museum-arc-item" style={{ transform: `translateX(-50%) rotate(${ang}deg)`, background: "none", border: 0, padding: 0 }} onClick={() => setOpen(c)}>
+                  <img src={c.image_data} alt={c.title} loading="lazy" />
+                  <span>{c.title}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
         <div className="museum-grid">
           {shown.map((c) => (
             <figure key={c.id} className="museum-frame" onClick={() => setOpen(c)}>
@@ -108,6 +122,7 @@ function Museum() {
         </div>
       </div>
 
+      <div className="parent-wrap" style={{ maxWidth: 1080 }}><CvSection certs={certs.filter((c) => c.mine && c.valid)} /></div>
       {open && (
         <div className="museum-lightbox" onClick={() => setOpen(null)}>
           <div onClick={(e) => e.stopPropagation()} className="parent-card" style={{ maxWidth: 900 }}>
@@ -123,6 +138,44 @@ function Museum() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+type CvData = { name: string; headline: string; contact: string; summary: string; experience: string; skills: string; fileName?: string; fileData?: string };
+const CV_KEY = "isahaven_cv";
+
+function CvSection({ certs }: { certs: Cert[] }) {
+  const [cv, setCv] = useState<CvData>({ name: "", headline: "", contact: "", summary: "", experience: "", skills: "" });
+  useEffect(() => { try { const r = localStorage.getItem(CV_KEY); if (r) setCv(JSON.parse(r)); } catch { /* */ } }, []);
+  const save = (next: CvData) => { setCv(next); try { localStorage.setItem(CV_KEY, JSON.stringify(next)); } catch { toast.error("Archivo muy grande para guardar"); } };
+  const field = (k: keyof CvData) => ({ value: (cv[k] as string) ?? "", onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => save({ ...cv, [k]: e.target.value.slice(0, 3000) }) });
+  const attach = (f: File | null) => {
+    if (!f) return;
+    if (f.size > 3_000_000) return toast.error("Máximo 3 MB");
+    const r = new FileReader(); r.onload = () => { save({ ...cv, fileName: f.name, fileData: String(r.result) }); toast.success("CV anexado 📎"); }; r.readAsDataURL(f);
+  };
+  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const exportPdf = () => {
+    const w = window.open("", "_blank"); if (!w) return;
+    w.document.write(`<html><head><title>CV ${esc(cv.name)}</title><style>body{font-family:Georgia,serif;max-width:760px;margin:40px auto;color:#222}h1{margin:0}h2{border-bottom:2px solid #7c3aed;color:#7c3aed;font-size:16px;margin-top:24px}p{white-space:pre-wrap}</style></head><body><h1>${esc(cv.name)}</h1><div>${esc(cv.headline)}</div><small>${esc(cv.contact)}</small><h2>Perfil</h2><p>${esc(cv.summary)}</p><h2>Experiencia</h2><p>${esc(cv.experience)}</p><h2>Habilidades</h2><p>${esc(cv.skills)}</p>${certs.length ? `<h2>Certificados (IsaMuseum)</h2><ul>${certs.map((c) => `<li>${esc(c.title)}${c.issuer ? " — " + esc(c.issuer) : ""}</li>`).join("")}</ul>` : ""}</body></html>`);
+    w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
+  };
+  return (
+    <div className="parent-card" style={{ display: "grid", gap: 10, marginTop: 18 }}>
+      <h3 style={{ margin: 0 }}>📄 Mi Hoja de Vida</h3>
+      <p className="parent-note">Créala aquí (tus certificados validados se agregan solos) o anexa tu propio archivo.</p>
+      <input className="parent-input haven-input" placeholder="Nombre completo" {...field("name")} />
+      <input className="parent-input haven-input" placeholder="Titular (ej. Diseñadora UX)" {...field("headline")} />
+      <input className="parent-input haven-input" placeholder="Correo · teléfono · ciudad" {...field("contact")} />
+      <textarea className="parent-input haven-input" rows={3} placeholder="Perfil profesional" {...field("summary")} />
+      <textarea className="parent-input haven-input" rows={4} placeholder="Experiencia" {...field("experience")} />
+      <textarea className="parent-input haven-input" rows={2} placeholder="Habilidades" {...field("skills")} />
+      <div className="parent-modes">
+        <button type="button" className="guide-btn" onClick={exportPdf}>⬇️ Descargar CV en PDF</button>
+        <label className="guide-btn ghost" style={{ cursor: "pointer" }}>📎 Anexar mi CV<input type="file" accept=".pdf,.doc,.docx,image/*" hidden onChange={(e) => attach(e.target.files?.[0] ?? null)} /></label>
+        {cv.fileData && <a className="guide-btn ghost" href={cv.fileData} download={cv.fileName}>📂 {cv.fileName}</a>}
+      </div>
     </div>
   );
 }
