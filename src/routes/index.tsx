@@ -746,6 +746,7 @@ function CodeBlock({ code }: { code: string }) {
   );
 }
 
+import { MascotVariant } from "@/components/MascotVariant";
 function ChatListItem({
   chat,
   active,
@@ -783,6 +784,7 @@ function ChatListItem({
           onBlur={() => { onRename(name.trim()); setEditing(false); }}
         />
       ) : (
+        <MascotVariant id={chat.id} size={34} />
         <span className="chat-title">{chat.pinned ? "📌 " : ""}{displayName}</span>
       )}
       <span className="chat-actions" onClick={(e) => e.stopPropagation()}>
@@ -1137,6 +1139,7 @@ function IsaBot() {
 
   // Premium
   const [isPremium, setIsPremium] = useState(false);
+  const [proLimitOpen, setProLimitOpen] = useState(false);
   const [premiumExpiresAt, setPremiumExpiresAt] = useState<string | null>(null);
   const [premiumGift, setPremiumGift] = useState<{ days: number | null; expiresAt: string | null } | null>(null);
   const [panel, setPanel] = useState<PanelKey>(null);
@@ -1601,6 +1604,10 @@ ${rows}
 
   function createNewChat() {
     if (!currentUser) return;
+    if (!isPremium && chats.filter((c) => c.owner === currentUser).length >= 10) {
+      setProLimitOpen(true);
+      return;
+    }
     const id = "chat_" + Date.now();
     setChats((prev) => [...prev, { id, owner: currentUser, messages: [], pinned: false, createdAt: new Date().toISOString() }]);
     setCurrentChatId(id);
@@ -3031,6 +3038,21 @@ ${rows}
 
       {privacyOpen && <PrivacyPolicyModal onClose={() => setPrivacyOpen(false)} />}
 
+      {proLimitOpen && typeof document !== "undefined" && createPortal(
+        <div className="pro-limit-overlay" role="dialog" aria-modal="true" aria-labelledby="pro-limit-title" onClick={() => setProLimitOpen(false)}>
+          <div className="pro-limit-card" onClick={(e) => e.stopPropagation()}>
+            <MascotVariant id="pro-crown" size={110} />
+            <h2 id="pro-limit-title">¡Llenaste tus 10 chats con mascota! 🎉</h2>
+            <p>Con el Plan PRO tienes chats ilimitados, cada uno con su propia IsaBot personalizada.</p>
+            <div className="pro-limit-actions">
+              <button className="pro-limit-cta" onClick={() => { setProLimitOpen(false); tryOpenPremium(); }}>👑 Pasar a PRO</button>
+              <button className="pro-limit-ghost" onClick={() => setProLimitOpen(false)}>Ahora no</button>
+            </div>
+            <small>Tip: elimina un chat viejo para liberar espacio.</small>
+          </div>
+        </div>,
+        document.body,
+      )}
       {authPromptOpen && typeof document !== "undefined" && createPortal(
         <div className="modal-overlay haven-auth-prompt" role="dialog" aria-modal="true" aria-labelledby="haven-auth-title" onClick={() => setAuthPromptOpen(false)}>
           <div className="settings-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 380, textAlign: "center" }}>
