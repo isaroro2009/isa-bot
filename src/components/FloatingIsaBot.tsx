@@ -1,5 +1,6 @@
 import { useState } from "react";
-import avatarAsset from "@/assets/isabot-avatar.png.asset.json";
+import avatarAsset from "@/assets/isabot-mascot-current.png.asset.json";
+import { Button } from "@/components/ui/button";
 
 const PHRASES = [
   "¡Tú puedes con todo hoy! 💜",
@@ -28,9 +29,9 @@ export function FloatingIsaBot() {
           {msg}
         </div>
       )}
-      <button type="button" className="fib-btn" onClick={speak} aria-label="IsaBot: dame una frase motivadora">
+      <Button variant="ghost" type="button" className="fib-btn" onClick={speak} aria-label="IsaBot: dame una frase motivadora">
         <img src={avatarAsset.url} alt="IsaBot" draggable={false} />
-      </button>
+      </Button>
     </div>
   );
 }

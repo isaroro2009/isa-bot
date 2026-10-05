@@ -1,4 +1,4 @@
-import avatarAsset from "@/assets/isabot-avatar.png.asset.json";
+import avatarAsset from "@/assets/isabot-mascot-current.png.asset.json";
 
 const VARIANTS = [
   { hat: "👒", item: "☕", hue: 0 },
