@@ -2189,8 +2189,7 @@ ${rows}
   }
   function startCheckout(_plan: "monthly" | "yearly") {
     if (needAuth()) return;
-    const checkout = window.open(stripePaymentLink, "_blank", "noopener,noreferrer");
-    if (!checkout) window.location.assign(stripePaymentLink);
+    window.location.assign(stripePaymentLink);
   }
 
   const userChats = chats.filter((c) => c.owner === currentUser);
