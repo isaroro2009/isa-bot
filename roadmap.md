@@ -1,5 +1,7 @@
 # Pendientes de IsaHaven
 
-- [ ] Sustituir el logo de portada y las mascotas rotas por la mascota adjunta.
+- [x] Sustituir el logo de portada y las mascotas rotas por la mascota adjunta; imágenes comprobadas en navegador.
 - [ ] Verificar que los chats muestran su mascota y accesorios con una sesión real.
-- [ ] Auditar pendientes anteriores y completar los que no requieren datos externos.
+- [x] Auditar pendientes anteriores y corregir límites de 500 activos diarios y 30 conectados en los contadores administrativos.
+- [ ] Validar contadores y chats autenticados: requiere iniciar sesión en la vista previa (no existe cuenta asociada a la solicitante para preparar una sesión).
+- [ ] Activar pagos PRO reales: requiere cuenta o enlace de cobro de la propietaria; la pantalla actual solo simula pagos.
