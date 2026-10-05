@@ -17,8 +17,10 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
 import { Route as ICodeRouteImport } from './routes/i.$code'
+import { Route as ApiOrchestratorRouteImport } from './routes/api/orchestrator'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiAgentRouteImport } from './routes/api/agent'
+import { Route as AuthenticatedSkillsRouteImport } from './routes/_authenticated/skills'
 import { Route as AuthenticatedRecompensasRouteImport } from './routes/_authenticated/recompensas'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedPadresRouteImport } from './routes/_authenticated/padres'
@@ -89,6 +91,11 @@ const ICodeRoute = ICodeRouteImport.update({
   path: '/i/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiOrchestratorRoute = ApiOrchestratorRouteImport.update({
+  id: '/api/orchestrator',
+  path: '/api/orchestrator',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiChatRoute = ApiChatRouteImport.update({
   id: '/api/chat',
   path: '/api/chat',
@@ -98,6 +105,11 @@ const ApiAgentRoute = ApiAgentRouteImport.update({
   id: '/api/agent',
   path: '/api/agent',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedSkillsRoute = AuthenticatedSkillsRouteImport.update({
+  id: '/skills',
+  path: '/skills',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedRecompensasRoute =
   AuthenticatedRecompensasRouteImport.update({
@@ -274,8 +286,10 @@ export interface FileRoutesByFullPath {
   '/padres': typeof AuthenticatedPadresRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/recompensas': typeof AuthenticatedRecompensasRoute
+  '/skills': typeof AuthenticatedSkillsRoute
   '/api/agent': typeof ApiAgentRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/orchestrator': typeof ApiOrchestratorRoute
   '/i/$code': typeof ICodeRoute
   '/u/$username': typeof UUsernameRoute
   '/e/$slug': typeof AuthenticatedESlugRouteRouteWithChildren
@@ -315,8 +329,10 @@ export interface FileRoutesByTo {
   '/padres': typeof AuthenticatedPadresRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/recompensas': typeof AuthenticatedRecompensasRoute
+  '/skills': typeof AuthenticatedSkillsRoute
   '/api/agent': typeof ApiAgentRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/orchestrator': typeof ApiOrchestratorRoute
   '/i/$code': typeof ICodeRoute
   '/u/$username': typeof UUsernameRoute
   '/onboarding/org': typeof AuthenticatedOnboardingOrgRoute
@@ -357,8 +373,10 @@ export interface FileRoutesById {
   '/_authenticated/padres': typeof AuthenticatedPadresRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/recompensas': typeof AuthenticatedRecompensasRoute
+  '/_authenticated/skills': typeof AuthenticatedSkillsRoute
   '/api/agent': typeof ApiAgentRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/orchestrator': typeof ApiOrchestratorRoute
   '/i/$code': typeof ICodeRoute
   '/u/$username': typeof UUsernameRoute
   '/_authenticated/e/$slug': typeof AuthenticatedESlugRouteRouteWithChildren
@@ -400,8 +418,10 @@ export interface FileRouteTypes {
     | '/padres'
     | '/profile'
     | '/recompensas'
+    | '/skills'
     | '/api/agent'
     | '/api/chat'
+    | '/api/orchestrator'
     | '/i/$code'
     | '/u/$username'
     | '/e/$slug'
@@ -441,8 +461,10 @@ export interface FileRouteTypes {
     | '/padres'
     | '/profile'
     | '/recompensas'
+    | '/skills'
     | '/api/agent'
     | '/api/chat'
+    | '/api/orchestrator'
     | '/i/$code'
     | '/u/$username'
     | '/onboarding/org'
@@ -482,8 +504,10 @@ export interface FileRouteTypes {
     | '/_authenticated/padres'
     | '/_authenticated/profile'
     | '/_authenticated/recompensas'
+    | '/_authenticated/skills'
     | '/api/agent'
     | '/api/chat'
+    | '/api/orchestrator'
     | '/i/$code'
     | '/u/$username'
     | '/_authenticated/e/$slug'
@@ -519,6 +543,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiAgentRoute: typeof ApiAgentRoute
   ApiChatRoute: typeof ApiChatRoute
+  ApiOrchestratorRoute: typeof ApiOrchestratorRoute
   ICodeRoute: typeof ICodeRoute
   UUsernameRoute: typeof UUsernameRoute
   ApiPublicUnsubscribeRoute: typeof ApiPublicUnsubscribeRoute
@@ -596,6 +621,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ICodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/orchestrator': {
+      id: '/api/orchestrator'
+      path: '/api/orchestrator'
+      fullPath: '/api/orchestrator'
+      preLoaderRoute: typeof ApiOrchestratorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/chat': {
       id: '/api/chat'
       path: '/api/chat'
@@ -609,6 +641,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/agent'
       preLoaderRoute: typeof ApiAgentRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/skills': {
+      id: '/_authenticated/skills'
+      path: '/skills'
+      fullPath: '/skills'
+      preLoaderRoute: typeof AuthenticatedSkillsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/recompensas': {
       id: '/_authenticated/recompensas'
@@ -850,6 +889,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPadresRoute: typeof AuthenticatedPadresRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedRecompensasRoute: typeof AuthenticatedRecompensasRoute
+  AuthenticatedSkillsRoute: typeof AuthenticatedSkillsRoute
   AuthenticatedESlugRouteRoute: typeof AuthenticatedESlugRouteRouteWithChildren
   AuthenticatedOnboardingOrgRoute: typeof AuthenticatedOnboardingOrgRoute
   AuthenticatedStudioIdRoute: typeof AuthenticatedStudioIdRoute
@@ -865,6 +905,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPadresRoute: AuthenticatedPadresRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedRecompensasRoute: AuthenticatedRecompensasRoute,
+  AuthenticatedSkillsRoute: AuthenticatedSkillsRoute,
   AuthenticatedESlugRouteRoute: AuthenticatedESlugRouteRouteWithChildren,
   AuthenticatedOnboardingOrgRoute: AuthenticatedOnboardingOrgRoute,
   AuthenticatedStudioIdRoute: AuthenticatedStudioIdRoute,
@@ -883,6 +924,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   ApiAgentRoute: ApiAgentRoute,
   ApiChatRoute: ApiChatRoute,
+  ApiOrchestratorRoute: ApiOrchestratorRoute,
   ICodeRoute: ICodeRoute,
   UUsernameRoute: UUsernameRoute,
   ApiPublicUnsubscribeRoute: ApiPublicUnsubscribeRoute,
