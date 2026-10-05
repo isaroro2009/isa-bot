@@ -162,3 +162,40 @@
     color: var(--color-foreground);
   }
 }
+
+/* ── Mascota por chat ── */
+.mascot-variant{position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;margin-right:8px}
+.mascot-variant img{width:100%;height:100%;object-fit:contain}
+.mv-hat{position:absolute;top:-28%;left:50%;transform:translateX(-50%) rotate(-8deg);line-height:1}
+.mv-item{position:absolute;bottom:-6%;right:-14%;line-height:1}
+.chat-item{display:flex;align-items:center}
+/* ── Modal PRO ── */
+.pro-limit-overlay{position:fixed;inset:0;z-index:9999;background:rgba(15,10,35,.7);backdrop-filter:blur(6px);display:grid;place-items:center;padding:20px}
+.pro-limit-card{background:linear-gradient(160deg,#2a1748,#120b26);color:#fff;border:1px solid rgba(201,167,255,.4);border-radius:24px;padding:28px;max-width:420px;text-align:center;display:grid;gap:12px;justify-items:center;box-shadow:0 20px 60px rgba(124,58,237,.4);animation:fib-pop .35s ease}
+.pro-limit-card h2{margin:6px 0 0;font-size:22px}.pro-limit-card p{margin:0;opacity:.85}.pro-limit-card small{opacity:.6}
+.pro-limit-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.pro-limit-cta{background:linear-gradient(90deg,#f5c76a,#c9a7ff);color:#1d1033;border:0;border-radius:999px;padding:12px 22px;font-weight:700;cursor:pointer}
+.pro-limit-ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:12px 18px;cursor:pointer}
+/* ── Mascota flotante ── */
+.floating-isabot{position:fixed;right:18px;bottom:18px;z-index:9000;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+.fib-btn{pointer-events:auto;width:76px;height:76px;border:0;background:transparent;cursor:pointer;padding:0;animation:fib-float 3.2s ease-in-out infinite}
+.fib-btn:hover{animation:fib-bounce .6s ease}
+.fib-btn img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 16px rgba(180,140,220,.5))}
+.fib-bubble{pointer-events:auto;max-width:230px;background:#fff;color:#3a2459;border-radius:18px 18px 4px 18px;padding:10px 14px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.18);animation:fib-pop .3s ease;cursor:pointer}
+@keyframes fib-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes fib-bounce{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-16px) scale(1.06)}70%{transform:translateY(2px) scale(.97)}}
+@keyframes fib-pop{from{opacity:0;transform:scale(.85) translateY(8px)}to{opacity:1;transform:none}}
+@media (max-width:640px){.fib-btn{width:58px;height:58px}.floating-isabot{bottom:84px;right:10px}}
+/* ── Estrellas que parpadean ── */
+.haven-stream-dashboard,.parent-page{position:relative;isolation:isolate}
+.haven-stream-dashboard::before,.parent-page::before,.haven-stream-dashboard::after,.parent-page::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-repeat:repeat}
+.haven-stream-dashboard::before,.parent-page::before{background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 120px 80px,#fff,transparent),radial-gradient(1.5px 1.5px at 220px 160px,#f5e1ff,transparent),radial-gradient(1px 1px at 300px 40px,#fff,transparent);background-size:340px 220px;animation:twinkle 4s ease-in-out infinite}
+.haven-stream-dashboard::after,.parent-page::after{background-image:radial-gradient(1px 1px at 60px 120px,#fff,transparent),radial-gradient(2px 2px at 180px 20px,#ffe9a8,transparent),radial-gradient(1px 1px at 260px 190px,#fff,transparent);background-size:300px 240px;animation:twinkle 5.5s ease-in-out 1.5s infinite}
+@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.fib-btn,.haven-stream-dashboard::before,.haven-stream-dashboard::after,.parent-page::before,.parent-page::after{animation:none}}
+/* ── Arco del museo ── */
+.museum-arc{position:relative;height:340px;margin:10px 0 30px;overflow:hidden}
+.museum-arc-item{position:absolute;left:50%;bottom:0;width:150px;transform-origin:50% 620px;cursor:pointer;transition:transform .4s}
+.museum-arc-item img{width:150px;height:110px;object-fit:cover;border-radius:12px;border:3px solid #f5c76a;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.museum-arc-item span{display:block;text-align:center;font-size:12px;color:#fff;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.museum-arc-item:hover img{border-color:#c9a7ff}
