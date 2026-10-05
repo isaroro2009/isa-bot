@@ -2610,6 +2610,7 @@ ${rows}
       items: [
         { title: "Agente Autónomo PDF", description: "Transforma una idea en un documento completo.", icon: "AI", art: "agent", open: () => openTool("ibcagent") },
         { title: "Guía de IA Responsable", description: "Aprende a usar la IA con criterio y confianza.", icon: "✧", art: "guide", open: () => openTool("aiguide") },
+        { title: "IsaBot Skills y Navegador", description: "Equipo de agentes guiado por JEV que busca y abre páginas por ti.", icon: "🧠", art: "guide", open: () => { if (needAuth()) return; window.location.href = "/skills"; } },
       ],
     },
     {
