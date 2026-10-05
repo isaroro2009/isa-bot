@@ -182,7 +182,7 @@ import { openPdfGallery } from "@/lib/pdf-gallery";
 import { ISA_THEMES, activeTheme, applyCustomTheme, applyTheme, ownTheme, ownedThemes, restoreCustomTheme } from "@/lib/themes";
 import { generateCustomTheme } from "@/lib/creative-ai.functions";
 import { useI18n } from "@/lib/i18n";
-import { ArrowRight, LockKeyhole, MessageCircle, Settings, Shield, UserRound } from "lucide-react";
+import { ArrowRight, LockKeyhole, MessageCircle, Search, Settings, Shield, UserRound } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import "@/lib/themes.css";
@@ -2794,7 +2794,13 @@ ${rows}
         </header>
       ) : (
         <header className="header">
+          <button type="button" className="header-settings-btn" onClick={() => setDashboardOpen(true)} aria-label="Regresar a IsaHaven" title="Regresar a IsaHaven" style={{ width: "auto", padding: "0 10px", gap: 4, display: "inline-flex", alignItems: "center" }}>
+            ← IsaHaven
+          </button>
           <h1 className="logo">IsaBot ✨</h1>
+          <Link to="/skills" className="header-settings-btn" aria-label="Abrir navegador interno" title="Navegador interno" style={{ width: "auto", padding: "0 10px", gap: 4, display: "inline-flex", alignItems: "center" }}>
+            <Search size={16} /> Navegador
+          </Link>
           <span className="motor-badge" title={homeCopy.modelTitle}>⚙️ {ISABOT_MODEL_LABEL}</span>
           <LanguageToggle compact lang={lang} onChange={setLang} />
           <IbcHud />
