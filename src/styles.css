@@ -232,3 +232,26 @@
 .museum-arc-item img{width:150px;height:110px;object-fit:cover;border-radius:12px;border:3px solid #f5c76a;box-shadow:0 10px 26px rgba(0,0,0,.4)}
 .museum-arc-item span{display:block;text-align:center;font-size:12px;color:#fff;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .museum-arc-item:hover img{border-color:#c9a7ff}
+
+/* Browser workspace: chat stays mounted while web navigation is independent. */
+.isa-chat-nav{flex-shrink:0;gap:6px;color:var(--clean-text)}
+.chat-container.isa-browser-split{display:grid!important;grid-template-columns:minmax(340px,36%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:100dvh!important;overflow:hidden!important}
+.isa-browser-split>.header{position:static!important;grid-column:1;grid-row:1;display:flex!important;flex-wrap:wrap;gap:6px;padding:12px 12px 12px 58px!important;min-height:74px;max-height:none}
+.isa-browser-split>.header .motor-badge,.isa-browser-split>.header .ibc-hud{display:none}
+.isa-browser-split>.main{grid-column:1;grid-row:2;min-height:0;padding:16px!important;overflow:hidden}
+.isa-browser-split>.footer{position:static!important;grid-column:1;grid-row:3;width:100%!important;max-width:none!important;padding:10px 12px!important;transform:none!important;margin:0!important}
+.isa-browser-split>.promo-wrap,.isa-browser-split>.offline-banner{display:none!important}
+.isa-browser{grid-column:2;grid-row:1 / 4;display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--background);color:var(--foreground);border-left:1px solid var(--border);overflow:hidden;color-scheme:light}
+.isa-browser-tab{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--muted);font-size:13px}.isa-browser-tab>span{flex:1}.isa-browser-tab button{flex:none}
+.isa-browser-toolbar{display:flex;align-items:center;gap:2px;padding:8px;border-bottom:1px solid var(--border)}
+.isa-browser-toolbar button{flex:none;width:30px;height:32px;padding:0}
+.isa-browser input{min-width:0;flex:1;color:var(--foreground);background:transparent;border:0;outline:none;font-size:13px}
+.isa-browser-toolbar input{background:var(--muted);border-radius:8px;padding:10px;width:0}
+.isa-browser input:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.isa-browser-home{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px;text-align:center;overflow:auto}
+.isa-browser-home>img{width:90px;height:112px;object-fit:contain}.isa-browser-home h2{font-size:48px;font-weight:600;line-height:1.2;margin:0}
+.isa-browser-search{display:flex;align-items:center;gap:12px;width:min(100%,540px);border:1px solid var(--border);border-radius:999px;padding:6px 12px}.isa-browser-search input{width:0}
+.isa-browser-notice{padding:8px 12px;color:var(--muted-foreground);font-size:12px;line-height:1.5;margin:0}.isa-browser-notice a{display:inline-flex;align-items:center;gap:4px;text-decoration:underline;color:var(--foreground)}
+.isa-browser-shortcuts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.isa-browser iframe{width:100%;flex:1;min-height:0;border:0;background:var(--background)}
+@media(max-width:900px){.chat-container.isa-browser-split{grid-template-columns:minmax(300px,44%) minmax(0,1fr)}}
+@media(max-width:640px){.chat-container.isa-browser-split{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto minmax(260px,44dvh)}.isa-browser{grid-column:1;grid-row:4;border-left:0;border-top:1px solid var(--border)}.isa-browser-home{gap:12px;padding:16px}.isa-browser-home>img{display:none}.isa-browser-home h2{font-size:32px}.isa-browser-split>.header .logo{font-size:14px}.isa-browser-split>.header .lang-toggle{display:none}}

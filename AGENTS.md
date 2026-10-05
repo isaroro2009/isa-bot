@@ -13,3 +13,5 @@
 - Use the project-owned official mascot for catalog and face; derive chat illustrations and layered animation assets from it to preserve identity without cross-project references.
 - Assign the ten chat illustrations by creation order independently of pin sorting; keep mascot movement and expression state isolated in FloatingIsaBot so dragging never changes chat state.
 - Route PRO purchases through a hosted Stripe Payment Link so the app never collects or processes card details.
+- Keep browser navigation isolated in IsaBrowser beside the mounted chat; open Google externally because its framing restrictions cannot be bypassed.
+- Catalog visibility follows the explicit dashboard state, not message content, so returning home preserves conversations.
