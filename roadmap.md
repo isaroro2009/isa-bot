@@ -7,4 +7,6 @@
 - [x] Añadir acceso visible a Mis chats desde la portada y abrir la conversación al seleccionar un chat.
 - [x] Auditar pendientes anteriores y corregir límites de 500 activos diarios y 30 conectados en los contadores administrativos.
 - [ ] Validar contadores y chats autenticados: requiere iniciar sesión en la vista previa (no existe cuenta asociada a la solicitante para preparar una sesión).
-- [ ] Activar pagos PRO reales: requiere cuenta o enlace de cobro de la propietaria; la pantalla actual solo simula pagos.
+- [x] Conectar todos los accesos PRO al Payment Link de Stripe de prueba y eliminar el formulario simulado de tarjeta.
+- [x] Completar IsaBot Skills/JEV con seis accesos, puntuación de seguridad y navegador interno tipo buscador con fuentes.
+- [x] Confirmar contador total dinámico y animación estelar suave sin límites estáticos.

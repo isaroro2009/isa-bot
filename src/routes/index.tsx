@@ -2179,10 +2179,7 @@ ${rows}
   function resetPomo() { setPomoRunning(false); setPomoMode("work"); setPomoSeconds(pomoWorkMin * 60); }
 
   // ─── Premium gating
-  const [checkoutPlan, setCheckoutPlan] = useState<null | "monthly" | "yearly">(null);
-  const [payForm, setPayForm] = useState({ name: "", email: "", card: "", exp: "", cvv: "" });
-  const [payError, setPayError] = useState<string | null>(null);
-  const [processing, setProcessing] = useState(false);
+  const stripePaymentLink = "https://buy.stripe.com/test_8x2bIUad65eZe8O35vcbC00";
 
   function tryOpenPremium(key: PanelKey) {
     if (needAuth()) return;
@@ -2190,45 +2187,10 @@ ${rows}
     else if (isPremium) setPanel(key);
     else setPanel("subscribe");
   }
-  function startCheckout(plan: "monthly" | "yearly") {
-    setPayForm({ name: "", email: "", card: "", exp: "", cvv: "" });
-    setPayError(null);
-    setCheckoutPlan(plan);
-  }
-  function submitCheckout(e: React.FormEvent) {
-    e.preventDefault();
-    const name = payForm.name.trim();
-    const email = payForm.email.trim();
-    const card = payForm.card.replace(/\s+/g, "");
-    const exp = payForm.exp.trim();
-    const cvv = payForm.cvv.trim();
-    if (name.length < 3) return setPayError("Ingresa el nombre completo del titular 💕");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setPayError("Correo electrónico no válido ✨");
-    if (!/^\d{16}$/.test(card)) return setPayError("El número de tarjeta debe tener 16 dígitos 💳");
-    let sum = 0, alt = false;
-    for (let i = card.length - 1; i >= 0; i--) {
-      let n = parseInt(card[i], 10);
-      if (alt) { n *= 2; if (n > 9) n -= 9; }
-      sum += n; alt = !alt;
-    }
-    if (sum % 10 !== 0) return setPayError("Número de tarjeta inválido 💔");
-    const m = exp.match(/^(\d{2})\/(\d{2})$/);
-    if (!m) return setPayError("Fecha de expiración con formato MM/AA 📅");
-    const mm = parseInt(m[1], 10), yy = parseInt(m[2], 10);
-    if (mm < 1 || mm > 12) return setPayError("Mes de expiración inválido");
-    const expDate = new Date(2000 + yy, mm);
-    if (expDate <= new Date()) return setPayError("La tarjeta está expirada 💔");
-    if (!/^\d{3,4}$/.test(cvv)) return setPayError("CVV inválido 🔒");
-    setPayError(null);
-    setProcessing(true);
-    setTimeout(() => {
-      setProcessing(false);
-      setIsPremium(true);
-      const plan = checkoutPlan;
-      setCheckoutPlan(null);
-      setPanel(null);
-      alert(`👑 ¡Bienvenida a IsaRoRo Premium (${plan === "monthly" ? "Mensual" : "Anual"})! 💕✨`);
-    }, 1600);
+  function startCheckout(_plan: "monthly" | "yearly") {
+    if (needAuth()) return;
+    const checkout = window.open(stripePaymentLink, "_blank", "noopener,noreferrer");
+    if (!checkout) window.location.assign(stripePaymentLink);
   }
 
   const userChats = chats.filter((c) => c.owner === currentUser);
@@ -3748,54 +3710,6 @@ ${rows}
               </button>
             </div>
             <p className="subscribe-foot">Hecho con 💕 por IsaRoRo Studio</p>
-          </div>
-        </div>
-      )}
-
-      {/* Checkout de pago */}
-      {checkoutPlan && (
-        <div className="modal-overlay" onClick={() => !processing && setCheckoutPlan(null)}>
-          <div className="subscribe-card checkout-card" onClick={(e) => e.stopPropagation()}>
-            <button className="close-btn" onClick={() => !processing && setCheckoutPlan(null)}>✕</button>
-            <div className="subscribe-header">
-              <div className="crown">💳</div>
-              <h2>Confirmar pago</h2>
-              <p>Plan {checkoutPlan === "monthly" ? "Mensual · $4.99" : "Anual · $39.99"} 💕</p>
-            </div>
-            <form className="checkout-form" onSubmit={submitCheckout}>
-              <label>Nombre del titular
-                <input type="text" value={payForm.name} onChange={(e) => setPayForm({ ...payForm, name: e.target.value })} placeholder="Isabella Rodríguez" disabled={processing} />
-              </label>
-              <label>Email
-                <input type="email" value={payForm.email} onChange={(e) => setPayForm({ ...payForm, email: e.target.value })} placeholder="tu@email.com" disabled={processing} />
-              </label>
-              <label>Número de tarjeta
-                <input type="text" inputMode="numeric" value={payForm.card}
-                  onChange={(e) => setPayForm({ ...payForm, card: e.target.value.replace(/\D/g, "").slice(0, 16).replace(/(.{4})/g, "$1 ").trim() })}
-                  placeholder="1234 5678 9012 3456" disabled={processing} />
-              </label>
-              <div className="row-2">
-                <label>Expira (MM/AA)
-                  <input type="text" inputMode="numeric" value={payForm.exp}
-                    onChange={(e) => {
-                      let v = e.target.value.replace(/\D/g, "").slice(0, 4);
-                      if (v.length >= 3) v = v.slice(0, 2) + "/" + v.slice(2);
-                      setPayForm({ ...payForm, exp: v });
-                    }}
-                    placeholder="12/28" disabled={processing} />
-                </label>
-                <label>CVV
-                  <input type="password" inputMode="numeric" value={payForm.cvv}
-                    onChange={(e) => setPayForm({ ...payForm, cvv: e.target.value.replace(/\D/g, "").slice(0, 4) })}
-                    placeholder="123" disabled={processing} />
-                </label>
-              </div>
-              {payError && <div className="pay-error">⚠️ {payError}</div>}
-              <button type="submit" className="pay-submit" disabled={processing}>
-                {processing ? "Procesando pago... 💕" : `Pagar ${checkoutPlan === "monthly" ? "$4.99" : "$39.99"} 👑`}
-              </button>
-              <p className="pay-secure">🔒 Pago seguro simulado · IsaRoRo Studio</p>
-            </form>
           </div>
         </div>
       )}
