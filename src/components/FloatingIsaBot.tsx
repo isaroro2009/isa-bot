@@ -1,5 +1,7 @@
-import { useState } from "react";
-import avatarAsset from "@/assets/isabot-mascot-current.png.asset.json";
+import { useEffect, useRef, useState, type PointerEvent, type KeyboardEvent } from "react";
+import torso from "@/assets/isabot-torso.png";
+import leftLeg from "@/assets/isabot-leg-left.png";
+import rightLeg from "@/assets/isabot-leg-right.png";
 import { Button } from "@/components/ui/button";
 
 const PHRASES = [
@@ -15,7 +17,74 @@ const PHRASES = [
 
 export function FloatingIsaBot() {
   const [msg, setMsg] = useState<string | null>(null);
+  const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
+  const [walking, setWalking] = useState(false);
+  const [jumping, setJumping] = useState(false);
+  const [talking, setTalking] = useState(false);
+  const [gaze, setGaze] = useState(0);
+  const host = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ pointer: number; x: number; y: number; startX: number; startY: number; moved: boolean } | null>(null);
+  const suppressClick = useRef(false);
+
+  function bounded(x: number, y: number) {
+    const rect = host.current?.getBoundingClientRect();
+    return { x: Math.max(8, Math.min(x, window.innerWidth - (rect?.width ?? 150) - 8)), y: Math.max(70, Math.min(y, window.innerHeight - (rect?.height ?? 215) - 8)) };
+  }
+  useEffect(() => {
+    const look = (event: globalThis.PointerEvent) => {
+      if (drag.current) return;
+      const rect = host.current?.getBoundingClientRect();
+      if (rect) setGaze(Math.max(-5, Math.min(5, (event.clientX - rect.x - rect.width / 2) / 75)));
+    };
+    const resize = () => setPosition((current) => current ? bounded(current.x, current.y) : null);
+    window.addEventListener("pointermove", look);
+    window.addEventListener("resize", resize);
+    return () => { window.removeEventListener("pointermove", look); window.removeEventListener("resize", resize); };
+  }, []);
+  useEffect(() => {
+    if (!talking) return;
+    const timer = window.setTimeout(() => setTalking(false), 2400);
+    return () => window.clearTimeout(timer);
+  }, [talking]);
+  useEffect(() => {
+    if (!jumping) return;
+    const timer = window.setTimeout(() => setJumping(false), 700);
+    return () => window.clearTimeout(timer);
+  }, [jumping]);
+  const startDrag = (event: PointerEvent<HTMLButtonElement>) => {
+    if (event.button !== 0) return;
+    const rect = host.current?.getBoundingClientRect();
+    if (!rect) return;
+    suppressClick.current = false;
+    drag.current = { pointer: event.pointerId, x: event.clientX - rect.x, y: event.clientY - rect.y, startX: event.clientX, startY: event.clientY, moved: false };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const moveDrag = (event: PointerEvent<HTMLButtonElement>) => {
+    const current = drag.current;
+    if (!current || current.pointer !== event.pointerId) return;
+    if (Math.hypot(event.clientX - current.startX, event.clientY - current.startY) < 5 && !current.moved) return;
+    current.moved = true;
+    setWalking(true);
+    setGaze(event.clientX < current.startX ? -5 : 5);
+    setPosition(bounded(event.clientX - current.x, event.clientY - current.y));
+  };
+  const stopDrag = () => {
+    suppressClick.current = drag.current?.moved ?? false;
+    drag.current = null;
+    setWalking(false);
+  };
+  const keyboardMove = (event: KeyboardEvent<HTMLButtonElement>) => {
+    const steps: Record<string, [number, number]> = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] };
+    const step = steps[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const rect = host.current?.getBoundingClientRect();
+    if (rect) { setPosition(bounded(rect.x + step[0], rect.y + step[1])); setGaze(Math.sign(step[0]) * 5); setJumping(true); }
+  };
   const speak = () => {
+    if (suppressClick.current) { suppressClick.current = false; return; }
+    setJumping(true);
+    setTalking(true);
     setMsg((cur) => {
       let next = PHRASES[Math.floor(Math.random() * PHRASES.length)];
       if (next === cur) next = PHRASES[(PHRASES.indexOf(next) + 1) % PHRASES.length];
@@ -23,14 +92,19 @@ export function FloatingIsaBot() {
     });
   };
   return (
-    <div className="floating-isabot">
+    <div ref={host} className={`floating-isabot ${walking ? "fib-walking" : ""} ${jumping ? "fib-jumping" : ""} ${talking ? "fib-talking" : ""}`} style={position ? { left: position.x, top: position.y, right: "auto", bottom: "auto" } : undefined}>
       {msg && (
-        <div className="fib-bubble" role="status" onClick={() => setMsg(null)}>
-          {msg}
-        </div>
+        <Button variant="ghost" className="fib-bubble" role="status" onClick={() => setMsg(null)}>{msg}</Button>
       )}
-      <Button variant="ghost" type="button" className="fib-btn" onClick={speak} aria-label="IsaBot: dame una frase motivadora">
-        <img src={avatarAsset.url} alt="IsaBot" draggable={false} />
+      <Button variant="ghost" type="button" className="fib-btn" onClick={speak} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag} onLostPointerCapture={stopDrag} onKeyDown={keyboardMove} aria-label="IsaBot: dame una frase motivadora" title="IsaBot: arrastrar, saltar y conversar">
+        <span className="fib-character" aria-hidden="true">
+          <img className="fib-leg fib-leg-left" src={leftLeg} alt="" draggable={false} />
+          <img className="fib-leg fib-leg-right" src={rightLeg} alt="" draggable={false} />
+          <img className="fib-torso" src={torso} alt="" draggable={false} />
+          <span className="fib-face" style={{ transform: `translateX(${gaze}px) rotate(-7deg)` }}>
+            <span className="fib-eye fib-eye-left" /><span className="fib-eye fib-eye-right" /><span className="fib-mouth" />
+          </span>
+        </span>
       </Button>
     </div>
   );

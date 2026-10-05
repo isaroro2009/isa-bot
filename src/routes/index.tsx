@@ -749,6 +749,7 @@ function CodeBlock({ code }: { code: string }) {
 import { MascotVariant } from "@/components/MascotVariant";
 function ChatListItem({
   chat,
+  mascotIndex,
   active,
   onOpen,
   onTogglePin,
@@ -756,6 +757,7 @@ function ChatListItem({
   onDelete,
 }: {
   chat: Chat;
+  mascotIndex: number;
   active: boolean;
   onOpen: () => void;
   onTogglePin: () => void;
@@ -784,7 +786,7 @@ function ChatListItem({
           onBlur={() => { onRename(name.trim()); setEditing(false); }}
         />
       ) : (
-        <><MascotVariant id={chat.id} size={34} />
+        <><MascotVariant id={chat.id} size={72} variantIndex={mascotIndex} />
         <span className="chat-title">{chat.pinned ? "📌 " : ""}{displayName}</span></>
       )}
       <span className="chat-actions" onClick={(e) => e.stopPropagation()}>
@@ -2674,6 +2676,7 @@ ${rows}
                 <ChatListItem
                   key={c.id}
                   chat={c}
+                  mascotIndex={[...userChats].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id)).findIndex((chat) => chat.id === c.id)}
                   active={c.id === currentChatId}
                   onOpen={() => { if (needAuth()) return; setCurrentChatId(c.id); setDashboardOpen(false); setSidebarOpen(false); }}
                   onTogglePin={() =>

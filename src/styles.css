@@ -105,6 +105,8 @@
   --haven-gold: oklch(0.82 0.15 82);
   --haven-line: oklch(0.92 0.025 292 / 14%);
   --haven-shadow: 0 24px 56px oklch(0.02 0.01 290 / 55%);
+  --mascot-ink: oklch(0.38 0.09 355);
+  --mascot-mouth: oklch(0.69 0.17 8);
 }
 
 .dark {
@@ -166,8 +168,6 @@
 /* ── Mascota por chat ── */
 .mascot-variant{position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;margin:6px 10px 4px 0}
 .mascot-variant img{width:100%;height:100%;object-fit:contain}
-.mv-hat{position:absolute;top:-28%;left:50%;transform:translateX(-50%) rotate(-8deg);line-height:1}
-.mv-item{position:absolute;bottom:-6%;right:-14%;line-height:1}
 .chat-item{display:flex;align-items:center}
 /* ── Modal PRO ── */
 .pro-limit-overlay{position:fixed;inset:0;z-index:9999;background:rgba(15,10,35,.7);backdrop-filter:blur(6px);display:grid;place-items:center;padding:20px}
@@ -177,23 +177,41 @@
 .pro-limit-cta{background:linear-gradient(90deg,#f5c76a,#c9a7ff);color:#1d1033;border:0;border-radius:999px;padding:12px 22px;font-weight:700;cursor:pointer}
 .pro-limit-ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:12px 18px;cursor:pointer}
 /* ── Mascota flotante ── */
-.floating-isabot{position:fixed;right:18px;bottom:18px;z-index:9000;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
-.fib-btn{pointer-events:auto;width:76px;height:76px;border:0;background:transparent;cursor:pointer;padding:0;animation:fib-float 3.2s ease-in-out infinite}
+.floating-isabot{--fib-size:150px;position:fixed;right:18px;bottom:18px;width:var(--fib-size);height:calc(var(--fib-size) * 1.434);z-index:9000;pointer-events:none}
+.fib-btn{pointer-events:auto;width:100%;height:100%;border:0;background:transparent;cursor:grab;padding:0;touch-action:none;user-select:none}
 .fib-btn:hover{background:transparent}
-.fib-btn:hover{animation:fib-bounce .6s ease}
-.fib-btn img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 16px rgba(180,140,220,.5))}
-.fib-bubble{pointer-events:auto;max-width:min(230px,calc(100vw - 36px));background:var(--popover);color:var(--popover-foreground);border-radius:18px 18px 4px 18px;padding:10px 14px;font-size:14px;line-height:1.5;overflow-wrap:anywhere;box-shadow:var(--haven-shadow);animation:fib-pop .3s ease;cursor:pointer}
+.fib-btn:active{cursor:grabbing}
+.fib-character{display:block;position:relative;width:100%;height:100%;transform-origin:50% 90%;animation:fib-idle 4s ease-in-out infinite}
+.fib-character img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.fib-face{position:absolute;left:27%;top:25%;width:34%;height:17%;transition:transform .16s ease;pointer-events:none}
+.fib-eye{position:absolute;top:10%;width:13%;height:30%;border-radius:50%;background:var(--mascot-ink);animation:fib-blink 4.8s infinite;transform-origin:center}
+.fib-eye-left{left:12%}.fib-eye-right{right:12%}
+.fib-mouth{position:absolute;left:36%;top:56%;width:28%;height:25%;border:2px solid var(--mascot-ink);border-top:0;border-radius:0 0 50% 50%;background:var(--mascot-mouth)}
+.fib-talking .fib-mouth{animation:fib-talk .24s ease-in-out infinite alternate}
+.fib-walking .fib-character{animation:fib-walk .32s ease-in-out infinite}
+.fib-leg{transform-origin:50% 80%}
+.fib-walking .fib-leg-left{animation:fib-step .32s ease-in-out infinite alternate}
+.fib-walking .fib-leg-right{animation:fib-step .32s ease-in-out infinite alternate-reverse}
+.fib-jumping:not(.fib-walking) .fib-character{animation:fib-jump .7s ease}
+.fib-bubble{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);pointer-events:auto;width:var(--fib-size);height:auto;white-space:normal;background:var(--popover);color:var(--popover-foreground);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.5;overflow-wrap:anywhere;box-shadow:var(--haven-shadow);cursor:pointer}
+.fib-bubble:hover{background:var(--popover);color:var(--popover-foreground)}
+@keyframes fib-idle{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-4px) rotate(1deg)}}
+@keyframes fib-blink{0%,42%,46%,100%{transform:scaleY(1)}44%{transform:scaleY(.1)}}
+@keyframes fib-talk{from{transform:scaleY(.25)}to{transform:scaleY(1.2)}}
+@keyframes fib-walk{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+@keyframes fib-step{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+@keyframes fib-jump{0%,100%{transform:translateY(0) scale(1)}20%{transform:scale(1.05,.92)}55%{transform:translateY(-32px) scale(.97,1.04)}80%{transform:translateY(0) scale(1.06,.94)}}
 @keyframes fib-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 @keyframes fib-bounce{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-16px) scale(1.06)}70%{transform:translateY(2px) scale(.97)}}
 @keyframes fib-pop{from{opacity:0;transform:scale(.85) translateY(8px)}to{opacity:1;transform:none}}
-@media (max-width:640px){.fib-btn{width:58px;height:58px}.floating-isabot{bottom:84px;right:10px}}
+@media (max-width:640px){.floating-isabot{--fib-size:112px;bottom:84px;right:10px}}
 /* ── Estrellas que parpadean ── */
 .haven-stream-dashboard,.parent-page{position:relative;isolation:isolate}
 .haven-stream-dashboard::before,.parent-page::before,.haven-stream-dashboard::after,.parent-page::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-repeat:repeat}
 .haven-stream-dashboard::before,.parent-page::before{background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 120px 80px,#fff,transparent),radial-gradient(1.5px 1.5px at 220px 160px,#f5e1ff,transparent),radial-gradient(1px 1px at 300px 40px,#fff,transparent);background-size:340px 220px;animation:twinkle 4s ease-in-out infinite}
 .haven-stream-dashboard::after,.parent-page::after{background-image:radial-gradient(1px 1px at 60px 120px,#fff,transparent),radial-gradient(2px 2px at 180px 20px,#ffe9a8,transparent),radial-gradient(1px 1px at 260px 190px,#fff,transparent);background-size:300px 240px;animation:twinkle 5.5s ease-in-out 1.5s infinite}
 @keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.fib-btn,.haven-stream-dashboard::before,.haven-stream-dashboard::after,.parent-page::before,.parent-page::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.fib-btn,.fib-character,.fib-eye,.fib-talking .fib-mouth,.fib-walking .fib-character,.fib-walking .fib-leg,.fib-jumping .fib-character,.haven-stream-dashboard::before,.haven-stream-dashboard::after,.parent-page::before,.parent-page::after{animation:none}}
 /* ── Arco del museo ── */
 .museum-arc{position:relative;height:340px;margin:10px 0 30px;overflow:hidden}
 .museum-arc-item{position:absolute;left:50%;bottom:0;width:150px;transform-origin:50% 620px;cursor:pointer;transition:transform .4s}
