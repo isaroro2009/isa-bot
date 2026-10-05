@@ -1,5 +1,7 @@
 # Pendientes de IsaHaven
 
+- [x] Añadir navegador junto al chat con barra de direcciones y corregir regreso al catálogo sin borrar conversaciones.
+
 - [x] Crear diez mascotas ilustradas por chat como la referencia: diez imágenes diferentes renderizadas y verificadas; lista con sesión pendiente abajo.
 - [x] Agrandar la mascota flotante: arrastre con mouse/táctil, caminar, saltar, parpadear, boca y mirada animadas; arrastre, clic, teclado y límites comprobados en navegador.
 

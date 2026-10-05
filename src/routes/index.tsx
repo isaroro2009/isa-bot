@@ -28,6 +28,7 @@ import { DailyPlanPanel } from "@/components/DailyPlanPanel";
 import { InvitePanel } from "@/components/InvitePanel";
 import { FeedbackPanel } from "@/components/FeedbackPanel";
 import { TechNewsPanel } from "@/components/TechNewsPanel";
+import { IsaBrowser } from "@/components/IsaBrowser";
 
 import { claimReferralCode, getMyReferralInfo } from "@/lib/referrals.functions";
 import { ShareCardButton } from "@/components/ShareCard";
@@ -1118,6 +1119,7 @@ function IsaBot() {
   }, []);
   const [settingsExpanded, setSettingsExpanded] = useState(true);
   const [dashboardOpen, setDashboardOpen] = useState(true);
+  const [browserOpen, setBrowserOpen] = useState(false);
 
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   // 🎨 Restaura el tema comprado con IBC
@@ -2587,7 +2589,7 @@ ${rows}
     },
   ];
 
-  const showDashboard = dashboardOpen && !dedicatedTool && !currentMessages.some((message) => message.sender === "user");
+  const showDashboard = dashboardOpen && !dedicatedTool;
 
 
 
@@ -2595,7 +2597,7 @@ ${rows}
   // Sin sesión: la primera pantalla es la bienvenida con Iniciar sesión / Crear cuenta.
 
   return (
-    <div className={`chat-container ${dedicatedTool ? "tool-workspace-mode" : ""} ${showDashboard ? "haven-dashboard-active" : ""}`} data-tool={dedicatedTool ?? undefined}>
+    <div className={`chat-container ${dedicatedTool ? "tool-workspace-mode" : ""} ${showDashboard ? "haven-dashboard-active" : ""} ${browserOpen && !showDashboard && !dedicatedTool ? "isa-browser-split" : ""}`} data-tool={dedicatedTool ?? undefined}>
       <button
         type="button"
         className="menu-btn text-gray-800"
@@ -2794,13 +2796,13 @@ ${rows}
         </header>
       ) : (
         <header className="header">
-          <button type="button" className="header-settings-btn" onClick={() => setDashboardOpen(true)} aria-label="Regresar a IsaHaven" title="Regresar a IsaHaven" style={{ width: "auto", padding: "0 10px", gap: 4, display: "inline-flex", alignItems: "center" }}>
+          <Button type="button" variant="ghost" className="isa-chat-nav" onClick={() => { setBrowserOpen(false); setSidebarOpen(false); setDashboardOpen(true); }} aria-label="Regresar a IsaHaven" title="Regresar a IsaHaven">
             ← IsaHaven
-          </button>
+          </Button>
           <h1 className="logo">IsaBot ✨</h1>
-          <Link to="/skills" className="header-settings-btn" aria-label="Abrir navegador interno" title="Navegador interno" style={{ width: "auto", padding: "0 10px", gap: 4, display: "inline-flex", alignItems: "center" }}>
+          <Button type="button" variant="ghost" className="isa-chat-nav" aria-label="Abrir navegador interno" aria-expanded={browserOpen} title="Navegador interno" onClick={() => setBrowserOpen((open) => !open)}>
             <Search size={16} /> Navegador
-          </Link>
+          </Button>
           <span className="motor-badge" title={homeCopy.modelTitle}>⚙️ {ISABOT_MODEL_LABEL}</span>
           <LanguageToggle compact lang={lang} onChange={setLang} />
           <IbcHud />
@@ -3009,6 +3011,8 @@ ${rows}
           </button>
         </div>
       </footer>
+
+      {browserOpen && !showDashboard && !dedicatedTool && <IsaBrowser onClose={() => setBrowserOpen(false)} />}
 
       {privacyOpen && <PrivacyPolicyModal onClose={() => setPrivacyOpen(false)} />}
 
