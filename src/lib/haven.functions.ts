@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { validateDocumentData } from "@/lib/document-files";
 
 /* ───────── Tareas con recompensa ───────── */
 export const rewardTask = createServerFn({ method: "POST" })
@@ -32,7 +33,8 @@ export const uploadCertificate = createServerFn({ method: "POST" })
     z.object({
       title: z.string().trim().min(2).max(120),
       issuer: z.string().trim().max(80).default(""),
-      image: z.string().startsWith("data:image/").max(2_800_000),
+      image: z.string().max(7_000_000).refine((v) => v.startsWith("data:image/") && validateDocumentData(v), "Vista previa inválida"),
+      document: z.string().max(7_000_000).refine(validateDocumentData, "Archivo inválido").optional(),
     }).parse(d),
   )
   .handler(async ({ data, context }) => {
@@ -82,10 +84,11 @@ export const uploadCertificate = createServerFn({ method: "POST" })
         await supabaseAdmin.rpc("ibc_admin_grant", { _user_id: context.userId, _amount: 50, _reason: "Certificado en IsaMuseum" });
       }
     }
-    await supabaseAdmin.from("museum_certificates").insert({
-      user_id: context.userId, title: data.title, issuer: data.issuer, image_data: data.image,
+    const { error: saveError } = await supabaseAdmin.from("museum_certificates").insert({
+      user_id: context.userId, title: data.title, issuer: data.issuer, image_data: data.document ?? data.image,
       ai_verdict: reason, valid, reward,
     });
+    if (saveError) throw new Error("No se pudo guardar el certificado.");
     return { valid, reason, reward };
   });
 
