@@ -33,16 +33,23 @@ export const uploadCertificate = createServerFn({ method: "POST" })
     z.object({
       title: z.string().trim().min(2).max(120),
       issuer: z.string().trim().max(80).default(""),
-      image: z.string().max(7_000_000).refine((v) => v.startsWith("data:image/") && validateDocumentData(v), "Vista previa inválida"),
-      document: z.string().max(7_000_000).refine(validateDocumentData, "Archivo inválido").optional(),
+      image: z.string().max(7_000_000).refine((v) => v.startsWith("data:image/") && validateDocumentData(v), "Vista previa inválida").nullable(),
+      filePath: z.string().min(3).max(400),
+      fileName: z.string().max(200),
+      fileMime: z.string().max(150),
+      fileSize: z.number().int().nonnegative(),
     }).parse(d),
   )
   .handler(async ({ data, context }) => {
-    const key = process.env["LOVABLE_API_KEY"];
-    if (!key) throw new Error("La validación con IA no está disponible ahora.");
-    const { validateCertificateImage } = await import("@/lib/certificate-validation.server");
-    const { valid, reason } = await validateCertificateImage(data.image, data.title, key);
-
+    if (!data.filePath.startsWith(`${context.userId}/`)) throw new Error("Archivo no permitido.");
+    let valid = false;
+    let reason = "Archivo guardado. La validación con IA está disponible para PDF e imágenes.";
+    if (data.image) {
+      const key = process.env["LOVABLE_API_KEY"];
+      if (!key) throw new Error("La validación con IA no está disponible ahora.");
+      const { validateCertificateImage } = await import("@/lib/certificate-validation.server");
+      ({ valid, reason } = await validateCertificateImage(data.image, data.title, key));
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     let reward = 0;
     if (valid) {
@@ -57,8 +64,9 @@ export const uploadCertificate = createServerFn({ method: "POST" })
       }
     }
     const { error: saveError } = await supabaseAdmin.from("museum_certificates").insert({
-      user_id: context.userId, title: data.title, issuer: data.issuer, image_data: data.document ?? data.image,
+      user_id: context.userId, title: data.title, issuer: data.issuer, image_data: data.image ?? "",
       ai_verdict: reason, valid, reward,
+      file_path: data.filePath, file_name: data.fileName, file_mime: data.fileMime, file_size: data.fileSize,
     });
     if (saveError) throw new Error("No se pudo guardar el certificado.");
     return { valid, reason, reward };
