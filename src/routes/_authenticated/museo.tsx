@@ -3,7 +3,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { listMuseum, uploadCertificate, deleteCertificate } from "@/lib/haven.functions";
-import { readDocument, certificatePreview, DOCUMENT_ACCEPT } from "@/lib/document-files";
+import { certificatePreview, makePreview } from "@/lib/document-files";
+import { uploadUserFile, signedFileUrl, removeUserFile, formatBytes } from "@/lib/user-files";
 import { DocumentViewer } from "@/components/DocumentViewer";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -28,10 +29,11 @@ function CertificateThumbnail({ data, title }: { data: string; title: string }) 
   const [preview, setPreview] = useState("");
   useEffect(() => {
     let active = true;
+    if (!data) return;
     void certificatePreview(data).then((p) => { if (active) setPreview(p); }).catch(() => undefined);
     return () => { active = false; };
   }, [data]);
-  return preview ? <img src={preview} alt={title} loading="lazy" /> : <span className="certificate-placeholder">PDF · {title}</span>;
+  return preview ? <img src={preview} alt={title} loading="lazy" /> : <span className="certificate-placeholder">📎 {title}</span>;
 }
 
 function Museum() {
@@ -43,15 +45,19 @@ function Museum() {
   const [title, setTitle] = useState("");
   const [issuer, setIssuer] = useState("");
   const [file, setFile] = useState<File | null>(null);
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState<string | null>(null);
   const [reading, setReading] = useState(false);
   const chooseFile = async (selected: File | null) => {
-    setFile(null); setDraft("");
+    setFile(null); setDraft(null);
     if (!selected) return;
     setReading(true);
-    try { const data = await readDocument(selected); await certificatePreview(data); setDraft(data); setFile(selected); }
-    catch (err) { toast.error(err instanceof Error ? err.message : "Archivo inválido"); }
+    try { setDraft(await makePreview(selected)); setFile(selected); }
     finally { setReading(false); }
+  };
+  const openOriginal = async (c: Cert) => {
+    if (!c.file_path) return;
+    try { window.open(await signedFileUrl(c.file_path), "_blank", "noopener,noreferrer"); }
+    catch (err) { toast.error(err instanceof Error ? err.message : "No se pudo abrir"); }
   };
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState<Cert | null>(null);
@@ -62,14 +68,14 @@ function Museum() {
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
-    if (!file || !draft) return toast.error("Elige el archivo del certificado");
+    if (!file) return toast.error("Elige el archivo del certificado");
     setBusy(true);
     try {
-      const image = await certificatePreview(draft);
-      const r = await upload({ data: { title, issuer, image, document: draft } });
+      const filePath = await uploadUserFile(file, "certificates");
+      const r = await upload({ data: { title, issuer, image: draft, filePath, fileName: file.name, fileMime: file.type || "application/octet-stream", fileSize: file.size } });
       if (r.valid) toast.success(r.reward ? `🏆 ¡Certificado validado! +${r.reward} IsaBot Coins` : "🏆 Certificado validado (ya alcanzaste el bonus de hoy)");
-      else toast.error(`No pudimos validarlo: ${r.reason}`);
-      setTitle(""); setIssuer(""); setFile(null); setDraft(""); form.reset();
+      else toast.message(r.reason);
+      setTitle(""); setIssuer(""); setFile(null); setDraft(null); form.reset();
       void refresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Error al subir");
@@ -91,10 +97,11 @@ function Museum() {
           <h3 style={{ margin: 0 }}>Exhibir un certificado</h3>
           <input className="parent-input haven-input" required placeholder="Nombre del curso" value={title} onChange={(e) => setTitle(e.target.value)} />
           <input className="parent-input haven-input" placeholder="Emisor (Coursera, Platzi, universidad…)" value={issuer} onChange={(e) => setIssuer(e.target.value)} />
-          <label>Certificado · PDF, JPG, JPEG o PNG · máximo 5 MB<input type="file" aria-label="Archivo del certificado" accept={DOCUMENT_ACCEPT} disabled={busy || reading} onChange={(e) => { void chooseFile(e.target.files?.[0] ?? null); }} /></label>
-          {reading && <p role="status">Abriendo archivo…</p>}
-          {draft && <DocumentViewer data={draft} title={file?.name ?? "Certificado"} />}
-          <Button className="guide-btn" disabled={busy || reading || !draft} style={{ justifySelf: "start" }}>{busy ? "Validando con IA…" : "✨ Validar y exhibir"}</Button>
+          <label>Certificado · cualquier formato (PDF, imagen, Word, ZIP…) · hasta 5 GB<input type="file" aria-label="Archivo del certificado" disabled={busy || reading} onChange={(e) => { void chooseFile(e.target.files?.[0] ?? null); }} /></label>
+          {reading && <p role="status">Preparando vista previa…</p>}
+          {file && <p className="parent-note">📎 {file.name} · {formatBytes(file.size)}{draft ? "" : " · sin vista previa (se guardará sin validación IA)"}</p>}
+          {draft && <img src={draft} alt="Vista previa del certificado" style={{ maxHeight: 320, objectFit: "contain", borderRadius: 12 }} />}
+          <Button className="guide-btn" disabled={busy || reading || !file} style={{ justifySelf: "start" }}>{busy ? "Subiendo y validando…" : "✨ Subir y exhibir"}</Button>
         </form>
 
         <div className="parent-modes" style={{ marginBottom: 14 }}>
@@ -137,11 +144,13 @@ function Museum() {
           <DialogContent className="document-dialog">
             <DialogTitle>{open.title}</DialogTitle>
             <DialogDescription>{open.ai_verdict}</DialogDescription>
-            <DocumentViewer data={open.image_data} title={open.title} />
+            {open.image_data.startsWith("data:application/pdf") ? <DocumentViewer data={open.image_data} title={open.title} /> : open.image_data ? <img src={open.image_data} alt={open.title} style={{ maxHeight: "60vh", objectFit: "contain" }} /> : <p className="parent-note">📎 {open.file_name ?? open.title}</p>}
+            {open.file_size != null && <p className="parent-note">{open.file_name} · {formatBytes(open.file_size)}</p>}
             <div className="parent-modes">
               <button className="guide-btn ghost" onClick={() => setOpen(null)}>Cerrar</button>
+              {open.mine && open.file_path && <button className="guide-btn" onClick={() => void openOriginal(open)}>📂 Abrir original</button>}
               {open.mine && (
-                <button className="guide-btn ghost" onClick={async () => { await del({ data: { id: open.id } }); setOpen(null); void refresh(); }}>🗑️ Retirar</button>
+                <button className="guide-btn ghost" onClick={async () => { await del({ data: { id: open.id } }); if (open.file_path) await removeUserFile(open.file_path).catch(() => undefined); setOpen(null); void refresh(); }}>🗑️ Retirar</button>
               )}
             </div>
           </DialogContent>
@@ -151,7 +160,7 @@ function Museum() {
   );
 }
 
-type CvData = { name: string; headline: string; contact: string; summary: string; experience: string; skills: string; fileName?: string; fileData?: string };
+type CvData = { name: string; headline: string; contact: string; summary: string; experience: string; skills: string; fileName?: string; fileData?: string; filePath?: string; fileSize?: number };
 const CV_KEY = "isahaven_cv";
 
 function CvSection({ certs }: { certs: Cert[] }) {
@@ -159,11 +168,19 @@ function CvSection({ certs }: { certs: Cert[] }) {
   useEffect(() => { try { const r = localStorage.getItem(CV_KEY); if (r) setCv(JSON.parse(r)); } catch { /* */ } }, []);
   const save = (next: CvData) => { setCv(next); try { localStorage.setItem(CV_KEY, JSON.stringify(next)); } catch { toast.error("Archivo muy grande para guardar"); } };
   const field = (k: keyof CvData) => ({ value: (cv[k] as string) ?? "", onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => save({ ...cv, [k]: e.target.value.slice(0, 3000) }) });
-  const attach = (f: File | null) => {
+  const [uploading, setUploading] = useState(false);
+  const attach = async (f: File | null) => {
     if (!f) return;
-    if (f.size > 3_000_000) return toast.error("Máximo 3 MB");
-    const r = new FileReader(); r.onload = () => { save({ ...cv, fileName: f.name, fileData: String(r.result) }); toast.success("CV anexado 📎"); }; r.readAsDataURL(f);
+    setUploading(true);
+    try {
+      const filePath = await uploadUserFile(f, "cv");
+      if (cv.filePath) await removeUserFile(cv.filePath).catch(() => undefined);
+      save({ ...cv, fileName: f.name, fileData: undefined, filePath, fileSize: f.size });
+      toast.success("CV anexado 📎");
+    } catch (err) { toast.error(err instanceof Error ? err.message : "No se pudo anexar"); }
+    finally { setUploading(false); }
   };
+  const openCv = async () => { if (cv.filePath) window.open(await signedFileUrl(cv.filePath, cv.fileName), "_blank", "noopener,noreferrer"); };
   const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const exportPdf = () => {
     const w = window.open("", "_blank"); if (!w) return;
@@ -182,8 +199,9 @@ function CvSection({ certs }: { certs: Cert[] }) {
       <textarea className="parent-input haven-input" rows={2} placeholder="Habilidades" {...field("skills")} />
       <div className="parent-modes">
         <button type="button" className="guide-btn" onClick={exportPdf}>⬇️ Descargar CV en PDF</button>
-        <label className="guide-btn ghost" style={{ cursor: "pointer" }}>📎 Anexar mi CV<input type="file" accept=".pdf,.doc,.docx,image/*" hidden onChange={(e) => attach(e.target.files?.[0] ?? null)} /></label>
-        {cv.fileData && <a className="guide-btn ghost" href={cv.fileData} download={cv.fileName}>📂 {cv.fileName}</a>}
+        <label className="guide-btn ghost" style={{ cursor: "pointer" }}>{uploading ? "Subiendo…" : "📎 Anexar mi CV (cualquier formato)"}<input type="file" hidden disabled={uploading} onChange={(e) => { void attach(e.target.files?.[0] ?? null); e.target.value = ""; }} /></label>
+        {cv.filePath && <button type="button" className="guide-btn ghost" onClick={() => void openCv()}>📂 {cv.fileName}{cv.fileSize ? ` · ${formatBytes(cv.fileSize)}` : ""}</button>}
+        {!cv.filePath && cv.fileData && <a className="guide-btn ghost" href={cv.fileData} download={cv.fileName}>📂 {cv.fileName}</a>}
       </div>
     </div>
   );
