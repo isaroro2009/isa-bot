@@ -17,14 +17,16 @@ export const searchWeb = createServerFn({ method: "POST" })
       const r = await fetch(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(data.query)}`, { headers: { "User-Agent": "Mozilla/5.0" } });
       if (r.ok) {
         const html = await r.text();
-        const re = /<a[^>]+class="result__a"[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>[\s\S]*?(?:class="result__snippet"[^>]*>([\s\S]*?)<\/a>)?/g;
-        let m: RegExpExecArray | null;
-        while ((m = re.exec(html)) && hits.length < 10) {
-          let url = m[1].replace(/&amp;/g, "&");
+        for (const block of html.split('class="result__title"').slice(1)) {
+          if (hits.length >= 10) break;
+          const a = /<a[^>]+class="result__a"[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/.exec(block);
+          if (!a) continue;
+          let url = a[1].replace(/&amp;/g, "&");
           const u = /[?&]uddg=([^&]+)/.exec(url); if (u) url = decodeURIComponent(u[1]);
           if (url.startsWith("//")) url = `https:${url}`;
           if (!/^https?:\/\//.test(url) || /duckduckgo\.com\/y\.js/.test(url)) continue;
-          hits.push({ title: decode(m[2]), url, snippet: decode(m[3] ?? "") });
+          const sn = /class="result__snippet"[^>]*>([\s\S]*?)<\/a>/.exec(block);
+          hits.push({ title: decode(a[2]), url, snippet: decode(sn?.[1] ?? "") });
         }
       }
     } catch { /* fallback */ }
