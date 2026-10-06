@@ -19,3 +19,4 @@
 - Render uploaded PDFs through a lazily loaded canvas viewer; validate MIME, size and file signatures on the server before retaining certificate originals.
 - Google sign-in uses the managed OAuth helper with a public callback; access-key sign-in remains an independent alternative.
 - Certificate analysis uses a server-only streamed Responses call with strict verdict schema so failed evaluations never masquerade as successful validation.
+- Reject outdated optimized dependency requests in development so hot reloads cannot mix React hook and renderer module generations.
