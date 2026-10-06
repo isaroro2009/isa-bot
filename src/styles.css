@@ -206,15 +206,15 @@
 @keyframes fib-pop{from{opacity:0;transform:scale(.85) translateY(8px)}to{opacity:1;transform:none}}
 @media (max-width:640px){.floating-isabot{--fib-size:112px;bottom:84px;right:10px}}
 /* ── Estrellas que parpadean ── */
-.haven-stream-dashboard,.parent-page{position:relative;isolation:isolate}
-.haven-stream-dashboard::before,.parent-page::before,.haven-stream-dashboard::after,.parent-page::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-repeat:repeat}
-.haven-stream-dashboard::before,.parent-page::before{background-image:radial-gradient(1.5px 1.5px at 20px 30px,var(--haven-text),transparent),radial-gradient(1px 1px at 120px 80px,var(--haven-text),transparent),radial-gradient(1.5px 1.5px at 220px 160px,var(--haven-purple),transparent),radial-gradient(1px 1px at 300px 40px,var(--haven-text),transparent);background-size:340px 220px;animation:twinkle 7s ease-in-out -2s infinite,starDriftA 70s linear infinite;opacity:.65}
-.haven-stream-dashboard::after,.parent-page::after{background-image:radial-gradient(1px 1px at 60px 120px,var(--haven-text),transparent),radial-gradient(2px 2px at 180px 20px,var(--haven-gold),transparent),radial-gradient(1px 1px at 260px 190px,var(--haven-text),transparent);background-size:300px 240px;animation:twinkle 4.5s ease-in-out -1s infinite,starDriftB 45s linear infinite;opacity:.6}
+.haven-stream-dashboard,.parent-page,.library-page{position:relative;isolation:isolate}
+.haven-stream-dashboard::before,.parent-page::before,.library-page::before,.haven-stream-dashboard::after,.parent-page::after,.library-page::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-repeat:repeat}
+.haven-stream-dashboard::before,.parent-page::before,.library-page::before{background-image:radial-gradient(1.5px 1.5px at 20px 30px,var(--haven-text),transparent),radial-gradient(1px 1px at 120px 80px,var(--haven-text),transparent),radial-gradient(1.5px 1.5px at 220px 160px,var(--haven-purple),transparent),radial-gradient(1px 1px at 300px 40px,var(--haven-text),transparent);background-size:340px 220px;animation:twinkle 7s ease-in-out -2s infinite,starDriftA 70s linear infinite;opacity:.65}
+.haven-stream-dashboard::after,.parent-page::after,.library-page::after{background-image:radial-gradient(1px 1px at 60px 120px,var(--haven-text),transparent),radial-gradient(2px 2px at 180px 20px,var(--haven-gold),transparent),radial-gradient(1px 1px at 260px 190px,var(--haven-text),transparent);background-size:300px 240px;animation:twinkle 4.5s ease-in-out -1s infinite,starDriftB 45s linear infinite;opacity:.6}
 .haven-stream-hero::before{animation:twinkle 8s ease-in-out -3s infinite}
 @keyframes twinkle{0%,100%{opacity:.25}50%{opacity:.95}}
 @keyframes starDriftA{from{background-position:0 0}to{background-position:-340px 220px}}
 @keyframes starDriftB{from{background-position:0 0}to{background-position:300px 240px}}
-@media (prefers-reduced-motion:reduce){.fib-btn,.fib-character,.fib-eye,.fib-talking .fib-mouth,.fib-walking .fib-character,.fib-walking .fib-leg,.fib-jumping .fib-character,.haven-stream-dashboard::before,.haven-stream-dashboard::after,.haven-stream-hero::before,.parent-page::before,.parent-page::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.fib-btn,.fib-character,.fib-eye,.fib-talking .fib-mouth,.fib-walking .fib-character,.fib-walking .fib-leg,.fib-jumping .fib-character,.haven-stream-dashboard::before,.haven-stream-dashboard::after,.haven-stream-hero::before,.parent-page::before,.library-page::before,.parent-page::after,.library-page::after{animation:none}}
 /* ── IsaBot Skills / búsqueda interna ── */
 .skills-search-shell{display:flex;align-items:center;gap:8px;width:100%;min-height:58px;padding:6px 8px 6px 18px;border:1px solid var(--haven-line);border-radius:999px;background:var(--haven-surface);box-shadow:var(--haven-shadow)}
 .skills-search-shell:focus-within{border-color:var(--haven-purple)}
