@@ -13,10 +13,12 @@
 - Use the project-owned official mascot for catalog and face; derive chat illustrations and layered animation assets from it to preserve identity without cross-project references.
 - Assign the ten chat illustrations by creation order independently of pin sorting; keep mascot movement and expression state isolated in FloatingIsaBot so dragging never changes chat state.
 - Route PRO purchases through a hosted payment-provider checkout link (today Wompi) so the app never collects or processes card details.
-- Keep browser navigation isolated in IsaBrowser beside the mounted chat; open Google externally because its framing restrictions cannot be bypassed.
+- IsaBrowser searches and renders pages through server-side search/reader functions so browsing stays inside IsaBot (framing restrictions can't block it); the agent cursor only drives IsaBrowser's own DOM.
 - Catalog visibility follows the explicit dashboard state, not message content, so returning home preserves conversations.
-- Keep the public virtual library separate from chat and reuse the existing device-local PDF gallery to avoid duplicating saved documents.
-- Render uploaded PDFs through a lazily loaded canvas viewer; validate MIME, size and file signatures on the server before retaining certificate originals.
+- The virtual library is a per-user reading journal (books, notes, AI coach feedback) stored in the database with files in the private user-folder bucket; the KDP store reads a static catalog so selling never touches payment data.
+- Certificate and CV originals of any type/size go straight from the browser to the private user-folder bucket; only a small JPEG preview reaches the server for AI validation.
 - Google sign-in uses the managed OAuth helper with a public callback; access-key sign-in remains an independent alternative.
 - Certificate analysis uses a server-only streamed Responses call with strict verdict schema so failed evaluations never masquerade as successful validation.
 - Reject outdated optimized dependency requests in development so hot reloads cannot mix React hook and renderer module generations.
+
+- Skills are installable complements recorded per user; the catalog lives in code so adding one never needs a migration.
