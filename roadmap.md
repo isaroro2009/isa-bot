@@ -9,6 +9,7 @@
 - [x] Añadir acceso visible a Mis chats desde la portada y abrir la conversación al seleccionar un chat.
 - [x] Auditar pendientes anteriores y corregir límites de 500 activos diarios y 30 conectados en los contadores administrativos.
 - [ ] Validar contadores y chats autenticados: requiere iniciar sesión en la vista previa (no existe cuenta asociada a la solicitante para preparar una sesión).
-- [x] Conectar todos los accesos PRO al Payment Link de Stripe de prueba y eliminar el formulario simulado de tarjeta.
+- [x] Conectar todos los accesos PRO al checkout hosted de Wompi (Datáfono Virtual de IsaRoRo Studio) y eliminar el enlace de Stripe de prueba.
+- [ ] Ajustar el cobro PRO al enlace de Wompi de monto variable: indicar el valor a escribir por plan o crear enlaces de monto fijo, y decidir cómo se activa el rol PRO tras el pago.
 - [x] Completar IsaBot Skills/JEV con seis accesos, puntuación de seguridad y navegador interno tipo buscador con fuentes.
 - [x] Confirmar contador total dinámico y animación estelar suave sin límites estáticos.
