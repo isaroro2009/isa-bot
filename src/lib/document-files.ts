@@ -54,3 +54,34 @@ export async function certificatePreview(data: string): Promise<string> {
     return canvas.toDataURL("image/jpeg", 0.8);
   } finally { await destroy(); }
 }
+/** Builds a JPEG preview (max 1400px) for images and PDFs of any size; returns null for other formats. */
+export async function makePreview(file: File): Promise<string | null> {
+  const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  try {
+    if (isPdf) {
+      const pdfjs = await import("pdfjs-dist");
+      const worker = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
+      pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
+      const task = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
+      try {
+        const pdf = await task.promise;
+        const page = await pdf.getPage(1);
+        const base = page.getViewport({ scale: 1 });
+        const viewport = page.getViewport({ scale: Math.min(2, 1400 / Math.max(base.width, base.height)) });
+        canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
+        await page.render({ canvasContext: ctx, canvas, viewport }).promise;
+      } finally { await task.destroy(); }
+    } else if (file.type.startsWith("image/")) {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, 1400 / Math.max(bitmap.width, bitmap.height));
+      canvas.width = Math.round(bitmap.width * scale); canvas.height = Math.round(bitmap.height * scale);
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+    } else return null;
+    return canvas.toDataURL("image/jpeg", 0.82);
+  } catch { return null; }
+}
