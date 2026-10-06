@@ -21,7 +21,7 @@ export const listMuseum = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data } = await context.supabase
       .from("museum_certificates")
-      .select("id, user_id, title, issuer, image_data, ai_verdict, valid, reward, created_at")
+      .select("id, user_id, title, issuer, image_data, ai_verdict, valid, reward, created_at, file_path, file_name, file_mime, file_size")
       .order("created_at", { ascending: false })
       .limit(60);
     return (data ?? []).map((c) => ({ ...c, mine: c.user_id === context.userId }));
