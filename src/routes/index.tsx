@@ -2181,7 +2181,7 @@ ${rows}
   function resetPomo() { setPomoRunning(false); setPomoMode("work"); setPomoSeconds(pomoWorkMin * 60); }
 
   // ─── Premium gating
-  const stripePaymentLink = "https://buy.stripe.com/test_8x2bIUad65eZe8O35vcbC00";
+  const wompiPaymentLink = "https://checkout.wompi.co/l/VPOS_e3QxpE";
 
   function tryOpenPremium(key: PanelKey) {
     if (needAuth()) return;
@@ -2191,7 +2191,7 @@ ${rows}
   }
   function startCheckout(_plan: "monthly" | "yearly") {
     if (needAuth()) return;
-    window.location.assign(stripePaymentLink);
+    window.open(wompiPaymentLink, "_blank", "noopener,noreferrer");
   }
 
   const userChats = chats.filter((c) => c.owner === currentUser);
