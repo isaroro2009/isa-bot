@@ -705,6 +705,80 @@ export type Database = {
         }
         Relationships: []
       }
+      library_books: {
+        Row: {
+          author: string
+          cover_path: string | null
+          created_at: string
+          file_name: string | null
+          file_path: string | null
+          id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          author?: string
+          cover_path?: string | null
+          created_at?: string
+          file_name?: string | null
+          file_path?: string | null
+          id?: string
+          title: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          author?: string
+          cover_path?: string | null
+          created_at?: string
+          file_name?: string | null
+          file_path?: string | null
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      library_notes: {
+        Row: {
+          book_id: string
+          chapter: string
+          content: string
+          created_at: string
+          feedback: string | null
+          id: string
+          user_id: string
+        }
+        Insert: {
+          book_id: string
+          chapter?: string
+          content: string
+          created_at?: string
+          feedback?: string | null
+          id?: string
+          user_id?: string
+        }
+        Update: {
+          book_id?: string
+          chapter?: string
+          content?: string
+          created_at?: string
+          feedback?: string | null
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "library_notes_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "library_books"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       market_applications: {
         Row: {
           contact: string
@@ -876,6 +950,10 @@ export type Database = {
         Row: {
           ai_verdict: string
           created_at: string
+          file_mime: string | null
+          file_name: string | null
+          file_path: string | null
+          file_size: number | null
           id: string
           image_data: string
           issuer: string
@@ -887,6 +965,10 @@ export type Database = {
         Insert: {
           ai_verdict?: string
           created_at?: string
+          file_mime?: string | null
+          file_name?: string | null
+          file_path?: string | null
+          file_size?: number | null
           id?: string
           image_data: string
           issuer?: string
@@ -898,6 +980,10 @@ export type Database = {
         Update: {
           ai_verdict?: string
           created_at?: string
+          file_mime?: string | null
+          file_name?: string | null
+          file_path?: string | null
+          file_size?: number | null
           id?: string
           image_data?: string
           issuer?: string
@@ -2066,6 +2152,27 @@ export type Database = {
           created_at?: string
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_skills: {
+        Row: {
+          enabled: boolean
+          installed_at: string
+          skill_id: string
+          user_id: string
+        }
+        Insert: {
+          enabled?: boolean
+          installed_at?: string
+          skill_id: string
+          user_id?: string
+        }
+        Update: {
+          enabled?: boolean
+          installed_at?: string
+          skill_id?: string
           user_id?: string
         }
         Relationships: []
