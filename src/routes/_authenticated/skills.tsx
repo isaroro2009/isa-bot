@@ -3,11 +3,12 @@ import { useState } from "react";
 import { Bot, Code2, ExternalLink, Github, GraduationCap, Lightbulb, Search, Sparkles } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { supabase } from "@/integrations/supabase/client";
+import { SkillStore } from "@/components/SkillStore";
 
 export const Route = createFileRoute("/_authenticated/skills")({
   head: () => ({
     meta: [
-      { title: "IsaBot Skills y Navegador — IsaHaven" },
+      { title: "IsaBot Skills — Complementos instalables | IsaHaven" },
       { name: "description", content: "Habilidades de IsaBot, navegador interno y equipo de agentes guiado por JEV." },
       { property: "og:title", content: "IsaBot Skills y Navegador — IsaHaven" },
       { property: "og:description", content: "Habilidades de IsaBot, navegador interno y equipo de agentes guiado por JEV." },
@@ -70,6 +71,9 @@ function SkillsPage() {
           </div>
           <Link to="/" className="text-sm text-[var(--haven-gold)] underline">← Volver</Link>
         </div>
+
+        <SkillStore />
+        <h2 className="text-xl font-bold">Pregúntale a JEV</h2>
 
         <form
           onSubmit={(e) => {
