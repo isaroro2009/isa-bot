@@ -2573,6 +2573,7 @@ ${rows}
         { title: "Outlines para Procreate", description: "Bocetos listos para llevar a tu lienzo.", icon: "✦", art: "outline", premium: true, open: () => tryOpenPremium("outlines") },
         { title: "Paletas de Colores", description: "Combinaciones visuales para cada proyecto.", icon: "◉", art: "palette", open: () => openTool("palette") },
         { title: "Notas Rápidas", description: "Captura una idea antes de que desaparezca.", icon: "✎", art: "notes", open: () => openTool("notes") },
+        { title: "Biblioteca Virtual", description: "Libros, e-books y lecturas para explorar nuevos mundos.", icon: "📚", art: "museum", open: () => { window.location.href = "/biblioteca"; } },
       ],
     },
     {

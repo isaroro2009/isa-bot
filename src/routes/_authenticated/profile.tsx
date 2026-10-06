@@ -14,6 +14,11 @@ export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
     meta: [
       { title: "Mi perfil — IsaBot" },
+      { name: "description", content: "Gestiona tu cuenta, preferencias y memoria personal de IsaBot." },
+      { property: "og:title", content: "Mi perfil — IsaBot" },
+      { property: "og:description", content: "Tu cuenta y preferencias en IsaHaven." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),

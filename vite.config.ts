@@ -21,6 +21,11 @@ const isCapacitorBuild = BASE === "./";
 export default defineConfig({
   vite: {
     base: BASE,
+    // Reject stale optimized modules rather than mixing React generations after
+    // dependency changes. The renderer and hooks must share one module instance.
+    optimizeDeps: {
+      ignoreOutdatedRequests: false,
+    },
     resolve: {
       alias: {
         "entities/lib/decode.js": path.resolve(process.cwd(), "node_modules/entities/lib/decode.js"),

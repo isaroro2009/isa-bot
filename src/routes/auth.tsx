@@ -4,7 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n";
 import { LanguageToggle } from "@/components/LanguageToggle";
-import LandingModal from "@/components/LandingModal";
+import { lovable } from "@/integrations/lovable";
+import { Button } from "@/components/ui/button";
 import { registerWithKey, loginWithKey, recoverKey } from "@/lib/passwordless.functions";
 import { getStoredKey, storeKey, clearStoredKey } from "@/lib/access-key";
 import "../isabot.css";
@@ -12,10 +13,10 @@ import "../isabot.css";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "IsaHaven — Entra con tu llave personal" },
-      { name: "description", content: "Crea tu cuenta de IsaHaven con tu nombre y correo y entra siempre con tu llave personal, sin contraseñas." },
-      { property: "og:title", content: "IsaHaven — Entra con tu llave personal" },
-      { property: "og:description", content: "Tu co-piloto de IA creativa. Sin contraseñas: una llave personal ISA-XXXX te da acceso." },
+      { title: "IsaHaven — Google o Llave de Acceso" },
+      { name: "description", content: "Entra a IsaHaven con Google o tu Llave de Acceso personal." },
+      { property: "og:title", content: "IsaHaven — Google o Llave de Acceso" },
+      { property: "og:description", content: "Elige Google o tu llave personal para entrar al mundo de Isa." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -28,7 +29,7 @@ type Mode = "signup" | "key" | "recover";
 function AuthPage() {
   const navigate = useNavigate();
   const { t } = useI18n();
-  const [mode, setMode] = useState<Mode>("signup");
+  const [mode, setMode] = useState<Mode>("key");
   const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [keyInput, setKeyInput] = useState("");
@@ -36,16 +37,10 @@ function AuthPage() {
   const [loading, setLoading] = useState(false);
   const [autoLogin, setAutoLogin] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [showIntro, setShowIntro] = useState(true);
 
   const goWelcome = () => navigate({ to: "/bienvenida" });
 
   useEffect(() => {
-    try {
-      if (window.sessionStorage.getItem("isabot_intro_seen")) setShowIntro(false);
-    } catch {
-      /* noop */
-    }
     (async () => {
       const { data } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
       if (data.user) {
@@ -66,26 +61,30 @@ function AuthPage() {
       } catch {
         clearStoredKey();
         setAutoLogin(false);
-        setShowIntro(false);
         setMode("key");
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const startAuth = () => {
-    try {
-      window.sessionStorage.setItem("isabot_intro_seen", "1");
-    } catch {
-      /* noop */
-    }
-    setShowIntro(false);
-  };
-
   const fail = (err: unknown) => {
     const msg = err instanceof Error ? err.message : t("auth.genericError");
     setError(msg);
     toast.error(msg, { duration: 7000 });
+  };
+
+  const handleGoogle = async () => {
+    setError(null);
+    setLoading(true);
+    try {
+      const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: `${window.location.origin}/auth` });
+      if (result.error) throw result.error;
+      if (result.redirected) return;
+      const { data, error: authError } = await supabase.auth.getUser();
+      if (authError || !data.user) throw new Error("No se pudo completar el acceso con Google.");
+      await goWelcome();
+    } catch (err) { fail(err); }
+    finally { setLoading(false); }
   };
 
   const handleSignup = async (e: React.FormEvent) => {
@@ -165,8 +164,6 @@ function AuthPage() {
     );
   }
 
-  if (showIntro && !newKey) return <LandingModal onStart={startAuth} />;
-
   if (newKey) {
     return (
       <div className="auth-page">
@@ -206,8 +203,6 @@ function AuthPage() {
 
   return (
     <div className="auth-page">
-      <div className="auth-bg-blob auth-bg-blob-1" aria-hidden />
-      <div className="auth-bg-blob auth-bg-blob-2" aria-hidden />
 
       <div className="auth-card">
         <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 4 }}>
@@ -227,17 +222,23 @@ function AuthPage() {
           </p>
         </div>
 
-        <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
+        <Button type="button" className="auth-google-btn" disabled={loading} onClick={handleGoogle}>
+          <span aria-hidden="true" className="auth-google-mark">G</span> Continuar con Google
+        </Button>
+        <div className="auth-method-divider"><span>O usa tu Llave de Acceso</span></div>
+        <div className="auth-method-tabs">
           {(["signup", "key", "recover"] as Mode[]).map((m) => (
-            <button
+            <Button
               key={m}
               type="button"
+              disabled={loading}
+              aria-pressed={mode === m}
               onClick={() => { setMode(m); setError(null); }}
               className="auth-submit-btn"
               style={{ flex: 1, opacity: mode === m ? 1 : 0.55, padding: "8px 10px" }}
             >
               {m === "signup" ? "Crear cuenta" : m === "recover" ? "Recuperar llave" : "Tengo mi llave"}
-            </button>
+            </Button>
           ))}
         </div>
 

@@ -3,6 +3,10 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { listMuseum, uploadCertificate, deleteCertificate } from "@/lib/haven.functions";
+import { readDocument, certificatePreview, DOCUMENT_ACCEPT } from "@/lib/document-files";
+import { DocumentViewer } from "@/components/DocumentViewer";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/_authenticated/museo")({
   head: () => ({
@@ -20,22 +24,14 @@ export const Route = createFileRoute("/_authenticated/museo")({
 
 type Cert = Awaited<ReturnType<typeof listMuseum>>[number];
 
-function readImage(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    const url = URL.createObjectURL(file);
-    img.onload = () => {
-      const max = 1400;
-      const s = Math.min(1, max / Math.max(img.width, img.height));
-      const c = document.createElement("canvas");
-      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
-      c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      resolve(c.toDataURL("image/jpeg", 0.82));
-    };
-    img.onerror = () => reject(new Error("No pude leer la imagen"));
-    img.src = url;
-  });
+function CertificateThumbnail({ data, title }: { data: string; title: string }) {
+  const [preview, setPreview] = useState("");
+  useEffect(() => {
+    let active = true;
+    void certificatePreview(data).then((p) => { if (active) setPreview(p); }).catch(() => undefined);
+    return () => { active = false; };
+  }, [data]);
+  return preview ? <img src={preview} alt={title} loading="lazy" /> : <span className="certificate-placeholder">PDF · {title}</span>;
 }
 
 function Museum() {
@@ -47,22 +43,33 @@ function Museum() {
   const [title, setTitle] = useState("");
   const [issuer, setIssuer] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [draft, setDraft] = useState("");
+  const [reading, setReading] = useState(false);
+  const chooseFile = async (selected: File | null) => {
+    setFile(null); setDraft("");
+    if (!selected) return;
+    setReading(true);
+    try { const data = await readDocument(selected); await certificatePreview(data); setDraft(data); setFile(selected); }
+    catch (err) { toast.error(err instanceof Error ? err.message : "Archivo inválido"); }
+    finally { setReading(false); }
+  };
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState<Cert | null>(null);
 
   const refresh = () => list().then(setCerts).catch(() => undefined);
   useEffect(() => { void refresh(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
 
-  const submit = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!file) return toast.error("Elige la imagen del certificado");
+    const form = e.currentTarget;
+    if (!file || !draft) return toast.error("Elige el archivo del certificado");
     setBusy(true);
     try {
-      const image = await readImage(file);
-      const r = await upload({ data: { title, issuer, image } });
+      const image = await certificatePreview(draft);
+      const r = await upload({ data: { title, issuer, image, document: draft } });
       if (r.valid) toast.success(r.reward ? `🏆 ¡Certificado validado! +${r.reward} IsaBot Coins` : "🏆 Certificado validado (ya alcanzaste el bonus de hoy)");
       else toast.error(`No pudimos validarlo: ${r.reason}`);
-      setTitle(""); setIssuer(""); setFile(null);
+      setTitle(""); setIssuer(""); setFile(null); setDraft(""); form.reset();
       void refresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Error al subir");
@@ -84,8 +91,10 @@ function Museum() {
           <h3 style={{ margin: 0 }}>Exhibir un certificado</h3>
           <input className="parent-input haven-input" required placeholder="Nombre del curso" value={title} onChange={(e) => setTitle(e.target.value)} />
           <input className="parent-input haven-input" placeholder="Emisor (Coursera, Platzi, universidad…)" value={issuer} onChange={(e) => setIssuer(e.target.value)} />
-          <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-          <button className="guide-btn" disabled={busy} style={{ justifySelf: "start" }}>{busy ? "Validando con IA…" : "✨ Validar y exhibir"}</button>
+          <label>Certificado · PDF, JPG, JPEG o PNG · máximo 5 MB<input type="file" aria-label="Archivo del certificado" accept={DOCUMENT_ACCEPT} disabled={busy || reading} onChange={(e) => { void chooseFile(e.target.files?.[0] ?? null); }} /></label>
+          {reading && <p role="status">Abriendo archivo…</p>}
+          {draft && <DocumentViewer data={draft} title={file?.name ?? "Certificado"} />}
+          <Button className="guide-btn" disabled={busy || reading || !draft} style={{ justifySelf: "start" }}>{busy ? "Validando con IA…" : "✨ Validar y exhibir"}</Button>
         </form>
 
         <div className="parent-modes" style={{ marginBottom: 14 }}>
@@ -101,7 +110,7 @@ function Museum() {
               const ang = (i - (n - 1) / 2) * step;
               return (
                 <button key={c.id} type="button" className="museum-arc-item" style={{ transform: `translateX(-50%) rotate(${ang}deg)`, background: "none", border: 0, padding: 0 }} onClick={() => setOpen(c)}>
-                  <img src={c.image_data} alt={c.title} loading="lazy" />
+                  <CertificateThumbnail data={c.image_data} title={c.title} />
                   <span>{c.title}</span>
                 </button>
               );
@@ -110,8 +119,8 @@ function Museum() {
         )}
         <div className="museum-grid">
           {shown.map((c) => (
-            <figure key={c.id} className="museum-frame" onClick={() => setOpen(c)}>
-              <img src={c.image_data} alt={c.title} loading="lazy" />
+            <figure key={c.id} className="museum-frame">
+              <Button variant="ghost" className="certificate-open" aria-label={`Abrir ${c.title}`} onClick={() => setOpen(c)}><CertificateThumbnail data={c.image_data} title={c.title} /></Button>
               <figcaption>
                 <b>{c.title}</b>
                 <span>{c.issuer || "—"}</span>
@@ -124,19 +133,19 @@ function Museum() {
 
       <div className="parent-wrap" style={{ maxWidth: 1080 }}><CvSection certs={certs.filter((c) => c.mine && c.valid)} /></div>
       {open && (
-        <div className="museum-lightbox" onClick={() => setOpen(null)}>
-          <div onClick={(e) => e.stopPropagation()} className="parent-card" style={{ maxWidth: 900 }}>
-            <img src={open.image_data} alt={open.title} style={{ width: "100%", borderRadius: 16 }} />
-            <h3>{open.title}</h3>
-            <p className="parent-note">{open.ai_verdict}</p>
+        <Dialog open onOpenChange={() => setOpen(null)}>
+          <DialogContent className="document-dialog">
+            <DialogTitle>{open.title}</DialogTitle>
+            <DialogDescription>{open.ai_verdict}</DialogDescription>
+            <DocumentViewer data={open.image_data} title={open.title} />
             <div className="parent-modes">
               <button className="guide-btn ghost" onClick={() => setOpen(null)}>Cerrar</button>
               {open.mine && (
                 <button className="guide-btn ghost" onClick={async () => { await del({ data: { id: open.id } }); setOpen(null); void refresh(); }}>🗑️ Retirar</button>
               )}
             </div>
-          </div>
-        </div>
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   );
