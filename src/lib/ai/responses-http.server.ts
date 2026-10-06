@@ -8,6 +8,7 @@ export async function streamResponsesHTTP(
   request: Request,
   config: { baseURL: string; apiKey: string; model: string },
   input: string | Record<string, unknown>[],
+  format: { name: string; schema: Record<string, unknown> } = { name: "certificate_verdict", schema: { type: "object", properties: { valid: { type: "boolean" }, reason: { type: "string" } }, required: ["valid", "reason"], additionalProperties: false } },
 ) {
   const gateway = createLovableAiGatewayRunIdFetch(getLovableAiGatewayRunId(request));
   const reasoning = config.model !== "openai/chat-latest";
@@ -21,7 +22,7 @@ export async function streamResponsesHTTP(
         input,
         stream: true,
         store: false,
-        text: { format: { type: "json_schema", name: "certificate_verdict", strict: true, schema: { type: "object", properties: { valid: { type: "boolean" }, reason: { type: "string" } }, required: ["valid", "reason"], additionalProperties: false } } },
+        text: { format: { type: "json_schema", name: format.name, strict: true, schema: format.schema } },
         ...(reasoning
           ? { reasoning: { effort: "medium", summary: "auto" }, include: ["reasoning.encrypted_content"] }
           : {}),
