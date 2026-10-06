@@ -2191,7 +2191,8 @@ ${rows}
   }
   function startCheckout(_plan: "monthly" | "yearly") {
     if (needAuth()) return;
-    window.open(wompiPaymentLink, "_blank", "noopener,noreferrer");
+    const w = window.open(wompiPaymentLink, "_blank", "noopener,noreferrer");
+    if (!w) window.location.assign(wompiPaymentLink);
   }
 
   const userChats = chats.filter((c) => c.owner === currentUser);
