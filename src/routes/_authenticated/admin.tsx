@@ -46,6 +46,11 @@ export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
       { title: "Panel admin — IsaBot" },
+      { name: "description", content: "Gestión de usuarios, roles y configuración del ecosistema IsaBot." },
+      { property: "og:title", content: "Panel admin — IsaBot" },
+      { property: "og:description", content: "Administración del ecosistema IsaHaven." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),
