@@ -2181,7 +2181,11 @@ ${rows}
   function resetPomo() { setPomoRunning(false); setPomoMode("work"); setPomoSeconds(pomoWorkMin * 60); }
 
   // ─── Premium gating
-  const wompiPaymentLink = "https://checkout.wompi.co/l/VPOS_e3QxpE";
+  // Enlaces oficiales de Wompi con monto fijo por plan.
+  const wompiLinks = {
+    monthly: "https://checkout.wompi.co/l/FFCJ5F",
+    yearly: "https://checkout.wompi.co/l/s5wik3",
+  } as const;
 
   function tryOpenPremium(key: PanelKey) {
     if (needAuth()) return;
@@ -2189,10 +2193,11 @@ ${rows}
     else if (isPremium) setPanel(key);
     else setPanel("subscribe");
   }
-  function startCheckout(_plan: "monthly" | "yearly") {
+  function startCheckout(plan: "monthly" | "yearly") {
     if (needAuth()) return;
-    const w = window.open(wompiPaymentLink, "_blank", "noopener,noreferrer");
-    if (!w) window.location.assign(wompiPaymentLink);
+    const link = wompiLinks[plan];
+    const w = window.open(link, "_blank", "noopener,noreferrer");
+    if (!w) window.location.assign(link);
   }
 
   const userChats = chats.filter((c) => c.owner === currentUser);
