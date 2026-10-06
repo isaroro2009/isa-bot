@@ -21,6 +21,7 @@ export async function streamResponsesHTTP(
         input,
         stream: true,
         store: false,
+        text: { format: { type: "json_schema", name: "certificate_verdict", strict: true, schema: { type: "object", properties: { valid: { type: "boolean" }, reason: { type: "string" } }, required: ["valid", "reason"], additionalProperties: false } } },
         ...(reasoning
           ? { reasoning: { effort: "medium", summary: "auto" }, include: ["reasoning.encrypted_content"] }
           : {}),

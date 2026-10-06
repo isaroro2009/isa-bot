@@ -59,8 +59,9 @@ function Museum() {
   const refresh = () => list().then(setCerts).catch(() => undefined);
   useEffect(() => { void refresh(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
 
-  const submit = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const form = e.currentTarget;
     if (!file || !draft) return toast.error("Elige el archivo del certificado");
     setBusy(true);
     try {
@@ -68,7 +69,7 @@ function Museum() {
       const r = await upload({ data: { title, issuer, image, document: draft } });
       if (r.valid) toast.success(r.reward ? `🏆 ¡Certificado validado! +${r.reward} IsaBot Coins` : "🏆 Certificado validado (ya alcanzaste el bonus de hoy)");
       else toast.error(`No pudimos validarlo: ${r.reason}`);
-      setTitle(""); setIssuer(""); setFile(null); setDraft(""); e.currentTarget.reset();
+      setTitle(""); setIssuer(""); setFile(null); setDraft(""); form.reset();
       void refresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Error al subir");

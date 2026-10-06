@@ -40,36 +40,8 @@ export const uploadCertificate = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) throw new Error("La validación con IA no está disponible ahora.");
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
-        messages: [
-          {
-            role: "user",
-            content: [
-              {
-                type: "text",
-                text: `¿Esta imagen es un certificado real de finalización de un curso o formación (con nombre, curso y emisor visibles)? Título declarado: "${data.title}". Responde SOLO JSON: {"valid": true|false, "reason": "frase corta en español"}`,
-              },
-              { type: "image_url", image_url: { url: data.image } },
-            ],
-          },
-        ],
-      }),
-    });
-    if (!res.ok) throw new Error(res.status === 429 ? "Hay mucha demanda, inténtalo en un momento." : "No pude validar el certificado.");
-    const json = await res.json();
-    const txt: string = json?.choices?.[0]?.message?.content ?? "";
-    let valid = false;
-    let reason = "No se pudo leer el certificado.";
-    try {
-      const m = txt.match(/\{[\s\S]*\}/);
-      const p = JSON.parse(m ? m[0] : txt);
-      valid = Boolean(p.valid);
-      reason = String(p.reason ?? reason).slice(0, 200);
-    } catch { /* noop */ }
+    const { validateCertificateImage } = await import("@/lib/certificate-validation.server");
+    const { valid, reason } = await validateCertificateImage(data.image, data.title, key);
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     let reward = 0;
