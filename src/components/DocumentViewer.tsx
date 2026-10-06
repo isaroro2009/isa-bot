@@ -16,8 +16,8 @@ export function DocumentViewer({ data, title }: { data: string; title: string })
     let cleanup: (() => void) | undefined;
     setLoading(true); setError("");
     void (async () => {
-      const pdf = await loadPdf(data);
-      cleanup = () => { void pdf.destroy(); };
+      const { pdf, destroy } = await loadPdf(data);
+      cleanup = () => { void destroy(); };
       if (cancelled) { cleanup(); return; }
       setTotal(pdf.numPages);
       const pdfPage = await pdf.getPage(page);

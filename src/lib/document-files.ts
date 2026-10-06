@@ -34,12 +34,14 @@ export async function loadPdf(data: string) {
   const worker = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
   pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
   const bytes = Uint8Array.from(atob(data.split(",")[1]), (c) => c.charCodeAt(0));
-  return pdfjs.getDocument({ data: bytes, isEvalSupported: false }).promise;
+  const task = pdfjs.getDocument({ data: bytes });
+  const pdf = await task.promise;
+  return { pdf, destroy: () => task.destroy() };
 }
 
 export async function certificatePreview(data: string): Promise<string> {
   if (!data.startsWith("data:application/pdf;")) return data;
-  const pdf = await loadPdf(data);
+  const { pdf, destroy } = await loadPdf(data);
   try {
     const page = await pdf.getPage(1);
     const base = page.getViewport({ scale: 1 });
@@ -50,5 +52,5 @@ export async function certificatePreview(data: string): Promise<string> {
     if (!ctx) throw new Error("No se pudo crear la vista previa.");
     await page.render({ canvasContext: ctx, canvas, viewport }).promise;
     return canvas.toDataURL("image/jpeg", 0.8);
-  } finally { await pdf.destroy(); }
+  } finally { await destroy(); }
 }

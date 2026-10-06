@@ -15,3 +15,6 @@
 - Route PRO purchases through a hosted payment-provider checkout link (today Wompi) so the app never collects or processes card details.
 - Keep browser navigation isolated in IsaBrowser beside the mounted chat; open Google externally because its framing restrictions cannot be bypassed.
 - Catalog visibility follows the explicit dashboard state, not message content, so returning home preserves conversations.
+- Keep the public virtual library separate from chat and reuse the existing device-local PDF gallery to avoid duplicating saved documents.
+- Render uploaded PDFs through a lazily loaded canvas viewer; validate MIME, size and file signatures on the server before retaining certificate originals.
+- Google sign-in uses the managed OAuth helper with a public callback; access-key sign-in remains an independent alternative.
