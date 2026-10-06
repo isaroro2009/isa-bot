@@ -1,5 +1,10 @@
 # Pendientes de IsaHaven
 
+- [ ] Afinar estrellas visibles con parpadeo suave y movimiento reducido.
+- [ ] Activar Google junto al acceso con llave existente.
+- [ ] Añadir Biblioteca Virtual con catálogo y visor integrado.
+- [ ] Admitir PDF, JPG, JPEG y PNG seguros en certificados de IsaMuseum.
+
 - [x] Añadir navegador junto al chat con barra de direcciones y corregir regreso al catálogo sin borrar conversaciones.
 
 - [x] Crear diez mascotas ilustradas por chat como la referencia: diez imágenes diferentes renderizadas y verificadas; lista con sesión pendiente abajo.
