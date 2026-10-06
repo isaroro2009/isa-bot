@@ -14,7 +14,7 @@ export const searchWeb = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<SearchHit[]> => {
     const hits: SearchHit[] = [];
     try {
-      const r = await fetch(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(data.query)}&kl=es-es`, { headers: { "User-Agent": "Mozilla/5.0 (IsaBot)", "Accept-Language": "es" } });
+      const r = await fetch(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(data.query)}`, { headers: { "User-Agent": "Mozilla/5.0" } });
       if (r.ok) {
         const html = await r.text();
         const re = /<a[^>]+class="result__a"[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>[\s\S]*?(?:class="result__snippet"[^>]*>([\s\S]*?)<\/a>)?/g;
