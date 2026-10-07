@@ -168,9 +168,9 @@ export function EmailActionCard({ action }: { action: EmailAction }) {
       });
       if (res.ok) return setState("done");
       setMsg(
-        res.reason === "webhook_not_configured"
-          ? "Aún no hay webhook de correo configurado — envíalo tú desde aquí 💌"
-          : `El webhook no respondió (${res.reason}) — puedes enviarlo manualmente 💌`,
+        res.reason === "domain_not_verified"
+          ? "Mi correo aún se está verificando — inténtalo en unos minutos 💌"
+          : `No se pudo enviar (${res.reason}) — inténtalo de nuevo 💌`,
       );
       setState("error");
     } catch (e) {
@@ -188,7 +188,7 @@ export function EmailActionCard({ action }: { action: EmailAction }) {
         <div><span>Cuerpo</span><b className="action-card-body">{action.body}</b></div>
       </div>
       {state === "done" ? (
-        <div className="action-card-ok">✅ Enviado al webhook de correo 💕</div>
+        <div className="action-card-ok">✅ ¡Correo enviado por IsaBot a {action.to}! 💕</div>
       ) : (
         <button className="action-card-btn" disabled={state === "busy"} onClick={dispatch}>
           {state === "busy" ? "Enviando…" : "✅ Aprobar y enviar"}
