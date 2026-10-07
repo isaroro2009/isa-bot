@@ -549,7 +549,7 @@ export function IsaSpacePage() {
                     onChange={(e) => setMentorForm({ ...mentorForm, links: e.target.value })}
                   />
                   <input
-                    placeholder="Correo o WhatsApp de contacto *"
+                    placeholder="Correo de contacto *"
                     value={mentorForm.contact}
                     onChange={(e) => setMentorForm({ ...mentorForm, contact: e.target.value })}
                   />

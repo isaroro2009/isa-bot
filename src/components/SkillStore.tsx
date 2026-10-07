@@ -14,7 +14,6 @@ export const SKILL_CATALOG: SkillDef[] = [
   { id: "notion", name: "Notion", emoji: "🗒️", desc: "Notas, wikis y tareas en un solo lugar.", perms: "Abrir espacios de trabajo", url: "https://www.notion.so" },
   { id: "figma", name: "Figma", emoji: "🎨", desc: "Diseños y prototipos colaborativos.", perms: "Abrir archivos de diseño", url: "https://www.figma.com" },
   { id: "canva", name: "Canva", emoji: "🖌️", desc: "Plantillas y diseños rápidos.", perms: "Abrir diseños", url: "https://www.canva.com" },
-  { id: "whatsapp", name: "WhatsApp", emoji: "💬", desc: "Habla con IsaBot por WhatsApp.", perms: "Enviar y recibir mensajes", url: "https://web.whatsapp.com" },
 ];
 
 type Installed = { skill_id: string; enabled: boolean };

@@ -352,3 +352,24 @@
 .floating-isabot .fib-swap { position:relative; left:auto; bottom:auto; transform:none; margin:2px auto 0; display:flex; z-index:20; }
 .floating-isabot .fib-swap { pointer-events:auto; }
 .floating-isabot .fib-sprite { position:static; inset:auto; width:100%; height:100%; }
+
+/* 🧵 Hilos de conversación */
+.thread-chip{display:inline-flex;margin-top:6px;font-size:.75rem;padding:2px 8px;border-radius:999px;border:1px solid color-mix(in oklab,currentColor 25%,transparent);background:transparent;color:inherit;opacity:.55;cursor:pointer}
+.thread-chip:hover,.thread-chip.has{opacity:1}
+.thread-chip.has{background:color-mix(in oklab,var(--haven-purple,#c9a7ff) 22%,transparent)}
+.thread-panel{position:fixed;top:64px;right:12px;bottom:96px;width:min(380px,calc(100vw - 24px));z-index:60;display:flex;flex-direction:column;background:var(--background,#fafafa);color:var(--foreground,#333);border:1px solid color-mix(in oklab,currentColor 15%,transparent);border-radius:16px;box-shadow:0 18px 50px -20px rgb(0 0 0/.35);overflow:hidden}
+.thread-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid color-mix(in oklab,currentColor 12%,transparent)}
+.thread-head button{background:none;border:0;color:inherit;cursor:pointer;font-size:1rem}
+.thread-root{padding:10px 14px;font-size:.85rem;max-height:30%;overflow:auto;background:color-mix(in oklab,var(--haven-purple,#c9a7ff) 12%,transparent)}
+.thread-root small{opacity:.6;display:block;margin-bottom:4px}
+.thread-msgs{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.thread-empty{opacity:.6;font-size:.85rem}
+.thread-msg{font-size:.9rem;padding:8px 10px;border-radius:12px;max-width:92%}
+.thread-msg.user{align-self:flex-end;background:var(--haven-purple,#c9a7ff);color:#1b1230}
+.thread-msg.bot{align-self:flex-start;background:color-mix(in oklab,currentColor 6%,transparent)}
+.thread-msg.thinking{opacity:.6}
+.thread-form{display:flex;gap:6px;padding:10px;border-top:1px solid color-mix(in oklab,currentColor 12%,transparent)}
+.thread-form input{flex:1;border-radius:10px;padding:8px 10px;border:1px solid color-mix(in oklab,currentColor 20%,transparent);background:transparent;color:inherit}
+.thread-form button{border-radius:10px;padding:8px 12px;border:0;background:var(--haven-purple,#c9a7ff);color:#1b1230;cursor:pointer}
+.thread-form button:disabled{opacity:.5}
+@media (max-width:700px){.thread-panel{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:70vh}}

@@ -73,6 +73,14 @@ export function setActiveCustomVibe(tone: string) {
   ACTIVE_CUSTOM_VIBE = tone;
 }
 
+function ThreadChip({ count, onOpen }: { count: number; onOpen: () => void }) {
+  return (
+    <button type="button" className={`thread-chip ${count ? "has" : ""}`} onClick={onOpen} title="Abrir un hilo sobre este mensaje">
+      🧵 {count ? `${count} ${count === 1 ? "mensaje" : "mensajes"} · Ver hilo` : "Hilo"}
+    </button>
+  );
+}
+
 async function chatFetch(body: unknown): Promise<Response> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
@@ -122,6 +130,7 @@ type Message = {
   error?: boolean;
   imageUrl?: string; // adjunto del usuario (foto)
   action?: ChatAction; // tarjeta de confirmación (recordatorio / correo)
+  thread?: Message[]; // 🧵 hilo relacionado que hereda el contexto hasta este mensaje
 };
 
 
@@ -1618,6 +1627,42 @@ ${rows}
     setSidebarOpen(false);
   }
 
+  // 🧵 Hilos: conversación lateral anclada a un mensaje, con el contexto previo como memoria
+  const [threadIdx, setThreadIdx] = useState<number | null>(null);
+  const [threadInput, setThreadInput] = useState("");
+  const [threadBusy, setThreadBusy] = useState(false);
+  useEffect(() => { setThreadIdx(null); }, [currentChatId]);
+
+  function updateThread(idx: number, mutator: (msgs: Message[]) => Message[]) {
+    updateCurrentChat((msgs) => msgs.map((m, i) => (i === idx ? { ...m, thread: mutator(m.thread ?? []) } : m)));
+  }
+
+  async function sendThread() {
+    const idx = threadIdx;
+    const text = threadInput.trim();
+    if (idx === null || !text || threadBusy) return;
+    const chat = chats.find((c) => c.id === currentChatId);
+    const root = chat?.messages[idx];
+    if (!chat || !root) return;
+    const toRole = (m: Message) => ({ role: m.sender === "user" ? "user" : "assistant", content: m.type === "imagen" ? "[Imagen]" : m.text });
+    const base = chat.messages.slice(0, idx + 1).filter((m) => !m.thinking && !m.error).map(toRole);
+    const anchor = { role: "user", content: `Abro un hilo sobre este mensaje: "${root.text.slice(0, 600)}". Responde dentro de este tema relacionado sin perder el contexto anterior.` };
+    const history = [...base, anchor, ...(root.thread ?? []).filter((m) => !m.thinking && !m.error).map(toRole)];
+    setThreadInput("");
+    setThreadBusy(true);
+    updateThread(idx, (t) => [...t, { sender: "user", text }, { sender: "bot", text: "Pensando…", thinking: true }]);
+    try {
+      const res = await chatFetch({ mensaje: text, personalidad: personality, modelo: brain, personalidadCustom: personality === "custom" ? customPersonality : undefined, historial: history } as Record<string, unknown>);
+      const data = await res.json();
+      const botText = data.response || data.respuesta || data.text || "No obtuve respuesta 💕";
+      updateThread(idx, (t) => [...t.filter((m) => !m.thinking), { sender: "bot", text: botText }]);
+    } catch {
+      updateThread(idx, (t) => [...t.filter((m) => !m.thinking), { sender: "bot", text: "Kyaa~ error de conexión 💔", error: true }]);
+    } finally {
+      setThreadBusy(false);
+    }
+  }
+
   function updateCurrentChat(mutator: (msgs: Message[]) => Message[]) {
     setChats((prev) => prev.map((c) => (c.id === currentChatId ? { ...c, messages: mutator(c.messages) } : c)));
   }
@@ -2925,6 +2970,7 @@ ${rows}
                   />
                 )}
                 {m.text && <div>{m.text}</div>}
+                {!m.thinking && <ThreadChip count={m.thread?.length ?? 0} onOpen={() => setThreadIdx(i)} />}
               </div>
             );
             const cls = `bot ${m.thinking ? "thinking" : ""} ${m.error ? "error" : ""}`;
@@ -2945,6 +2991,7 @@ ${rows}
                       {!m.thinking && !m.error && m.text.trim().length > 40 && (
                         <ShareCardButton text={m.text} neon={neonOn && neonUnlocked} />
                       )}
+                      {!m.thinking && <ThreadChip count={m.thread?.length ?? 0} onOpen={() => setThreadIdx(i)} />}
                     </>
                   )}
                 </div>
@@ -2952,6 +2999,32 @@ ${rows}
             );
           })}
         </div>
+        {threadIdx !== null && currentMessages[threadIdx] && !showDashboard && (
+          <aside className="thread-panel" aria-label="Hilo de conversación">
+            <header className="thread-head">
+              <strong>🧵 Hilo</strong>
+              <button type="button" onClick={() => setThreadIdx(null)} aria-label="Cerrar hilo">✕</button>
+            </header>
+            <div className="thread-root">
+              <small>{currentMessages[threadIdx].sender === "user" ? "Tú dijiste" : "IsaBot dijo"}</small>
+              <BotBubbleBody text={currentMessages[threadIdx].text.slice(0, 900)} />
+            </div>
+            <div className="thread-msgs">
+              {(currentMessages[threadIdx].thread ?? []).length === 0 && (
+                <p className="thread-empty">Pregunta algo relacionado. IsaBot recuerda todo lo que hablaron hasta aquí.</p>
+              )}
+              {(currentMessages[threadIdx].thread ?? []).map((t, j) => (
+                <div key={j} className={`thread-msg ${t.sender} ${t.thinking ? "thinking" : ""}`}>
+                  {t.sender === "bot" ? <BotBubbleBody text={t.text} /> : t.text}
+                </div>
+              ))}
+            </div>
+            <form className="thread-form" onSubmit={(e) => { e.preventDefault(); void sendThread(); }}>
+              <input value={threadInput} onChange={(e) => setThreadInput(e.target.value)} placeholder="Responder en el hilo…" aria-label="Mensaje del hilo" />
+              <button type="submit" disabled={threadBusy || !threadInput.trim()}>Enviar</button>
+            </form>
+          </aside>
+        )}
       </div>
 
       <footer className="footer" ref={footerRef} hidden={showDashboard}>

@@ -76,14 +76,6 @@ export function InvitePanel({ onClose }: { onClose: () => void }) {
             </div>
 
             <div className="invite-share">
-              <a
-                className="invite-share-btn wa"
-                href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                💚 WhatsApp
-              </a>
               <button className="invite-share-btn" onClick={() => copy(shareText, "text")}>
                 {copied === "text" ? "¡Copiado!" : "✍️ Copiar mensaje"}
               </button>
