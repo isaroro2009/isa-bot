@@ -350,3 +350,5 @@
 @keyframes fibWaddle { 0%,100% { rotate:-4deg } 50% { rotate:4deg } }
 @media (prefers-reduced-motion: reduce) { .floating-isabot .fib-sprite { animation:none } }
 .floating-isabot .fib-swap { position:relative; left:auto; bottom:auto; transform:none; margin:2px auto 0; display:flex; z-index:20; }
+.floating-isabot .fib-swap { pointer-events:auto; }
+.floating-isabot .fib-sprite { position:static; inset:auto; width:100%; height:100%; }
