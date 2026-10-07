@@ -2633,6 +2633,7 @@ ${rows}
       title: "Estudio y Creatividad",
       eyebrow: "IDEAS QUE TOMAN FORMA",
       items: [
+        { title: "IsaStudio", description: "Tu Canva galáctico: posts, slides, pósters y documentos con IA.", icon: "🎨", art: "palette", open: () => openApp("/studio", "isahaven-studio") },
         { title: "Outlines para Procreate", description: "Bocetos listos para llevar a tu lienzo.", icon: "✦", art: "outline", premium: true, open: () => tryOpenPremium("outlines") },
         { title: "Paletas de Colores", description: "Combinaciones visuales para cada proyecto.", icon: "◉", art: "palette", open: () => openTool("palette") },
         { title: "Notas Rápidas", description: "Captura una idea antes de que desaparezca.", icon: "✎", art: "notes", open: () => openTool("notes") },
@@ -2652,6 +2653,7 @@ ${rows}
       title: "Comunidad y Recompensas",
       eyebrow: "COMPARTE, CRECE Y CELEBRA",
       items: [
+        { title: "IsaSpace", description: "Comunidad creativa: comparte proyectos, avances y colabora.", icon: "🪐", art: "orbit", open: () => openApp("/isaspace", "isahaven-space") },
         { title: "IsaMuseum", description: "Exhibe certificados y celebra tus logros.", icon: "🏛", art: "museum", open: () => openApp("/museo", "isahaven-museo") },
         { title: "Tienda de Recompensas", description: "Convierte tus IsaBot Coins en premios.", icon: "◆", art: "rewards", open: () => openApp("/recompensas", "isahaven-tienda") },
         { title: "Portal de Padres", description: "Acompañamiento seguro sin invadir conversaciones.", icon: "⌂", art: "parents", open: () => openApp("/padres", "isabot-padres") },
@@ -2786,6 +2788,8 @@ ${rows}
           {authUser && (
             <>
               <button className="kawaii-sidebar-btn" onClick={() => { openApp("/academy", "IsaAcademy"); setSidebarOpen(false); }} style={{ background: "linear-gradient(90deg,#d8f0ff,#e0d5ff)", color: "#4a2b8a", fontWeight: 800 }}>🎓 IsaAcademy (clases de IA y Tech)</button>
+              <button className="kawaii-sidebar-btn" onClick={() => { openApp("/studio", "isahaven-studio"); setSidebarOpen(false); }} style={{ background: "linear-gradient(90deg,#c9f2ff,#e8d5ff)", color: "#4a2b8a", fontWeight: 800 }}>🎨 IsaStudio (diseña como en Canva)</button>
+              <button className="kawaii-sidebar-btn" onClick={() => { openApp("/isaspace", "isahaven-space"); setSidebarOpen(false); }} style={{ background: "linear-gradient(90deg,#e0d5ff,#ffd6ec)", color: "#4a2b8a", fontWeight: 800 }}>🪐 IsaSpace (comunidad creativa)</button>
               
 
               <button className="kawaii-sidebar-btn" onClick={() => { ibc.openVault(); setSidebarOpen(false); }} style={{ background: "linear-gradient(90deg,#ffd6ec,#e0d5ff)", color: "#6b3fa0", fontWeight: 800 }}>🪙 Mi bóveda de IsaBot Coins</button>
