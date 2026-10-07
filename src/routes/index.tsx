@@ -1932,7 +1932,25 @@ ${rows}
       updateCurrentChat((msgs) => {
         const cleaned = msgs.filter((m) => !m.thinking);
         if (data.tipo === "imagen") return [...cleaned, { sender: "bot", text: data.respuesta, type: "imagen" }];
-        const botText = data.response || data.respuesta || data.text || "No obtuve respuesta 💕";
+        const botText: string = data.response || data.respuesta || data.text || "No obtuve respuesta 💕";
+        // 📤 IsaBot decidió enviar un correo: convertimos su orden en la tarjeta de envío real.
+        const mailLine = botText.match(/ENVIAR_CORREO\|([^|\s]+@[^|\s]+)\|([^|\n]+)\|([^\n]+)/);
+        if (mailLine) {
+          const rest = botText.replace(mailLine[0], "").trim();
+          return [
+            ...cleaned,
+            {
+              sender: "bot",
+              text: rest || "¡Listo! Aquí está tu correo 💌 Pulsa enviar y sale ya mismo desde mi correo:",
+              action: {
+                kind: "email",
+                to: mailLine[1].trim(),
+                subject: mailLine[2].trim().slice(0, 160),
+                body: mailLine[3].replace(/\\n/g, "\n").trim().slice(0, 4000),
+              },
+            },
+          ];
+        }
         return [...cleaned, { sender: "bot", text: botText }];
       });
     } catch (error) {

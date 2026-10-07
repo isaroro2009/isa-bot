@@ -18,17 +18,19 @@ function fromAddress(): string {
   return `${FROM_NAME} <${fromEmail()}>`;
 }
 
+const LOVABLE_SENDER_DOMAIN = "isabella.isarorostudio.com";
+
 export function isMailConfigured(): boolean {
   return Boolean(
     process.env.BREVO_API_KEY ||
-      (process.env.RESEND_API_KEY && process.env.LOVABLE_API_KEY),
+      process.env.LOVABLE_API_KEY,
   );
 }
 
 /** Estado legible para el panel admin. */
 export function mailStatus(): {
   configured: boolean;
-  provider: "brevo" | "resend" | "none";
+  provider: "brevo" | "resend" | "lovable" | "none";
   from: string;
   reason?: string;
 } {
@@ -38,11 +40,14 @@ export function mailStatus(): {
   if (process.env.RESEND_API_KEY && process.env.LOVABLE_API_KEY) {
     return { configured: true, provider: "resend", from: fromEmail() };
   }
+  if (process.env.LOVABLE_API_KEY) {
+    return { configured: true, provider: "lovable", from: `isabot@${LOVABLE_SENDER_DOMAIN}` };
+  }
   return {
     configured: false,
     provider: "none",
     from: fromEmail(),
-    reason: "Falta la API key de Brevo (BREVO_API_KEY) en los secretos del proyecto.",
+    reason: "El correo de IsaBot no está configurado.",
   };
 }
 
@@ -169,6 +174,33 @@ async function deliver(opts: {
       return { sent: true };
     }
 
+    // 3) Correo nativo desde el dominio verificado de IsaBot.
+    if (lovableKey) {
+      const { sendLovableEmail, EmailAPIError } = await import("@lovable.dev/email-js");
+      try {
+        await sendLovableEmail(
+          {
+            to: opts.to,
+            from: { name: "IsaBot", address: `isabot@${LOVABLE_SENDER_DOMAIN}` },
+            sender_domain: LOVABLE_SENDER_DOMAIN,
+            subject: opts.subject,
+            html: opts.html,
+            text: opts.html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(),
+            purpose: "transactional",
+            label: "isabot-agent",
+            idempotency_key: crypto.randomUUID(),
+          },
+          { apiKey: lovableKey, sendUrl: process.env.LOVABLE_SEND_URL },
+        );
+        return { sent: true };
+      } catch (e) {
+        if (e instanceof EmailAPIError) {
+          console.error(`[mailer] lovable email failed [${e.status}] ${e.code}: ${e.message}`);
+          return { sent: false, reason: e.code ?? `lovable_${e.status}` };
+        }
+        throw e;
+      }
+    }
   } catch (e) {
     console.error("[mailer] unexpected error", e);
     return { sent: false, reason: "network_error" };
