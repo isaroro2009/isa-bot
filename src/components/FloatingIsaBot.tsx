@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent, type KeyboardEvent } from "react";
-import torso from "@/assets/isabot-torso.png";
+import torso from "@/assets/isabot-torso-idle.png";
 import leftLeg from "@/assets/isabot-leg-left.png";
 import rightLeg from "@/assets/isabot-leg-right.png";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,10 @@ export function FloatingIsaBot() {
   const [jumping, setJumping] = useState(false);
   const [talking, setTalking] = useState(false);
   const [gaze, setGaze] = useState(0);
+  const [sleeping, setSleeping] = useState(false);
+  const [stroll, setStroll] = useState(false);
+  const lastTouch = useRef(Date.now());
+  const wake = () => { lastTouch.current = Date.now(); setSleeping(false); };
   const host = useRef<HTMLDivElement>(null);
   const drag = useRef<{ pointer: number; x: number; y: number; startX: number; startY: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
@@ -34,6 +38,7 @@ export function FloatingIsaBot() {
     const look = (event: globalThis.PointerEvent) => {
       if (drag.current) return;
       const rect = host.current?.getBoundingClientRect();
+      if (rect && Math.hypot(event.clientX - rect.x - rect.width / 2, event.clientY - rect.y - rect.height / 2) < 220) wake();
       if (rect) setGaze(Math.max(-5, Math.min(5, (event.clientX - rect.x - rect.width / 2) / 75)));
     };
     const resize = () => setPosition((current) => current ? bounded(current.x, current.y) : null);
@@ -41,6 +46,24 @@ export function FloatingIsaBot() {
     window.addEventListener("resize", resize);
     return () => { window.removeEventListener("pointermove", look); window.removeEventListener("resize", resize); };
   }, []);
+  useEffect(() => {
+    const tick = window.setInterval(() => { if (!drag.current && Date.now() - lastTouch.current > 9000) setSleeping(true); }, 1000);
+    return () => window.clearInterval(tick);
+  }, []);
+  // Paseo autónomo: cuando está despierta, de vez en cuando camina un poco.
+  useEffect(() => {
+    if (sleeping) return;
+    const timer = window.setInterval(() => {
+      if (drag.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const rect = host.current?.getBoundingClientRect(); if (!rect) return;
+      const dx = (Math.random() > 0.5 ? 1 : -1) * (60 + Math.random() * 90);
+      setGaze(Math.sign(dx) * 5); setWalking(true); setStroll(true);
+      setPosition(bounded(rect.x + dx, rect.y));
+      window.setTimeout(() => { setWalking(false); setStroll(false); }, 1600);
+    }, 6000);
+    return () => window.clearInterval(timer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sleeping]);
   useEffect(() => {
     if (!talking) return;
     const timer = window.setTimeout(() => setTalking(false), 2400);
@@ -53,6 +76,7 @@ export function FloatingIsaBot() {
   }, [jumping]);
   const startDrag = (event: PointerEvent<HTMLButtonElement>) => {
     if (event.button !== 0) return;
+    wake();
     const rect = host.current?.getBoundingClientRect();
     if (!rect) return;
     suppressClick.current = false;
@@ -84,6 +108,7 @@ export function FloatingIsaBot() {
   };
   const speak = () => {
     if (suppressClick.current) { suppressClick.current = false; return; }
+    wake();
     setJumping(true);
     setTalking(true);
     setMsg((cur) => {
@@ -93,7 +118,7 @@ export function FloatingIsaBot() {
     });
   };
   return (
-    <div ref={host} className={`floating-isabot ${walking ? "fib-walking" : ""} ${jumping ? "fib-jumping" : ""} ${talking ? "fib-talking" : ""}`} style={position ? { left: position.x, top: position.y, right: "auto", bottom: "auto" } : undefined}>
+    <div ref={host} className={`floating-isabot ${walking ? "fib-walking" : ""} ${jumping ? "fib-jumping" : ""} ${talking ? "fib-talking" : ""} ${sleeping ? "fib-sleeping" : ""} ${stroll ? "fib-stroll" : ""}`} style={position ? { left: position.x, top: position.y, right: "auto", bottom: "auto" } : undefined}>
       {msg && (
         <Button variant="ghost" className="fib-bubble" role="status" onClick={() => setMsg(null)}>{msg}</Button>
       )}
@@ -102,9 +127,10 @@ export function FloatingIsaBot() {
           <img className="fib-leg fib-leg-left" src={leftLeg} alt="" draggable={false} />
           <img className="fib-leg fib-leg-right" src={rightLeg} alt="" draggable={false} />
           <img className="fib-torso" src={torso} alt="" draggable={false} />
-          <span className="fib-face" style={{ transform: `translateX(${gaze}px) rotate(-7deg)` }}>
+          <span className="fib-face" style={{ transform: `translateX(${sleeping ? 0 : gaze}px)` }}>
             <span className="fib-eye fib-eye-left" /><span className="fib-eye fib-eye-right" /><span className="fib-mouth" />
           </span>
+          {sleeping && <span className="fib-zzz">z<i>z</i><b>Z</b></span>}
         </span>
       </Button>
     </div>

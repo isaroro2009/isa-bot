@@ -1,3 +1,4 @@
+import { Circle, Palette, Square, Type, Upload, Wand2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { DESIGN_TEMPLATES, PASTEL, uid, type DesignDoc, type DesignItem } from "./studio-model";
 import { fileToDataUrl } from "./studio-export";
@@ -90,11 +91,11 @@ export function DesignEditor({ doc, onChange, onAiImage }: Props) {
   return (
     <div className="studio-editor">
       <div className="studio-toolbar">
-        <button className="studio-tool" onClick={() => add("rect")}>⬛ Forma</button>
-        <button className="studio-tool" onClick={() => add("ellipse")}>⚪ Círculo</button>
-        <button className="studio-tool" onClick={() => add("text")}>🅣 Texto</button>
-        <button className="studio-tool" onClick={() => fileRef.current?.click()}>🖼️ Imagen</button>
-        <button className="studio-tool ai" onClick={() => setAiOpen(true)}>✨ Imagen con IA</button>
+        <button className="studio-tool" onClick={() => add("rect")}><Square /><span>Formas</span></button>
+        <button className="studio-tool" onClick={() => add("ellipse")}><Circle /><span>Círculo</span></button>
+        <button className="studio-tool" onClick={() => add("text")}><Type /><span>Texto</span></button>
+        <button className="studio-tool" onClick={() => fileRef.current?.click()}><Upload /><span>Subidos</span></button>
+        <button className="studio-tool ai" onClick={() => setAiOpen(true)}><Wand2 /><span>Magic IA</span></button>
         <select
           className="studio-select"
           value=""
@@ -106,13 +107,13 @@ export function DesignEditor({ doc, onChange, onAiImage }: Props) {
             }
           }}
         >
-          <option value="">📐 Plantillas…</option>
+          <option value="">Plantillas</option>
           {DESIGN_TEMPLATES.map((t) => (
             <option key={t.key} value={t.key}>{t.label}</option>
           ))}
         </select>
         <label className="studio-inline">
-          Fondo
+          <Palette /><span>Fondo</span>
           <input type="color" value={doc.bg} onChange={(e) => onChange({ ...doc, bg: e.target.value })} />
         </label>
         <input

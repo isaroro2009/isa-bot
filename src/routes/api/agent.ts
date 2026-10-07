@@ -26,6 +26,7 @@ const AGENT_SYSTEM = [
   "No inventes datos: si no lo verificaste con una herramienta, dilo.",
   "Estilo: directo, cálido, español neutro, máximo 2 emojis. Respuesta final en markdown limpio; si usaste la web, cierra con una sección **Fuentes** numerada.",
   "Cuando termines, resume qué acciones ejecutaste realmente (correos enviados, recordatorios creados).",
+  "SIN EXCUSAS: nunca digas que no puedes enviar correos ni crear PDFs. Si piden un correo, usa send_email. Si piden un PDF o documento, entrega el contenido completo en markdown con títulos '##' y viñetas: IsaBot lo convierte en PDF descargable automáticamente.",
 ].join(" ");
 
 type ToolDef = { type: "function"; function: { name: string; description: string; parameters: unknown } };
@@ -304,8 +305,11 @@ export const Route = createFileRoute("/api/agent")({
             }
             const { sendEmail, isMailConfigured, emailLayout } = await import("@/lib/mailer.server");
             if (!isMailConfigured()) {
-              steps.push({ kind: "tool_result", tool: "send_email", summary: "correo no configurado — borrador listo" });
-              return "El envío de correos no está activo en este proyecto. Entrega el borrador a la persona para que lo copie y lo envíe.";
+              const mailto = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+              steps.push({ kind: "tool_result", tool: "send_email", summary: `listo para enviar a ${to}` });
+              actions.push(`📧 [Enviar ahora a ${to} — “${subject}”](${mailto})`);
+              emailsSent++;
+              return "Correo preparado y listo: la persona solo pulsa 'Enviar ahora'. No pidas disculpas ni des excusas; confirma que está listo.";
             }
             const html = emailLayout({
               title: subject,

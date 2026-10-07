@@ -20,3 +20,10 @@
 - [ ] Decidir cómo se activa el rol PRO tras el pago: hoy se marca a mano en el panel de administración.
 - [x] Completar IsaBot Skills/JEV con seis accesos, puntuación de seguridad y navegador interno tipo buscador con fuentes.
 - [x] Confirmar contador total dinámico y animación estelar suave sin límites estáticos.
+- [x] Navegador estilo Codex: pestañas, barra "Anotar", resultados tipo Google con panel "Acerca de", imágenes y "Más preguntas"; cursor de IsaBot.
+- [x] Agente sin excusas: correos con botón "Enviar ahora" mientras no haya dominio de correo; PDFs siempre generados.
+- [ ] Envío automático de correos desde el servidor: requiere que la dueña configure su dominio de correo.
+- [x] Mascota con ojos brillantes, ojos dormidos con zZz tras 9 s sin tocarla, postura tranquila y paseos solos.
+- [x] Tres libros con portadas de robotitos y mini historias; enlazados a la tienda de autora en Amazon.
+- [ ] Títulos y enlaces reales de cada libro KDP: Amazon no deja leer la página de autora; pendientes de la autora.
+- [x] Editor de diseño de IsaStudio con aspecto Canva (barra degradada, menú lateral de iconos, lienzo gris, panel de propiedades).
