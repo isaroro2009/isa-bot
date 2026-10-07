@@ -23,6 +23,7 @@ export function FloatingIsaBot() {
   const [talking, setTalking] = useState(false);
   const [gaze, setGaze] = useState(0);
   const [sleeping, setSleeping] = useState(false);
+  const [stroll, setStroll] = useState(false);
   const lastTouch = useRef(Date.now());
   const wake = () => { lastTouch.current = Date.now(); setSleeping(false); };
   const host = useRef<HTMLDivElement>(null);
@@ -56,9 +57,9 @@ export function FloatingIsaBot() {
       if (drag.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const rect = host.current?.getBoundingClientRect(); if (!rect) return;
       const dx = (Math.random() > 0.5 ? 1 : -1) * (60 + Math.random() * 90);
-      setGaze(Math.sign(dx) * 5); setWalking(true);
+      setGaze(Math.sign(dx) * 5); setWalking(true); setStroll(true);
       setPosition(bounded(rect.x + dx, rect.y));
-      window.setTimeout(() => setWalking(false), 1500);
+      window.setTimeout(() => { setWalking(false); setStroll(false); }, 1600);
     }, 6000);
     return () => window.clearInterval(timer);
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -117,7 +118,7 @@ export function FloatingIsaBot() {
     });
   };
   return (
-    <div ref={host} className={`floating-isabot ${walking ? "fib-walking" : ""} ${jumping ? "fib-jumping" : ""} ${talking ? "fib-talking" : ""} ${sleeping ? "fib-sleeping" : ""}`} style={position ? { left: position.x, top: position.y, right: "auto", bottom: "auto" } : undefined}>
+    <div ref={host} className={`floating-isabot ${walking ? "fib-walking" : ""} ${jumping ? "fib-jumping" : ""} ${talking ? "fib-talking" : ""} ${sleeping ? "fib-sleeping" : ""} ${stroll ? "fib-stroll" : ""}`} style={position ? { left: position.x, top: position.y, right: "auto", bottom: "auto" } : undefined}>
       {msg && (
         <Button variant="ghost" className="fib-bubble" role="status" onClick={() => setMsg(null)}>{msg}</Button>
       )}
