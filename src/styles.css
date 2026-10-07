@@ -343,7 +343,7 @@
 .floating-isabot .fib-sprite { display:block; width:112px; height:auto; filter: drop-shadow(0 6px 10px oklch(0.3 0.1 300 / 0.25)); transition: transform .3s ease; animation: fibFloat 3.2s ease-in-out infinite; }
 .floating-isabot.fib-sleeping .fib-sprite { animation: fib-breathe 3.6s ease-in-out infinite; }
 .floating-isabot.fib-walking .fib-sprite { animation: fibWaddle .35s ease-in-out infinite; }
-.floating-isabot .fib-swap { position:absolute; left:50%; bottom:-6px; transform:translateX(-50%); height:22px; padding:0 8px; font-size:11px; border-radius:999px; opacity:0; transition:opacity .2s; white-space:nowrap; }
+.floating-isabot .fib-swap { position:absolute; left:50%; bottom:-26px; transform:translateX(-50%); z-index:3; height:22px; padding:0 8px; font-size:11px; border-radius:999px; opacity:0; transition:opacity .2s; white-space:nowrap; }
 .floating-isabot:hover .fib-swap, .floating-isabot .fib-swap:focus-visible { opacity:1; }
 @media (hover:none) { .floating-isabot .fib-swap { opacity:.85; } }
 @keyframes fibFloat { 0%,100% { translate:0 0 } 50% { translate:0 -5px } }
