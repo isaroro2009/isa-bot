@@ -1,7 +1,16 @@
 import { useEffect, useRef, useState, type PointerEvent, type KeyboardEvent } from "react";
-import torso from "@/assets/isabot-torso-idle.png";
-import leftLeg from "@/assets/isabot-leg-left.png";
-import rightLeg from "@/assets/isabot-leg-right.png";
+import botIdle from "@/assets/mascot-bot-idle.png";
+import botSleep from "@/assets/mascot-bot-sleep.png";
+import botHappy from "@/assets/mascot-bot-happy.png";
+import isaIdle from "@/assets/mascot-isa-idle.png";
+import isaSleep from "@/assets/mascot-isa-sleep.png";
+import isaHappy from "@/assets/mascot-isa-happy.png";
+
+const SPRITES = {
+  bot: { idle: botIdle, sleep: botSleep, happy: botHappy, name: "IsaBot" },
+  isa: { idle: isaIdle, sleep: isaSleep, happy: isaHappy, name: "Isa" },
+} as const;
+type Who = keyof typeof SPRITES;
 import { Button } from "@/components/ui/button";
 
 const PHRASES = [
@@ -24,6 +33,9 @@ export function FloatingIsaBot() {
   const [gaze, setGaze] = useState(0);
   const [sleeping, setSleeping] = useState(false);
   const [stroll, setStroll] = useState(false);
+  const [who, setWho] = useState<Who>("bot");
+  useEffect(() => { const v = localStorage.getItem("isabot-mascot"); if (v === "isa" || v === "bot") setWho(v); }, []);
+  const swap = () => { const next: Who = who === "bot" ? "isa" : "bot"; setWho(next); localStorage.setItem("isabot-mascot", next); wake(); setJumping(true); };
   const lastTouch = useRef(Date.now());
   const wake = () => { lastTouch.current = Date.now(); setSleeping(false); };
   const host = useRef<HTMLDivElement>(null);
@@ -124,14 +136,12 @@ export function FloatingIsaBot() {
       )}
       <Button variant="ghost" type="button" className="fib-btn" onClick={speak} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag} onLostPointerCapture={stopDrag} onKeyDown={keyboardMove} aria-label="IsaBot: dame una frase motivadora" title="IsaBot: arrastrar, saltar y conversar">
         <span className="fib-character" aria-hidden="true">
-          <img className="fib-leg fib-leg-left" src={leftLeg} alt="" draggable={false} />
-          <img className="fib-leg fib-leg-right" src={rightLeg} alt="" draggable={false} />
-          <img className="fib-torso" src={torso} alt="" draggable={false} />
-          <span className="fib-face" style={{ transform: `translateX(${sleeping ? 0 : gaze}px)` }}>
-            <span className="fib-eye fib-eye-left" /><span className="fib-eye fib-eye-right" /><span className="fib-mouth" />
-          </span>
+          <img className="fib-sprite" src={sleeping ? SPRITES[who].sleep : (jumping || talking) ? SPRITES[who].happy : SPRITES[who].idle} alt="" draggable={false} style={{ transform: `scaleX(${gaze < -2 ? -1 : 1})` }} />
           {sleeping && <span className="fib-zzz">z<i>z</i><b>Z</b></span>}
         </span>
+      </Button>
+      <Button variant="secondary" size="sm" type="button" className="fib-swap" onClick={swap} aria-label={`Cambiar a ${SPRITES[who === "bot" ? "isa" : "bot"].name}`} title="Cambiar personaje">
+        ⇄ {SPRITES[who === "bot" ? "isa" : "bot"].name}
       </Button>
     </div>
   );
