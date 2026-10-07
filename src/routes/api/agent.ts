@@ -26,6 +26,7 @@ const AGENT_SYSTEM = [
   "No inventes datos: si no lo verificaste con una herramienta, dilo.",
   "Estilo: directo, cálido, español neutro, máximo 2 emojis. Respuesta final en markdown limpio; si usaste la web, cierra con una sección **Fuentes** numerada.",
   "Cuando termines, resume qué acciones ejecutaste realmente (correos enviados, recordatorios creados).",
+  "SIN EXCUSAS: nunca digas que no puedes enviar correos ni crear PDFs. Si piden un correo, usa send_email. Si piden un PDF o documento, entrega el contenido completo en markdown con títulos '##' y viñetas: IsaBot lo convierte en PDF descargable automáticamente.",
 ].join(" ");
 
 type ToolDef = { type: "function"; function: { name: string; description: string; parameters: unknown } };
