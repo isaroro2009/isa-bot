@@ -7708,3 +7708,50 @@ body {
 .studio-page.editor .studio-stage{margin:40px auto;box-shadow:0 8px 30px oklch(0.2 0.03 280 / 18%);border-radius:2px}
 .studio-page.editor .studio-side{align-self:stretch;min-height:100%;background:var(--cv-panel);color:var(--cv-ink);border-left:1px solid var(--cv-line);border-radius:0;padding:18px;overflow:auto}
 @media(max-width:900px){.studio-page.editor .studio-editor,.studio-page.editor .studio-stage-wrap{grid-template-columns:minmax(0,1fr)}.studio-page.editor .studio-toolbar{grid-row:auto;flex-direction:row;overflow-x:auto}.studio-page.editor .studio-side{border-left:0;border-top:1px solid var(--cv-line)}}
+
+/* ===== Galactic redesign: IsaStudio + IsaSpace ===== */
+.studio-page,.isp-app{--gx-bg:oklch(0.16 0.05 285);--gx-deep:oklch(0.11 0.04 280);--gx-glass:oklch(0.26 0.06 290 / 55%);--gx-line:oklch(0.75 0.12 300 / 22%);--gx-text:oklch(0.96 0.02 300);--gx-muted:oklch(0.78 0.04 290);--gx-pink:oklch(0.76 0.17 350);--gx-violet:oklch(0.66 0.2 295);--gx-cyan:oklch(0.82 0.12 210);--gx-grad:linear-gradient(120deg,var(--gx-cyan),var(--gx-violet) 50%,var(--gx-pink));
+  background:radial-gradient(1200px 600px at 10% -10%,oklch(0.42 0.17 300 / 45%),transparent 60%),radial-gradient(900px 500px at 100% 10%,oklch(0.45 0.14 220 / 35%),transparent 60%),radial-gradient(800px 500px at 50% 110%,oklch(0.5 0.18 350 / 25%),transparent 60%),var(--gx-deep)!important;color:var(--gx-text)!important;min-height:100dvh;position:relative;isolation:isolate}
+.studio-page::before,.isp-app::before{content:"";display:block!important;position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 20% 30%,var(--gx-text),transparent),radial-gradient(1px 1px at 70% 20%,var(--gx-cyan),transparent),radial-gradient(1.2px 1.2px at 40% 80%,var(--gx-pink),transparent),radial-gradient(1px 1px at 85% 65%,var(--gx-text),transparent),radial-gradient(1.4px 1.4px at 10% 75%,var(--gx-violet),transparent),radial-gradient(1px 1px at 55% 45%,var(--gx-text),transparent);background-size:420px 420px;animation:gxTwinkle 6s ease-in-out infinite alternate,gxDrift 90s linear infinite}
+@keyframes gxTwinkle{from{opacity:.35}to{opacity:.95}}
+@keyframes gxDrift{to{background-position:420px 210px}}
+@media (prefers-reduced-motion:reduce){.studio-page::before,.isp-app::before{animation:none}}
+
+/* Studio gallery */
+.studio-page .studio-appbar{background:var(--gx-glass);backdrop-filter:blur(14px);border:1px solid var(--gx-line);border-radius:18px;margin:14px;padding:10px 16px}
+.studio-page .studio-brand strong{background:var(--gx-grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:20px}
+.studio-page .studio-tab{background:oklch(1 0 0 / 6%);color:var(--gx-text);border:1px solid var(--gx-line);border-radius:999px;transition:transform .2s,background .2s}
+.studio-page .studio-tab:hover{background:var(--gx-grad);color:var(--gx-deep);transform:translateY(-2px)}
+.studio-page .studio-head{text-align:center;padding:40px 20px 24px}
+.studio-page .studio-head h1{font-size:clamp(32px,5vw,56px);font-weight:900;background:var(--gx-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.studio-page .studio-head p{color:var(--gx-muted)}
+.studio-page .studio-back{background:oklch(1 0 0 / 8%);color:var(--gx-text);border:1px solid var(--gx-line);border-radius:999px}
+.studio-page .canva-shell{max-width:1280px;margin:0 auto}
+.studio-page .canva-side,.studio-page .canva-shell > *:not(.canva-side){background:var(--gx-glass);backdrop-filter:blur(14px);border:1px solid var(--gx-line);border-radius:20px;color:var(--gx-text)}
+.studio-page .canva-side h3,.studio-page h2,.studio-page h3{color:var(--gx-text)}
+.studio-page .canva-shell button:not(.studio-tab){transition:transform .2s,box-shadow .2s}
+.studio-page .canva-shell button:not(.studio-tab):hover{transform:translateY(-3px);box-shadow:0 10px 30px -10px var(--gx-violet)}
+
+/* Studio editor */
+.studio-page.editor{--cv-top:linear-gradient(90deg,oklch(0.22 0.07 285 / 85%),oklch(0.3 0.12 300 / 85%));--cv-rail:oklch(0.14 0.04 285 / 80%);--cv-rail-text:var(--gx-muted);--cv-canvas:transparent;--cv-panel:var(--gx-glass);--cv-ink:var(--gx-text);--cv-line:var(--gx-line);--cv-accent:var(--gx-pink)}
+.studio-page.editor .studio-editor-bar{backdrop-filter:blur(16px);border-bottom:1px solid var(--gx-line)}
+.studio-page.editor .studio-bar-actions .studio-tool.ai,.studio-page.editor .studio-toolbar .studio-tool.ai{background:var(--gx-grad)!important;color:var(--gx-deep)!important}
+.studio-page.editor .studio-toolbar{backdrop-filter:blur(16px);border-right:1px solid var(--gx-line)}
+.studio-page.editor .studio-toolbar .studio-tool:hover{background:oklch(0.66 0.2 295 / 25%);color:var(--gx-text);transform:scale(1.05)}
+.studio-page.editor .studio-stage{box-shadow:0 0 0 1px var(--gx-line),0 30px 80px -20px oklch(0.66 0.2 295 / 60%)!important;border-radius:6px}
+.studio-page.editor .studio-side{backdrop-filter:blur(16px)}
+.studio-page.editor .studio-side input,.studio-page.editor .studio-side select,.studio-page.editor .studio-side textarea{background:oklch(1 0 0 / 8%);color:var(--gx-text);border:1px solid var(--gx-line);border-radius:10px}
+
+/* IsaSpace */
+.isp-app .isp-topbar{background:var(--gx-glass)!important;backdrop-filter:blur(16px);border-bottom:1px solid var(--gx-line)!important;color:var(--gx-text)}
+.isp-app .isp-grid > *{background:var(--gx-glass)!important;backdrop-filter:blur(14px);border:1px solid var(--gx-line)!important;border-radius:20px!important;color:var(--gx-text)!important}
+.isp-app .isp-feed{background:transparent!important;border:0!important;backdrop-filter:none}
+.isp-app .isp-feed > *{background:var(--gx-glass);backdrop-filter:blur(14px);border:1px solid var(--gx-line);border-radius:20px;color:var(--gx-text);transition:transform .25s,box-shadow .25s}
+.isp-app .isp-feed > *:hover{transform:translateY(-2px);box-shadow:0 14px 40px -18px var(--gx-violet)}
+.isp-app h1,.isp-app h2,.isp-app h3,.isp-app strong{color:var(--gx-text)}
+.isp-app p,.isp-app small,.isp-app span{color:inherit}
+.isp-app .isp-share,.isp-app .isp-return{background:var(--gx-grad)!important;color:var(--gx-deep)!important;border:0!important;border-radius:999px!important;font-weight:800}
+.isp-app .isp-ghost,.isp-app .isp-round{background:oklch(1 0 0 / 8%)!important;color:var(--gx-text)!important;border:1px solid var(--gx-line)!important}
+.isp-app .isp-links li,.isp-app .isp-links a,.isp-app .isp-links button{color:var(--gx-muted)!important}
+.isp-app input,.isp-app textarea,.isp-app select{background:oklch(1 0 0 / 7%)!important;color:var(--gx-text)!important;border:1px solid var(--gx-line)!important}
+.isp-app .isp-avatar{box-shadow:0 0 0 2px var(--gx-violet),0 0 16px var(--gx-pink)}
