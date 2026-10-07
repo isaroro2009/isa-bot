@@ -179,7 +179,7 @@ export type EmailLogRow = {
 
 export type MailStatus = {
   configured: boolean;
-  provider: "brevo" | "resend" | "none";
+  provider: "brevo" | "resend" | "lovable" | "none";
   from: string;
   reason?: string;
 };
