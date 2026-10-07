@@ -67,3 +67,38 @@ export const readWeb = createServerFn({ method: "POST" })
     }
     return { title, url: base, blocks, links };
   });
+
+export type SearchExtras = { about: { title: string; extract: string; image: string | null; url: string } | null; images: Array<{ src: string; title: string; url: string }>; related: string[] };
+
+/** Knowledge panel, images and related questions for the Google-style results page. */
+export const searchExtras = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ query: z.string().trim().min(1).max(300) }).parse(d))
+  .handler(async ({ data }): Promise<SearchExtras> => {
+    const ua = { headers: { "User-Agent": "IsaBotBrowser/1.0 (isabot.isarorostudio.com)" } };
+    let about: SearchExtras["about"] = null;
+    let related: string[] = [];
+    try {
+      const s = await fetch(`https://es.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(data.query)}&format=json&srlimit=5`, ua);
+      const sd = (await s.json()) as { query?: { search?: Array<{ title: string }> } };
+      const titles = (sd.query?.search ?? []).map((x) => x.title);
+      related = titles.slice(1, 5).map((t) => `¿Qué es ${t}?`);
+      if (titles[0]) {
+        const r = await fetch(`https://es.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(titles[0].replace(/ /g, "_"))}`, ua);
+        if (r.ok) {
+          const j = (await r.json()) as { title: string; extract?: string; thumbnail?: { source: string }; content_urls?: { desktop?: { page?: string } } };
+          about = { title: j.title, extract: (j.extract ?? "").slice(0, 600), image: j.thumbnail?.source ?? null, url: j.content_urls?.desktop?.page ?? `https://es.wikipedia.org/wiki/${encodeURIComponent(j.title)}` };
+        }
+      }
+    } catch { /* optional */ }
+    const images: SearchExtras["images"] = [];
+    try {
+      const c = await fetch(`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(data.query)}&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=320&format=json`, ua);
+      const cd = (await c.json()) as { query?: { pages?: Record<string, { title: string; imageinfo?: Array<{ thumburl?: string; descriptionurl?: string }> }> } };
+      for (const p of Object.values(cd.query?.pages ?? {})) {
+        const i = p.imageinfo?.[0];
+        if (i?.thumburl && /\.(jpe?g|png|webp)/i.test(i.thumburl)) images.push({ src: i.thumburl, title: p.title.replace(/^File:|\.\w+$/g, ""), url: i.descriptionurl ?? i.thumburl });
+      }
+    } catch { /* optional */ }
+    return { about, images: images.slice(0, 6), related };
+  });
