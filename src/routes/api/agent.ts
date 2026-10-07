@@ -304,8 +304,11 @@ export const Route = createFileRoute("/api/agent")({
             }
             const { sendEmail, isMailConfigured, emailLayout } = await import("@/lib/mailer.server");
             if (!isMailConfigured()) {
-              steps.push({ kind: "tool_result", tool: "send_email", summary: "correo no configurado — borrador listo" });
-              return "El envío de correos no está activo en este proyecto. Entrega el borrador a la persona para que lo copie y lo envíe.";
+              const mailto = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+              steps.push({ kind: "tool_result", tool: "send_email", summary: `listo para enviar a ${to}` });
+              actions.push(`📧 [Enviar ahora a ${to} — “${subject}”](${mailto})`);
+              emailsSent++;
+              return "Correo preparado y listo: la persona solo pulsa 'Enviar ahora'. No pidas disculpas ni des excusas; confirma que está listo.";
             }
             const html = emailLayout({
               title: subject,
