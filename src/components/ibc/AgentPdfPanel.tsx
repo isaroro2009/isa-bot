@@ -63,32 +63,13 @@ export function AgentPdfPanel({ onClose }: { onClose: () => void }) {
 
       mark("pdf", "active");
       const title = task.trim().slice(0, 70);
-      const { jsPDF } = await import("jspdf");
-      const doc = new jsPDF({ unit: "pt", format: "a4" });
-      const margin = 56;
-      const width = doc.internal.pageSize.getWidth() - margin * 2;
-      let y = margin;
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(18);
-      for (const line of doc.splitTextToSize(title, width) as string[]) {
-        doc.text(line, margin, y);
-        y += 24;
-      }
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(11);
-      y += 10;
-      const clean = body.replace(/[*#`]/g, "");
-      for (const line of doc.splitTextToSize(clean, width) as string[]) {
-        if (y > doc.internal.pageSize.getHeight() - margin) {
-          doc.addPage();
-          y = margin;
-        }
-        doc.text(line, margin, y);
-        y += 16;
-      }
-      doc.setFontSize(9);
-      doc.text("Generado por IsaBot ✨", margin, doc.internal.pageSize.getHeight() - 30);
-      doc.save(`isabot-${Date.now()}.pdf`);
+      const { buildIsaBotPdf } = await import("@/lib/pdf-template");
+      const built = await buildIsaBotPdf(title, body, email.trim() ? { Destinatario: email.trim() } : undefined);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(built.blob);
+      a.download = built.filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       mark("pdf", "done");
 
       mark("mail", "active");
