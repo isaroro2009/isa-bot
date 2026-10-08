@@ -84,7 +84,7 @@ export async function buildIsaBotPdf(title: string, content: string, meta?: Reco
     }
     // Destellos decorativos
     doc.setFillColor(255, 255, 255);
-    for (const [cx, cy, r] of [[W - 90, 40, 2.2], [W - 140, 92, 1.4], [W - 60, 110, 1.8], [W - 200, 30, 1.2]] as const)
+    for (const [cx, cy, r] of [[W - 40, 22, 2.2], [W - 28, 128, 1.4], [W - 120, 136, 1.8], [W - 220, 16, 1.2]] as const)
       doc.circle(cx, cy, r, "F");
     // Emblema
     doc.circle(M + 22, 62, 22, "F");
@@ -134,6 +134,7 @@ export async function buildIsaBotPdf(title: string, content: string, meta?: Reco
     let lw = 0;
     const flush = () => {
       ensure(lh);
+      doc.setFontSize(size);
       let cx = x;
       while (line.length && /^\s+$/.test(line[line.length - 1].text)) line.pop();
       for (const r of line) {
