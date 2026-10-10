@@ -1,0 +1,21 @@
+/* Ajustes globales para celulares */
+html, body { max-width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+img, video, canvas, iframe, svg { max-width: 100%; }
+
+@media (max-width: 640px) {
+  input, textarea, select { font-size: 16px !important; } /* evita zoom en iOS */
+  button, a[role="button"], [role="tab"] { min-height: 40px; }
+  [role="dialog"] {
+    max-width: calc(100vw - 16px) !important;
+    max-height: calc(100dvh - 16px) !important;
+    overflow-y: auto;
+  }
+  pre, code { white-space: pre-wrap; word-break: break-word; }
+  table { display: block; overflow-x: auto; }
+  h1 { font-size: clamp(1.5rem, 7vw, 2.2rem) !important; line-height: 1.15; }
+  h2 { font-size: clamp(1.2rem, 5.5vw, 1.7rem) !important; }
+}
+
+@media (max-width: 380px) {
+  body { font-size: 15px; }
+}

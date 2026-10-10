@@ -4,7 +4,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n";
 import { LanguageToggle } from "@/components/LanguageToggle";
-import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
 import { registerWithKey, loginWithKey, recoverKey } from "@/lib/passwordless.functions";
 import { getStoredKey, storeKey, clearStoredKey } from "@/lib/access-key";
@@ -13,10 +12,10 @@ import "../isabot.css";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "IsaHaven — Google o Llave de Acceso" },
-      { name: "description", content: "Entra a IsaHaven con Google o tu Llave de Acceso personal." },
-      { property: "og:title", content: "IsaHaven — Google o Llave de Acceso" },
-      { property: "og:description", content: "Elige Google o tu llave personal para entrar al mundo de Isa." },
+      { title: "IsaHaven — Entra con tu Llave de Acceso" },
+      { name: "description", content: "Entra a IsaHaven con tu Llave de Acceso personal." },
+      { property: "og:title", content: "IsaHaven — Entra con tu Llave de Acceso" },
+      { property: "og:description", content: "Usa tu llave personal para entrar al mundo de Isa." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -73,19 +72,6 @@ function AuthPage() {
     toast.error(msg, { duration: 7000 });
   };
 
-  const handleGoogle = async () => {
-    setError(null);
-    setLoading(true);
-    try {
-      const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: `${window.location.origin}/auth` });
-      if (result.error) throw result.error;
-      if (result.redirected) return;
-      const { data, error: authError } = await supabase.auth.getUser();
-      if (authError || !data.user) throw new Error("No se pudo completar el acceso con Google.");
-      await goWelcome();
-    } catch (err) { fail(err); }
-    finally { setLoading(false); }
-  };
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -222,10 +208,6 @@ function AuthPage() {
           </p>
         </div>
 
-        <Button type="button" className="auth-google-btn" disabled={loading} onClick={handleGoogle}>
-          <span aria-hidden="true" className="auth-google-mark">G</span> Continuar con Google
-        </Button>
-        <div className="auth-method-divider"><span>O usa tu Llave de Acceso</span></div>
         <div className="auth-method-tabs">
           {(["signup", "key", "recover"] as Mode[]).map((m) => (
             <Button
