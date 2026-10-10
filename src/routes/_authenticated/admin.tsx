@@ -259,6 +259,12 @@ function AdminPage() {
             <p style={{ color: "#a06b8a", margin: "4px 0 0", fontSize: 14 }}>
               Gestiona los usuarios de IsaBot
             </p>
+            <Link
+              to="/oficina"
+              style={{ display: "inline-block", marginTop: 8, padding: "8px 14px", borderRadius: 999, background: "linear-gradient(135deg,#ff7ac6,#9b6bff)", color: "#fff", fontWeight: 700, textDecoration: "none", fontSize: 14 }}
+            >
+              👑 Entrar a la Oficina de Isa
+            </Link>
           </div>
           <div style={{ display: "flex", gap: 8 }}>
             <Link

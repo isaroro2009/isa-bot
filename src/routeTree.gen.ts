@@ -21,6 +21,7 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedBienvenidaRouteImport } from './routes/_authenticated/bienvenida'
 import { Route as AuthenticatedIsaspaceRouteImport } from './routes/_authenticated/isaspace'
 import { Route as AuthenticatedMuseoRouteImport } from './routes/_authenticated/museo'
+import { Route as AuthenticatedOficinaRouteImport } from './routes/_authenticated/oficina'
 import { Route as AuthenticatedPadresRouteImport } from './routes/_authenticated/padres'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedRecompensasRouteImport } from './routes/_authenticated/recompensas'
@@ -113,6 +114,11 @@ const AuthenticatedIsaspaceRoute = AuthenticatedIsaspaceRouteImport.update({
 const AuthenticatedMuseoRoute = AuthenticatedMuseoRouteImport.update({
   id: '/museo',
   path: '/museo',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedOficinaRoute = AuthenticatedOficinaRouteImport.update({
+  id: '/oficina',
+  path: '/oficina',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedPadresRoute = AuthenticatedPadresRouteImport.update({
@@ -311,6 +317,7 @@ export interface FileRoutesByFullPath {
   '/bienvenida': typeof AuthenticatedBienvenidaRoute
   '/isaspace': typeof AuthenticatedIsaspaceRoute
   '/museo': typeof AuthenticatedMuseoRoute
+  '/oficina': typeof AuthenticatedOficinaRoute
   '/padres': typeof AuthenticatedPadresRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/recompensas': typeof AuthenticatedRecompensasRoute
@@ -358,6 +365,7 @@ export interface FileRoutesByTo {
   '/bienvenida': typeof AuthenticatedBienvenidaRoute
   '/isaspace': typeof AuthenticatedIsaspaceRoute
   '/museo': typeof AuthenticatedMuseoRoute
+  '/oficina': typeof AuthenticatedOficinaRoute
   '/padres': typeof AuthenticatedPadresRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/recompensas': typeof AuthenticatedRecompensasRoute
@@ -406,6 +414,7 @@ export interface FileRoutesById {
   '/_authenticated/bienvenida': typeof AuthenticatedBienvenidaRoute
   '/_authenticated/isaspace': typeof AuthenticatedIsaspaceRoute
   '/_authenticated/museo': typeof AuthenticatedMuseoRoute
+  '/_authenticated/oficina': typeof AuthenticatedOficinaRoute
   '/_authenticated/padres': typeof AuthenticatedPadresRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/recompensas': typeof AuthenticatedRecompensasRoute
@@ -455,6 +464,7 @@ export interface FileRouteTypes {
     | '/bienvenida'
     | '/isaspace'
     | '/museo'
+    | '/oficina'
     | '/padres'
     | '/profile'
     | '/recompensas'
@@ -502,6 +512,7 @@ export interface FileRouteTypes {
     | '/bienvenida'
     | '/isaspace'
     | '/museo'
+    | '/oficina'
     | '/padres'
     | '/profile'
     | '/recompensas'
@@ -549,6 +560,7 @@ export interface FileRouteTypes {
     | '/_authenticated/bienvenida'
     | '/_authenticated/isaspace'
     | '/_authenticated/museo'
+    | '/_authenticated/oficina'
     | '/_authenticated/padres'
     | '/_authenticated/profile'
     | '/_authenticated/recompensas'
@@ -702,6 +714,13 @@ declare module '@tanstack/react-router' {
       path: '/museo'
       fullPath: '/museo'
       preLoaderRoute: typeof AuthenticatedMuseoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/oficina': {
+      id: '/_authenticated/oficina'
+      path: '/oficina'
+      fullPath: '/oficina'
+      preLoaderRoute: typeof AuthenticatedOficinaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/padres': {
@@ -969,6 +988,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBienvenidaRoute: typeof AuthenticatedBienvenidaRoute
   AuthenticatedIsaspaceRoute: typeof AuthenticatedIsaspaceRoute
   AuthenticatedMuseoRoute: typeof AuthenticatedMuseoRoute
+  AuthenticatedOficinaRoute: typeof AuthenticatedOficinaRoute
   AuthenticatedPadresRoute: typeof AuthenticatedPadresRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedRecompensasRoute: typeof AuthenticatedRecompensasRoute
@@ -985,6 +1005,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBienvenidaRoute: AuthenticatedBienvenidaRoute,
   AuthenticatedIsaspaceRoute: AuthenticatedIsaspaceRoute,
   AuthenticatedMuseoRoute: AuthenticatedMuseoRoute,
+  AuthenticatedOficinaRoute: AuthenticatedOficinaRoute,
   AuthenticatedPadresRoute: AuthenticatedPadresRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedRecompensasRoute: AuthenticatedRecompensasRoute,
