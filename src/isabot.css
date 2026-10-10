@@ -7755,3 +7755,9 @@ body {
 .isp-app .isp-links li,.isp-app .isp-links a,.isp-app .isp-links button{color:var(--gx-muted)!important}
 .isp-app input,.isp-app textarea,.isp-app select{background:oklch(1 0 0 / 7%)!important;color:var(--gx-text)!important;border:1px solid var(--gx-line)!important}
 .isp-app .isp-avatar{box-shadow:0 0 0 2px var(--gx-violet),0 0 16px var(--gx-pink)}
+
+/* Pensamiento humano de IsaBot */
+.isa-thought{margin:0 0 8px;border-radius:14px;background:color-mix(in oklab,var(--primary,#c9a0e8) 12%,transparent);border:1px dashed color-mix(in oklab,var(--primary,#c9a0e8) 45%,transparent);padding:6px 10px;animation:isaThoughtIn .35s ease}
+.isa-thought-toggle{background:none;border:0;cursor:pointer;font-size:12px;font-weight:600;color:inherit;opacity:.8;padding:0;display:flex;gap:6px;align-items:center}
+.isa-thought-text{margin:6px 0 2px;font-size:13px;font-style:italic;opacity:.75;line-height:1.5}
+@keyframes isaThoughtIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}

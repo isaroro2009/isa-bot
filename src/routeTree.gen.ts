@@ -43,9 +43,11 @@ import { Route as AuthenticatedESlugIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedESlugAdminRouteImport } from './routes/_authenticated/e.$slug.admin'
 import { Route as AuthenticatedESlugJoinRouteImport } from './routes/_authenticated/e.$slug.join'
 import { Route as ApiPublicHooksBirthdayGreetingsRouteImport } from './routes/api/public/hooks/birthday-greetings'
+import { Route as ApiPublicHooksDailyMorningPulseRouteImport } from './routes/api/public/hooks/daily-morning-pulse'
 import { Route as ApiPublicHooksDueRemindersRouteImport } from './routes/api/public/hooks/due-reminders'
 import { Route as ApiPublicHooksInactivityRemindersRouteImport } from './routes/api/public/hooks/inactivity-reminders'
 import { Route as ApiPublicHooksNightSalesRouteImport } from './routes/api/public/hooks/night-sales'
+import { Route as ApiPublicHooksStreakSaverRouteImport } from './routes/api/public/hooks/streak-saver'
 import { Route as ApiPublicHooksTechNewsRouteImport } from './routes/api/public/hooks/tech-news'
 import { Route as ApiPublicHooksWeeklyDigestRouteImport } from './routes/api/public/hooks/weekly-digest'
 import { Route as ApiPublicHooksWeeklyFeedbackRouteImport } from './routes/api/public/hooks/weekly-feedback'
@@ -227,6 +229,12 @@ const ApiPublicHooksBirthdayGreetingsRoute =
     path: '/api/public/hooks/birthday-greetings',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksDailyMorningPulseRoute =
+  ApiPublicHooksDailyMorningPulseRouteImport.update({
+    id: '/api/public/hooks/daily-morning-pulse',
+    path: '/api/public/hooks/daily-morning-pulse',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksDueRemindersRoute =
   ApiPublicHooksDueRemindersRouteImport.update({
     id: '/api/public/hooks/due-reminders',
@@ -243,6 +251,12 @@ const ApiPublicHooksNightSalesRoute =
   ApiPublicHooksNightSalesRouteImport.update({
     id: '/api/public/hooks/night-sales',
     path: '/api/public/hooks/night-sales',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksStreakSaverRoute =
+  ApiPublicHooksStreakSaverRouteImport.update({
+    id: '/api/public/hooks/streak-saver',
+    path: '/api/public/hooks/streak-saver',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicHooksTechNewsRoute = ApiPublicHooksTechNewsRouteImport.update({
@@ -318,9 +332,11 @@ export interface FileRoutesByFullPath {
   '/e/$slug/admin': typeof AuthenticatedESlugAdminRoute
   '/e/$slug/join': typeof AuthenticatedESlugJoinRoute
   '/api/public/hooks/birthday-greetings': typeof ApiPublicHooksBirthdayGreetingsRoute
+  '/api/public/hooks/daily-morning-pulse': typeof ApiPublicHooksDailyMorningPulseRoute
   '/api/public/hooks/due-reminders': typeof ApiPublicHooksDueRemindersRoute
   '/api/public/hooks/inactivity-reminders': typeof ApiPublicHooksInactivityRemindersRoute
   '/api/public/hooks/night-sales': typeof ApiPublicHooksNightSalesRoute
+  '/api/public/hooks/streak-saver': typeof ApiPublicHooksStreakSaverRoute
   '/api/public/hooks/tech-news': typeof ApiPublicHooksTechNewsRoute
   '/api/public/hooks/weekly-digest': typeof ApiPublicHooksWeeklyDigestRoute
   '/api/public/hooks/weekly-feedback': typeof ApiPublicHooksWeeklyFeedbackRoute
@@ -362,9 +378,11 @@ export interface FileRoutesByTo {
   '/e/$slug/admin': typeof AuthenticatedESlugAdminRoute
   '/e/$slug/join': typeof AuthenticatedESlugJoinRoute
   '/api/public/hooks/birthday-greetings': typeof ApiPublicHooksBirthdayGreetingsRoute
+  '/api/public/hooks/daily-morning-pulse': typeof ApiPublicHooksDailyMorningPulseRoute
   '/api/public/hooks/due-reminders': typeof ApiPublicHooksDueRemindersRoute
   '/api/public/hooks/inactivity-reminders': typeof ApiPublicHooksInactivityRemindersRoute
   '/api/public/hooks/night-sales': typeof ApiPublicHooksNightSalesRoute
+  '/api/public/hooks/streak-saver': typeof ApiPublicHooksStreakSaverRoute
   '/api/public/hooks/tech-news': typeof ApiPublicHooksTechNewsRoute
   '/api/public/hooks/weekly-digest': typeof ApiPublicHooksWeeklyDigestRoute
   '/api/public/hooks/weekly-feedback': typeof ApiPublicHooksWeeklyFeedbackRoute
@@ -409,9 +427,11 @@ export interface FileRoutesById {
   '/_authenticated/e/$slug/admin': typeof AuthenticatedESlugAdminRoute
   '/_authenticated/e/$slug/join': typeof AuthenticatedESlugJoinRoute
   '/api/public/hooks/birthday-greetings': typeof ApiPublicHooksBirthdayGreetingsRoute
+  '/api/public/hooks/daily-morning-pulse': typeof ApiPublicHooksDailyMorningPulseRoute
   '/api/public/hooks/due-reminders': typeof ApiPublicHooksDueRemindersRoute
   '/api/public/hooks/inactivity-reminders': typeof ApiPublicHooksInactivityRemindersRoute
   '/api/public/hooks/night-sales': typeof ApiPublicHooksNightSalesRoute
+  '/api/public/hooks/streak-saver': typeof ApiPublicHooksStreakSaverRoute
   '/api/public/hooks/tech-news': typeof ApiPublicHooksTechNewsRoute
   '/api/public/hooks/weekly-digest': typeof ApiPublicHooksWeeklyDigestRoute
   '/api/public/hooks/weekly-feedback': typeof ApiPublicHooksWeeklyFeedbackRoute
@@ -456,9 +476,11 @@ export interface FileRouteTypes {
     | '/e/$slug/admin'
     | '/e/$slug/join'
     | '/api/public/hooks/birthday-greetings'
+    | '/api/public/hooks/daily-morning-pulse'
     | '/api/public/hooks/due-reminders'
     | '/api/public/hooks/inactivity-reminders'
     | '/api/public/hooks/night-sales'
+    | '/api/public/hooks/streak-saver'
     | '/api/public/hooks/tech-news'
     | '/api/public/hooks/weekly-digest'
     | '/api/public/hooks/weekly-feedback'
@@ -500,9 +522,11 @@ export interface FileRouteTypes {
     | '/e/$slug/admin'
     | '/e/$slug/join'
     | '/api/public/hooks/birthday-greetings'
+    | '/api/public/hooks/daily-morning-pulse'
     | '/api/public/hooks/due-reminders'
     | '/api/public/hooks/inactivity-reminders'
     | '/api/public/hooks/night-sales'
+    | '/api/public/hooks/streak-saver'
     | '/api/public/hooks/tech-news'
     | '/api/public/hooks/weekly-digest'
     | '/api/public/hooks/weekly-feedback'
@@ -546,9 +570,11 @@ export interface FileRouteTypes {
     | '/_authenticated/e/$slug/admin'
     | '/_authenticated/e/$slug/join'
     | '/api/public/hooks/birthday-greetings'
+    | '/api/public/hooks/daily-morning-pulse'
     | '/api/public/hooks/due-reminders'
     | '/api/public/hooks/inactivity-reminders'
     | '/api/public/hooks/night-sales'
+    | '/api/public/hooks/streak-saver'
     | '/api/public/hooks/tech-news'
     | '/api/public/hooks/weekly-digest'
     | '/api/public/hooks/weekly-feedback'
@@ -578,9 +604,11 @@ export interface RootRouteChildren {
   ApiVoiceTranscribeRoute: typeof ApiVoiceTranscribeRoute
   ApiVoiceVisionRoute: typeof ApiVoiceVisionRoute
   ApiPublicHooksBirthdayGreetingsRoute: typeof ApiPublicHooksBirthdayGreetingsRoute
+  ApiPublicHooksDailyMorningPulseRoute: typeof ApiPublicHooksDailyMorningPulseRoute
   ApiPublicHooksDueRemindersRoute: typeof ApiPublicHooksDueRemindersRoute
   ApiPublicHooksInactivityRemindersRoute: typeof ApiPublicHooksInactivityRemindersRoute
   ApiPublicHooksNightSalesRoute: typeof ApiPublicHooksNightSalesRoute
+  ApiPublicHooksStreakSaverRoute: typeof ApiPublicHooksStreakSaverRoute
   ApiPublicHooksTechNewsRoute: typeof ApiPublicHooksTechNewsRoute
   ApiPublicHooksWeeklyDigestRoute: typeof ApiPublicHooksWeeklyDigestRoute
   ApiPublicHooksWeeklyFeedbackRoute: typeof ApiPublicHooksWeeklyFeedbackRoute
@@ -830,6 +858,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksBirthdayGreetingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/daily-morning-pulse': {
+      id: '/api/public/hooks/daily-morning-pulse'
+      path: '/api/public/hooks/daily-morning-pulse'
+      fullPath: '/api/public/hooks/daily-morning-pulse'
+      preLoaderRoute: typeof ApiPublicHooksDailyMorningPulseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/due-reminders': {
       id: '/api/public/hooks/due-reminders'
       path: '/api/public/hooks/due-reminders'
@@ -849,6 +884,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/hooks/night-sales'
       fullPath: '/api/public/hooks/night-sales'
       preLoaderRoute: typeof ApiPublicHooksNightSalesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/streak-saver': {
+      id: '/api/public/hooks/streak-saver'
+      path: '/api/public/hooks/streak-saver'
+      fullPath: '/api/public/hooks/streak-saver'
+      preLoaderRoute: typeof ApiPublicHooksStreakSaverRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/tech-news': {
@@ -975,10 +1017,12 @@ const rootRouteChildren: RootRouteChildren = {
   ApiVoiceTranscribeRoute: ApiVoiceTranscribeRoute,
   ApiVoiceVisionRoute: ApiVoiceVisionRoute,
   ApiPublicHooksBirthdayGreetingsRoute: ApiPublicHooksBirthdayGreetingsRoute,
+  ApiPublicHooksDailyMorningPulseRoute: ApiPublicHooksDailyMorningPulseRoute,
   ApiPublicHooksDueRemindersRoute: ApiPublicHooksDueRemindersRoute,
   ApiPublicHooksInactivityRemindersRoute:
     ApiPublicHooksInactivityRemindersRoute,
   ApiPublicHooksNightSalesRoute: ApiPublicHooksNightSalesRoute,
+  ApiPublicHooksStreakSaverRoute: ApiPublicHooksStreakSaverRoute,
   ApiPublicHooksTechNewsRoute: ApiPublicHooksTechNewsRoute,
   ApiPublicHooksWeeklyDigestRoute: ApiPublicHooksWeeklyDigestRoute,
   ApiPublicHooksWeeklyFeedbackRoute: ApiPublicHooksWeeklyFeedbackRoute,
