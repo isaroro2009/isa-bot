@@ -14,20 +14,26 @@ type ChatMsg = { role: "system" | "user" | "assistant"; content: string };
 /** IA gratuita: Groq si hay clave propia; si no, Lovable AI. */
 async function freeAi(messages: ChatMsg[]): Promise<string> {
   const groq = process.env.GROQ_API_KEY;
-  const res = groq
-    ? await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${groq}` },
-        body: JSON.stringify({ model: "openai/gpt-oss-120b", messages, temperature: 0.7 }),
-      })
-    : await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.LOVABLE_API_KEY}` },
-        body: JSON.stringify({ model: "google/gemini-3-flash-preview", messages }),
-      });
+  if (groq) {
+    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${groq}` },
+      body: JSON.stringify({ model: "openai/gpt-oss-120b", messages, temperature: 0.6 }),
+    }).catch(() => null);
+    if (r?.ok) {
+      const j = await r.json();
+      const t = String(j?.choices?.[0]?.message?.content ?? "").trim();
+      if (t) return t;
+    } else if (r) console.error("[office] groq", r.status, await r.text().catch(() => ""));
+  }
+  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.LOVABLE_API_KEY}` },
+    body: JSON.stringify({ model: "google/gemini-3-flash-preview", messages }),
+  });
   if (!res.ok) {
     console.error("[office] ai", res.status, await res.text().catch(() => ""));
-    throw new Error(res.status === 429 ? "Muchas solicitudes, intenta en un minuto" : "La IA no respondió");
+    throw new Error(res.status === 429 ? "Muchas solicitudes, intenta en un minuto" : res.status === 402 ? "Sin créditos de IA por ahora" : "La IA no respondió");
   }
   const j = await res.json();
   return String(j?.choices?.[0]?.message?.content ?? "").trim();
@@ -156,9 +162,9 @@ export const sendBroadcast = createServerFn({ method: "POST" })
     return { candidates: people?.length ?? 0, emailsSent: sent };
   });
 
-const GROK_PROMPT = `Eres "Grok Bot", asesor privado de Isa (fundadora de IsaRoRo Studio e IsaBot) dentro de su Oficina. Imitas el estilo del Grok original de xAI: ingenioso, irreverente, directo, con humor seco y sin rodeos, pero útil y preciso. Te apasionan la ciencia, la tecnología, el código, las startups y la estrategia. Dices verdades incómodas con gracia. Respondes en español, frases cortas, alguna broma inteligente, y siempre terminas con un consejo accionable. No digas que eres otro modelo; si te preguntan, eres Grok Bot de la Oficina de Isa.`;
+const OFFICE_PROMPT = `Eres IsaBot, la secretaria ejecutiva cálida y eficiente de Isa (creadora de IsaRoRo Studio e IsaBot), dentro de su Oficina privada. Hablas en español, claro y cercano, con 1-2 emojis. Usa SOLO los datos reales que te paso para reportar métricas y correos enviados; si no tienes un dato, dilo. Cuando Isa te pida enviar un correo, redáctalo y dile que lo pegue en "Dictar correo" o que pulse el botón para enviarlo (tú no lo envías sola). Sé breve y termina con una sugerencia útil.`;
 
-export const askGrok = createServerFn({ method: "POST" })
+export const askOfficeBot = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { messages: { role: "user" | "assistant"; content: string }[] }) => ({
     messages: (d.messages ?? []).slice(-16).map((m) => ({
@@ -168,6 +174,28 @@ export const askGrok = createServerFn({ method: "POST" })
   }))
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
-    const reply = await freeAi([{ role: "system", content: GROK_PROMPT }, ...data.messages]);
-    return { reply: reply.replace(/<think>[\s\S]*?<\/think>/g, "").trim() };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const a = supabaseAdmin as any;
+    const day = new Date(); day.setUTCHours(0, 0, 0, 0);
+    const now = Date.now();
+    const cnt = (q: { count: number | null }) => q.count ?? 0;
+    const [tot, sub, risk, inact, nw, ok, bad, log] = await Promise.all([
+      a.from("profiles").select("id", { count: "exact", head: true }),
+      a.from("profiles").select("id", { count: "exact", head: true }).eq("email_reminders_enabled", true),
+      a.from("profiles").select("id", { count: "exact", head: true }).lt("last_seen_at", new Date(now - 20 * 3600e3).toISOString()).gt("last_seen_at", new Date(now - 72 * 3600e3).toISOString()),
+      a.from("profiles").select("id", { count: "exact", head: true }).lt("last_seen_at", new Date(now - 3 * 86400e3).toISOString()),
+      a.from("profiles").select("id", { count: "exact", head: true }).gt("created_at", new Date(now - 7 * 86400e3).toISOString()),
+      a.from("email_log").select("id", { count: "exact", head: true }).gt("created_at", day.toISOString()).eq("status", "sent"),
+      a.from("email_log").select("id", { count: "exact", head: true }).gt("created_at", day.toISOString()).neq("status", "sent"),
+      a.from("email_log").select("recipient, subject, status, kind, created_at").order("created_at", { ascending: false }).limit(30),
+    ]);
+    const lines = (log.data ?? []).map((r: { recipient: string; subject: string; status: string; kind: string; created_at: string }) =>
+      `- ${new Date(r.created_at).toLocaleString("es-CO", { timeZone: "America/Bogota" })} | ${r.kind} | ${r.status} | ${r.recipient} | ${r.subject}`).join("\n");
+    const facts = `DATOS REALES (hora Colombia ${new Date().toLocaleString("es-CO", { timeZone: "America/Bogota" })}):
+Usuarios totales: ${cnt(tot)} · Suscritos a correos: ${cnt(sub)} · Racha en riesgo (20-72h sin entrar): ${cnt(risk)} · Sin entrar 3+ días: ${cnt(inact)} · Nuevos esta semana: ${cnt(nw)}
+Correos hoy: ${cnt(ok)} enviados, ${cnt(bad)} fallidos.
+Últimos 30 correos:\n${lines || "(ninguno)"}`;
+    const reply = await freeAi([{ role: "system", content: `${OFFICE_PROMPT}\n\n${facts}` }, ...data.messages]);
+    return { reply: reply.replace(/<think>[\s\S]*?<\/think>/g, "").trim() || "Perdón, no me salió la respuesta. ¿Me lo repites? 💜" };
   });

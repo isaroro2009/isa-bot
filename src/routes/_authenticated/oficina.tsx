@@ -7,7 +7,7 @@ import {
   dispatchMorningNow,
   draftBroadcast,
   sendBroadcast,
-  askGrok,
+  askOfficeBot,
   type OfficeReport,
   type Segment,
 } from "@/lib/office.functions";
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_authenticated/oficina")({
   head: () => ({
     meta: [
       { title: "Oficina de Isa — IsaBot" },
-      { name: "description", content: "Centro privado de la creadora: reportes, correos a la comunidad y Grok Bot." },
+      { name: "description", content: "Centro privado de la creadora: reportes, correos a la comunidad e IsaBot copiloto." },
       { property: "og:title", content: "Oficina de Isa — IsaBot" },
       { property: "og:description", content: "La sala VIP de la creadora de IsaBot." },
       { property: "og:type", content: "website" },
@@ -39,7 +39,7 @@ function Office() {
   const fMorning = useServerFn(dispatchMorningNow);
   const fDraft = useServerFn(draftBroadcast);
   const fSend = useServerFn(sendBroadcast);
-  const fGrok = useServerFn(askGrok);
+  const fBot = useServerFn(askOfficeBot);
 
   const [report, setReport] = useState<OfficeReport | null>(null);
   const [denied, setDenied] = useState<string | null>(null);
@@ -88,7 +88,7 @@ function Office() {
         <div>
           <span className="ofi-kicker">SALA VIP · SOLO LA CREADORA</span>
           <h1>Oficina de Isa 👑</h1>
-          <p>IsaBot, tu secretaria, y Grok Bot, tu asesor sin pelos en la lengua.</p>
+          <p>IsaBot, tu secretaria: pregúntale qué correos envió, cómo va la comunidad o pídele redactar.</p>
         </div>
         <div className="ofi-row">
           <Link to="/admin" className="ofi-btn ghost">Panel admin</Link>
@@ -194,17 +194,17 @@ function Office() {
       </section>
 
       <section className="ofi-card grok">
-        <h2>𝕏 Grok Bot <span className="ofi-muted small">asesor privado</span></h2>
+        <h2>💜 IsaBot Copiloto <span className="ofi-muted small">tu secretaria</span></h2>
         <div className="ofi-chat">
           {chat.length === 0 && (
-            <p className="ofi-muted">«Pregúntame lo que sea. Prometo no ser diplomático.» — Grok Bot</p>
+            <p className="ofi-muted">«Hola Isa 💜 Pregúntame: ¿qué correos enviaste hoy?, ¿cuántos están en riesgo?, o pídeme redactar un correo.»</p>
           )}
           {chat.map((m, i) => (
             <div key={i} className={`ofi-msg ${m.role}`}>
               {m.content}
             </div>
           ))}
-          {busy === "g" && <div className="ofi-msg assistant">Pensando con sarcasmo…</div>}
+          {busy === "g" && <div className="ofi-msg assistant">Revisando tus datos…</div>}
           <div ref={endRef} />
         </div>
         <form
@@ -216,14 +216,14 @@ function Office() {
             setChat(next);
             setAsk("");
             run("g", async () => {
-              const r = await fGrok({ data: { messages: next } });
+              const r = await fBot({ data: { messages: next } });
               setChat((c) => [...c, { role: "assistant", content: r.reply }]);
             });
           }}
         >
           <input
             className="ofi-input"
-            placeholder="Ej: ¿Cómo hago que más gente pague PRO?"
+            placeholder="Ej: Ej: ¿Qué correos enviaste hoy?"
             value={ask}
             onChange={(e) => setAsk(e.target.value)}
           />
