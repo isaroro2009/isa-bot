@@ -709,7 +709,29 @@ function renderMarkdownBlock(text: string): string {
   return out.join("");
 }
 
-function BotBubbleBody({ text }: { text: string }) {
+function splitThought(raw: string): { thought: string | null; body: string } {
+  const closed = raw.match(/^\s*<pensamiento>([\s\S]*?)<\/pensamiento>\s*/i);
+  if (closed) return { thought: closed[1].trim(), body: raw.slice(closed[0].length) };
+  const open = raw.match(/^\s*<pensamiento>([\s\S]*)$/i);
+  if (open) return { thought: open[1].trim(), body: "" };
+  return { thought: null, body: raw.replace(/<\/?pensamiento>/gi, "") };
+}
+
+function ThoughtBubble({ thought, live }: { thought: string; live: boolean }) {
+  const [open, setOpen] = useState(false);
+  const show = live || open;
+  return (
+    <div className="isa-thought">
+      <button type="button" className="isa-thought-toggle" onClick={() => setOpen((o) => !o)}>
+        💭 {live ? "IsaBot está pensando..." : "Cómo lo pensó IsaBot"} <span>{show ? "▴" : "▾"}</span>
+      </button>
+      {show && <p className="isa-thought-text">{thought}</p>}
+    </div>
+  );
+}
+
+function BotBubbleBody({ text: rawText }: { text: string }) {
+  const { thought, body: text } = useMemo(() => splitThought(rawText), [rawText]);
   const parts = useMemo(() => {
     const regex = /```([\s\S]*?)```/g;
     const out: Array<{ type: "text" | "code"; content: string }> = [];
@@ -726,6 +748,8 @@ function BotBubbleBody({ text }: { text: string }) {
 
   return (
     <>
+      {thought && <ThoughtBubble thought={thought} live={text.trim() === ""} />}
+
       {parts.map((p, i) =>
         p.type === "text" ? (
           <span key={i} className="md-body" dangerouslySetInnerHTML={{ __html: renderMarkdownBlock(p.content) }} />
