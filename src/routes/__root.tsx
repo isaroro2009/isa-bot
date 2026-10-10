@@ -13,6 +13,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { FloatingIsaBot } from "@/components/FloatingIsaBot";
 
 import appCss from "../styles.css?url";
+import "../mobile.css";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { registerIsabotSw } from "../lib/pwa-register";
 
