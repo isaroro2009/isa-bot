@@ -1585,7 +1585,7 @@ function IsaBot() {
           return `<div class="b"><b>IsaBot</b><br/><img src="${m.text}" /></div>`;
         }
         const who = m.sender === "user" ? "Tú" : "IsaBot";
-        return `<div class="${m.sender === "user" ? "u" : "b"}"><b>${who}</b><br/>${esc(m.text).replace(/\n/g, "<br/>")}</div>`;
+        return `<div class="${m.sender === "user" ? "u" : "b"}"><b>${who}</b><br/>${esc(splitThought(m.text).body).replace(/\n/g, "<br/>")}</div>`;
       })
       .join("");
     const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"/><title>${esc(title)}</title>
