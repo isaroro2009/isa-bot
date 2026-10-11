@@ -869,6 +869,41 @@ export const Route = createFileRoute("/api/chat")({
             });
           }
 
+          // 🏛️ Junta de Sabios: modo elegido por la persona o activado por JEV ante un dilema
+          const juntaPedida = (body as { modoJunta?: boolean }).modoJunta === true;
+          const juntaAuto = !juntaPedida && !voiceMode && !imagenIn && isDilemma(mensaje);
+          let juntaBlock = "";
+          if ((juntaPedida || juntaAuto) && mensaje && !imagenIn) {
+            const ctx = historial.slice(-6).map((m) => `${m.role === "user" ? "Persona" : "IsaBot"}: ${m.content.slice(0, 600)}`).join("\n");
+            const votos = await Promise.all(
+              JUNTA_MEMBERS.map(async (mb) => {
+                try {
+                  const r = await groqChat(key, {
+                    model: GROQ_FAST_MODEL,
+                    messages: [
+                      { role: "system", content: mb.prompt + " Responde en español en máximo 3 frases cortas, lenguaje humano y cálido, sin markdown ni palabras técnicas. No reveles que eres una IA ni menciones empresas o modelos." },
+                      { role: "user", content: (ctx ? `Conversación reciente:\n${ctx}\n\n` : "") + `Caso a deliberar: ${mensaje.slice(0, 2000)}` },
+                    ],
+                  });
+                  if (!r.ok) return null;
+                  const d = (await r.json()) as { choices?: Array<{ message?: GwMessage }> };
+                  const t = extractTextAndImage(d.choices?.[0]?.message).text.replace(/<\/?pensamiento>/gi, "").replace(/[\r\n]+/g, " ").trim();
+                  return t ? { ...mb, text: t.slice(0, 600) } : null;
+                } catch { return null; }
+              }),
+            );
+            const ok = votos.filter((v): v is (typeof JUNTA_MEMBERS)[number] & { text: string } => !!v);
+            if (ok.length > 0) {
+              juntaBlock = `<junta auto="${juntaAuto ? 1 : 0}">` + ok.map((v) => `${v.icon} ${v.name}: ${v.text}`).join("\n") + "</junta>";
+              messages[0] = {
+                role: "system",
+                content: system + "\n\n🏛️ LA JUNTA DE SABIOS YA DELIBERÓ este caso. Estas son sus opiniones:\n" +
+                  ok.map((v) => `- ${v.name}: ${v.text}`).join("\n") +
+                  "\nIntegra lo mejor de cada perspectiva en una respuesta maestra: da una recomendación clara, menciona el riesgo principal y termina con el primer paso concreto. No repitas las opiniones textualmente.",
+              };
+            }
+          }
+
           // ── Cerebro de IsaBot: automático según lo que pide la persona
           // (si eligió un cerebro distinto al de siempre, se respeta su elección)
           const brain = autoBrainFor(mensaje ?? "", (body as { modelo?: string }).modelo, isPremium);
