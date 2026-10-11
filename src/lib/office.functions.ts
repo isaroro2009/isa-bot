@@ -11,33 +11,23 @@ async function assertAdmin(supabase: any, userId: string) {
 
 type ChatMsg = { role: "system" | "user" | "assistant"; content: string };
 
-/** IA gratuita: Groq si hay clave propia; si no, Lovable AI. */
+/** Secretaria: Gemini 2.5 Flash vía Lovable AI. Nunca lanza: devuelve texto amigable si falla. */
 async function freeAi(messages: ChatMsg[]): Promise<string> {
-  const groq = process.env.GROQ_API_KEY;
-  if (groq) {
-    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${groq}` },
-      body: JSON.stringify({ model: "openai/gpt-oss-120b", messages, temperature: 0.6 }),
-      signal: AbortSignal.timeout(8000),
-    }).catch(() => null);
-    if (r?.ok) {
-      const j = await r.json();
-      const t = String(j?.choices?.[0]?.message?.content ?? "").trim();
-      if (t) return t;
-    } else if (r) console.error("[office] groq", r.status, await r.text().catch(() => ""));
-  }
   const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.LOVABLE_API_KEY}` },
-    body: JSON.stringify({ model: "google/gemini-3-flash-preview", messages }),
-  });
+    body: JSON.stringify({ model: "google/gemini-2.5-flash", messages }),
+  }).catch(() => null);
+  if (!res) return "Ups Isa, tuve un parpadeo de red. ¿Me repites la consulta? 💜";
   if (!res.ok) {
     console.error("[office] ai", res.status, await res.text().catch(() => ""));
-    throw new Error(res.status === 429 ? "Muchas solicitudes, intenta en un minuto" : res.status === 402 ? "Sin créditos de IA por ahora" : "La IA no respondió");
+    if (res.status === 429) return "Estoy recibiendo muchas solicitudes, Isa. Inténtalo en un minuto 💜";
+    if (res.status === 402) return "Nos quedamos sin créditos de IA por ahora. Recárgalos en Ajustes → Planes y créditos 💜";
+    return "Ups Isa, tuve un parpadeo. ¿Me repites la consulta? 💜";
   }
-  const j = await res.json();
-  return String(j?.choices?.[0]?.message?.content ?? "").trim();
+  const j = await res.json().catch(() => null);
+  const t = String(j?.choices?.[0]?.message?.content ?? "").trim();
+  return t || "Ups Isa, no me salió la respuesta. ¿Me la repites? 💜";
 }
 
 export type OfficeReport = {
