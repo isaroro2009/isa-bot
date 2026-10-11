@@ -19,6 +19,7 @@ async function freeAi(messages: ChatMsg[]): Promise<string> {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${groq}` },
       body: JSON.stringify({ model: "openai/gpt-oss-120b", messages, temperature: 0.6 }),
+      signal: AbortSignal.timeout(8000),
     }).catch(() => null);
     if (r?.ok) {
       const j = await r.json();
@@ -41,6 +42,8 @@ async function freeAi(messages: ChatMsg[]): Promise<string> {
 
 export type OfficeReport = {
   totalUsers: number;
+  activeUsers: number;
+  legacyPending: number;
   subscribed: number;
   morningToday: number;
   atRisk: number;
@@ -75,8 +78,9 @@ export const getOfficeReport = createServerFn({ method: "GET" })
       a.from("email_log").select("id", { count: "exact", head: true }).gt("created_at", today).neq("status", "sent"),
       a.from("email_log").select("recipient, subject, status, kind, created_at").order("created_at", { ascending: false }).limit(15),
     ]);
+    const leg = await a.from("legacy_members").select("id", { count: "exact", head: true }).is("claimed_by", null);
     return {
-      totalUsers: c(tot), subscribed: c(sub), morningToday: c(morn), atRisk: c(risk),
+      totalUsers: c(tot) + c(leg), activeUsers: c(tot), legacyPending: c(leg), subscribed: c(sub), morningToday: c(morn), atRisk: c(risk),
       newThisWeek: c(nw), sentToday: c(ok), failedToday: c(bad), recent: recent.data ?? [],
     };
   });
@@ -190,10 +194,11 @@ export const askOfficeBot = createServerFn({ method: "POST" })
       a.from("email_log").select("id", { count: "exact", head: true }).gt("created_at", day.toISOString()).neq("status", "sent"),
       a.from("email_log").select("recipient, subject, status, kind, created_at").order("created_at", { ascending: false }).limit(30),
     ]);
+    const leg = await a.from("legacy_members").select("id", { count: "exact", head: true }).is("claimed_by", null);
     const lines = (log.data ?? []).map((r: { recipient: string; subject: string; status: string; kind: string; created_at: string }) =>
       `- ${new Date(r.created_at).toLocaleString("es-CO", { timeZone: "America/Bogota" })} | ${r.kind} | ${r.status} | ${r.recipient} | ${r.subject}`).join("\n");
     const facts = `DATOS REALES (hora Colombia ${new Date().toLocaleString("es-CO", { timeZone: "America/Bogota" })}):
-Usuarios totales: ${cnt(tot)} · Suscritos a correos: ${cnt(sub)} · Racha en riesgo (20-72h sin entrar): ${cnt(risk)} · Sin entrar 3+ días: ${cnt(inact)} · Nuevos esta semana: ${cnt(nw)}
+Usuarios totales: ${cnt(tot) + cnt(leg)} (${cnt(tot)} activos en la plataforma + ${cnt(leg)} miembros históricos que aún no reclaman su llave) · Suscritos a correos: ${cnt(sub)} · Racha en riesgo (20-72h sin entrar): ${cnt(risk)} · Sin entrar 3+ días: ${cnt(inact)} · Nuevos esta semana: ${cnt(nw)}
 Correos hoy: ${cnt(ok)} enviados, ${cnt(bad)} fallidos.
 Últimos 30 correos:\n${lines || "(ninguno)"}`;
     const reply = await freeAi([{ role: "system", content: `${OFFICE_PROMPT}\n\n${facts}` }, ...data.messages]);

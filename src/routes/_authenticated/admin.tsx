@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { BRAINS } from "@/lib/brains";
+import "@/office.css";
 
 import {
   listUsers,
@@ -75,6 +76,7 @@ function AdminPage() {
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [q, setQ] = useState("");
+  const [tab, setTab] = useState<"users" | "metrics" | "ai" | "gifts" | "community">("users");
   const [aiConfig, setAiConfig] = useState<{
     model: string;
     label: string;
@@ -227,80 +229,37 @@ function AdminPage() {
     navigate({ to: "/auth" });
   };
 
-  return (
-    <div
-      style={{
-        height: "100dvh",
-        minHeight: "100vh",
-        width: "100%",
-        overflowY: "auto",
-        overflowX: "hidden",
-        WebkitOverflowScrolling: "touch",
-        background: "linear-gradient(135deg, #ffd6eb 0%, #e0c3ff 50%, #c9b6ff 100%)",
-        fontFamily: "'Quicksand', system-ui, sans-serif",
-        padding: "24px 16px 56px",
-      }}
-    >
-      <div style={{ maxWidth: 1400, margin: "0 auto" }}>
-        <header
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: 20,
-            flexWrap: "wrap",
-            gap: 12,
-          }}
-        >
-          <div>
-            <h1 style={{ fontSize: 28, color: "#ff477e", margin: 0, fontWeight: 800 }}>
-              👑 Panel de administración
-            </h1>
-            <p style={{ color: "#a06b8a", margin: "4px 0 0", fontSize: 14 }}>
-              Gestiona los usuarios de IsaBot
-            </p>
-            <Link
-              to="/oficina"
-              style={{ display: "inline-block", marginTop: 8, padding: "8px 14px", borderRadius: 999, background: "linear-gradient(135deg,#ff7ac6,#9b6bff)", color: "#fff", fontWeight: 700, textDecoration: "none", fontSize: 14 }}
-            >
-              👑 Entrar a la Oficina de Isa
-            </Link>
-          </div>
-          <div style={{ display: "flex", gap: 8 }}>
-            <Link
-              to="/"
-              style={{
-                padding: "10px 16px",
-                background: "white",
-                borderRadius: 14,
-                textDecoration: "none",
-                color: "#ff477e",
-                fontWeight: 600,
-                fontSize: 14,
-                boxShadow: "0 4px 12px rgba(255,133,162,0.2)",
-              }}
-            >
-              ← Al chat
-            </Link>
-            <button
-              onClick={signOut}
-              style={{
-                padding: "10px 16px",
-                background: "rgba(255,255,255,0.6)",
-                border: "1.5px solid #ff85a2",
-                borderRadius: 14,
-                color: "#c92a5a",
-                fontWeight: 600,
-                fontSize: 14,
-                cursor: "pointer",
-              }}
-            >
-              Cerrar sesión
-            </button>
-          </div>
-        </header>
+  const TABS = [
+    { id: "users", label: "👥 Usuarios" },
+    { id: "metrics", label: "📊 Métricas" },
+    { id: "ai", label: "🧠 IA y cerebros" },
+    { id: "gifts", label: "🎁 Economía y regalos" },
+    { id: "community", label: "💬 Comunidad" },
+  ] as const;
 
-        {aiConfig && (
+  return (
+    <div className="ofi adm">
+      <header className="ofi-head">
+        <div>
+          <span className="ofi-kicker">CENTRO DE CONTROL · ADMIN</span>
+          <h1>Panel de administración 👑</h1>
+          <p className="ofi-muted">Todo IsaHaven, ordenado por secciones.</p>
+        </div>
+        <div className="ofi-row wrap">
+          <Link to="/oficina" className="ofi-btn">👑 Oficina de Isa</Link>
+          <Link to="/" className="ofi-btn ghost">← Al chat</Link>
+          <button onClick={signOut} className="ofi-btn ghost">Cerrar sesión</button>
+        </div>
+      </header>
+      <nav className="adm-tabs" role="tablist">
+        {TABS.map((t) => (
+          <button key={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? "on" : ""} onClick={() => setTab(t.id)}>
+            {t.label}
+          </button>
+        ))}
+      </nav>
+      <div className="adm-body">
+        {tab === "ai" && aiConfig && (
           <div
             style={{
               background: "linear-gradient(135deg, rgba(255,255,255,0.95), rgba(250,235,255,0.95))",
@@ -349,31 +308,31 @@ function AdminPage() {
           </div>
         )}
 
-        {!error && <BrainsSection />}
+        {!error && tab === "ai" && <BrainsSection />}
 
-        {!error && (
+        {!error && tab === "metrics" && (
           <div style={{ marginBottom: 16 }}>
             <AdminMetrics />
           </div>
         )}
 
 
-        {!error && <BotWeeklyReport />}
+        {!error && tab === "metrics" && <BotWeeklyReport />}
 
         {/* Sección de correos desactivada por ahora (sin proveedor de envío). */}
 
-        {!error && <LiveNotifySection />}
+        {!error && tab === "community" && <LiveNotifySection />}
 
-        {!error && <EmotionalAdminSection />}
+        {!error && tab === "community" && <EmotionalAdminSection />}
 
-        {!error && <FeedbackAdminSection />}
-        {!error && <RewardsAdminSection />}
+        {!error && tab === "community" && <FeedbackAdminSection />}
+        {!error && tab === "gifts" && <RewardsAdminSection />}
 
-        {!error && <B2BLeadsSection />}
+        {!error && tab === "community" && <B2BLeadsSection />}
 
-        {!error && <WeeklyGiftSection />}
+        {!error && tab === "gifts" && <WeeklyGiftSection />}
 
-        {!error && (
+        {!error && tab === "users" && (
           <CreateUserSection
             onCreate={async (payload) => {
               await createUser({ data: payload });
@@ -384,7 +343,7 @@ function AdminPage() {
 
 
 
-        {(
+        {tab === "users" && (
         <div
           style={{
             background: "rgba(255,255,255,0.85)",

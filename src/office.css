@@ -84,3 +84,27 @@
   .ofi-stats { grid-template-columns: repeat(2, 1fr); }
   .ofi-head h1 { font-size: 1.6rem; }
 }
+
+/* ===== Panel admin con estética de la Oficina ===== */
+.adm > * { max-width: 1200px; }
+.adm-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.adm-tabs button {
+  flex: 0 0 auto; border: 1px solid var(--o-line); background: var(--o-card); color: var(--o-muted);
+  border-radius: 999px; padding: 9px 16px; font-weight: 700; cursor: pointer; min-height: 40px;
+}
+.adm-tabs button.on { background: linear-gradient(135deg, var(--o-pink), var(--o-violet)); color: #fff; border-color: transparent; }
+.adm-body { display: flex; flex-direction: column; gap: 16px; }
+.adm-body div[style*="background"], .adm-body section {
+  background: var(--o-card) !important; border-color: var(--o-line) !important;
+  box-shadow: none !important; color: var(--o-ink) !important;
+}
+.adm-body h2, .adm-body h3, .adm-body p, .adm-body span, .adm-body label, .adm-body td, .adm-body th, .adm-body li, .adm-body strong, .adm-body b {
+  color: var(--o-ink) !important;
+}
+.adm-body p, .adm-body th, .adm-body label, .adm-body small { color: var(--o-muted) !important; }
+.adm-body input, .adm-body textarea, .adm-body select {
+  background: rgba(0,0,0,.3) !important; color: var(--o-ink) !important; border: 1px solid var(--o-line) !important;
+}
+.adm-body table tr { border-color: var(--o-line) !important; }
+.adm-body button[style*="white"] { background: rgba(255,255,255,.06) !important; }
+.ofi-muted { color: var(--o-muted); }
