@@ -103,7 +103,7 @@ function Office() {
         ) : (
           <>
             <p className="ofi-say">
-              «Isa, hoy tenemos {report.totalUsers} personas en IsaHaven y {report.subscribed} aceptan correos.
+              «Isa, hoy tenemos {report.totalUsers} personas en IsaHaven ({report.activeUsers} activas + {report.legacyPending} históricas) y {report.subscribed} aceptan correos.
               Ya les llegó el saludo matutino a {report.morningToday}. Envié {report.sentToday} correos hoy
               {report.failedToday ? ` y ${report.failedToday} fallaron` : " sin fallas"}. Ojo: {report.atRisk} están
               a punto de perder su racha, y llegaron {report.newThisWeek} nuevos esta semana.»
