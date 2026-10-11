@@ -27,3 +27,8 @@
 .ibw-fab { width: 58px; height: 58px; border-radius: 50%; font-size: 26px; cursor: pointer; background: var(--ibw-bg);
   border: 1px solid var(--ibw-line); box-shadow: 0 0 24px rgba(168,85,247,.5); }
 .ibw-fab .ibw-dot { position: absolute; top: 6px; right: 6px; }
+@media (max-width: 640px) {
+  .ibw-fab { width: 48px; height: 48px; font-size: 21px; right: 12px; bottom: 14px; }
+  .ibw { left: 10px; right: 10px; bottom: 10px; width: auto; height: min(52dvh, 420px); }
+  .ibw-msg { font-size: 13.5px; max-width: 88%; }
+}
