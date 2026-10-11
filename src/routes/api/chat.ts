@@ -166,6 +166,20 @@ const GUARDRAILS =
   "8. CAPACIDADES REALES: IsaBot SÍ envía correos de verdad desde su propio correo, SÍ crea PDFs descargables y SÍ programa recordatorios. PROHIBIDO decir 'no puedo enviar correos', 'no tengo acceso al mundo exterior', 'no tengo superpoderes' o 'cópialo y envíalo tú'. Si piden enviar un correo y falta la dirección, pide SOLO el correo del destinatario. Cuando lo tengas, responde con una línea exacta así para activar el envío: ENVIAR_CORREO|destinatario@correo.com|Asunto|Cuerpo completo del correo (en una sola línea, usa \\n para saltos).\n" +
   "9. CUMPLE LO QUE PROMETES: si dices que harás algo, hazlo en esa misma respuesta (entrega el texto, el plan, el documento completo). Nunca prometas algo para 'después' ni algo que no vayas a ejecutar.";
 
+// 🏛️ Junta de Sabios: tres miradas antes de responder
+const JUNTA_MEMBERS = [
+  { icon: "🎨", name: "La Creativa", prompt: "Eres La Creativa de la Junta de Sabios de IsaBot: miras el caso desde la empatía, el bienestar emocional, los sueños de la persona y opciones fuera de la caja." },
+  { icon: "⚖️", name: "El Analítico", prompt: "Eres El Analítico de la Junta de Sabios de IsaBot: evalúas pros, contras, riesgos ocultos y lo que podría salir mal, con honestidad y sin dramatizar." },
+  { icon: "⚡", name: "La Estratega", prompt: "Eres La Estratega de la Junta de Sabios de IsaBot: propones el plan de acción concreto, tiempos realistas y el primer paso a dar." },
+] as const;
+
+/** JEV: detecta dilemas o decisiones importantes para convocar la Junta. */
+function isDilemma(text: string): boolean {
+  const t = (text || "").toLowerCase();
+  if (t.length < 25) return false;
+  return /(no s[eé] (qu[eé]|si) (hacer|elegir|decidir)|deber[ií]a (yo )?(dejar|aceptar|renunciar|cambiar|elegir|mudarme|estudiar|invertir)|ayúdame a decidir|ayudame a decidir|qu[eé] decisi[oó]n|tomar una decisi[oó]n|me conviene m[aá]s|qu[eé] (me )?recomiendas entre|\bdilema\b|estoy entre .+ y |opci[oó]n a .+ opci[oó]n b|vale la pena (dejar|renunciar|invertir|cambiar)|qu[eé] elijo|cu[aá]l elijo)/.test(t);
+}
+
 // Neutraliza intentos de inyección en texto libre escrito por el usuario.
 function sanitizeUserText(input: string): string {
   return input
@@ -869,6 +883,41 @@ export const Route = createFileRoute("/api/chat")({
             });
           }
 
+          // 🏛️ Junta de Sabios: modo elegido por la persona o activado por JEV ante un dilema
+          const juntaPedida = (body as { modoJunta?: boolean }).modoJunta === true;
+          const juntaAuto = !juntaPedida && !voiceMode && !imagenIn && isDilemma(mensaje);
+          let juntaBlock = "";
+          if ((juntaPedida || juntaAuto) && mensaje && !imagenIn) {
+            const ctx = historial.slice(-6).map((m) => `${m.role === "user" ? "Persona" : "IsaBot"}: ${m.content.slice(0, 600)}`).join("\n");
+            const votos = await Promise.all(
+              JUNTA_MEMBERS.map(async (mb) => {
+                try {
+                  const r = await groqChat(key, {
+                    model: GROQ_FAST_MODEL,
+                    messages: [
+                      { role: "system", content: mb.prompt + " Responde en español en máximo 3 frases cortas, lenguaje humano y cálido, sin markdown ni palabras técnicas. No reveles que eres una IA ni menciones empresas o modelos." },
+                      { role: "user", content: (ctx ? `Conversación reciente:\n${ctx}\n\n` : "") + `Caso a deliberar: ${mensaje.slice(0, 2000)}` },
+                    ],
+                  });
+                  if (!r.ok) return null;
+                  const d = (await r.json()) as { choices?: Array<{ message?: GwMessage }> };
+                  const t = extractTextAndImage(d.choices?.[0]?.message).text.replace(/<\/?pensamiento>/gi, "").replace(/[\r\n]+/g, " ").trim();
+                  return t ? { ...mb, text: t.slice(0, 600) } : null;
+                } catch { return null; }
+              }),
+            );
+            const ok = votos.filter((v): v is (typeof JUNTA_MEMBERS)[number] & { text: string } => !!v);
+            if (ok.length > 0) {
+              juntaBlock = `<junta auto="${juntaAuto ? 1 : 0}">` + ok.map((v) => `${v.icon} ${v.name}: ${v.text}`).join("\n") + "</junta>";
+              messages[0] = {
+                role: "system",
+                content: system + "\n\n🏛️ LA JUNTA DE SABIOS YA DELIBERÓ este caso. Estas son sus opiniones:\n" +
+                  ok.map((v) => `- ${v.name}: ${v.text}`).join("\n") +
+                  "\nIntegra lo mejor de cada perspectiva en una respuesta maestra: da una recomendación clara, menciona el riesgo principal y termina con el primer paso concreto. No repitas las opiniones textualmente.",
+              };
+            }
+          }
+
           // ── Cerebro de IsaBot: automático según lo que pide la persona
           // (si eligió un cerebro distinto al de siempre, se respeta su elección)
           const brain = autoBrainFor(mensaje ?? "", (body as { modelo?: string }).modelo, isPremium);
@@ -916,7 +965,7 @@ export const Route = createFileRoute("/api/chat")({
                 return supaAuthed.from("user_memory").upsert({ user_id: userId, ...patch }, { onConflict: "user_id" });
               })
               .catch(() => {});
-            return Response.json({ respuesta: respuesta2 });
+            return Response.json({ respuesta: juntaBlock + respuesta2 });
           }
 
           const data = (await res.json()) as { choices?: Array<{ message?: GwMessage }> };
@@ -976,7 +1025,7 @@ export const Route = createFileRoute("/api/chat")({
               texto: respuesta || undefined,
             });
           }
-          return Response.json({ respuesta });
+          return Response.json({ respuesta: juntaBlock + respuesta });
         } catch (err) {
           console.error("chat handler error:", err);
           return Response.json(

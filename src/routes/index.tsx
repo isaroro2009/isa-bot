@@ -709,7 +709,27 @@ function renderMarkdownBlock(text: string): string {
   return out.join("");
 }
 
-function splitThought(raw: string): { thought: string | null; body: string } {
+function splitJunta(raw: string): { junta: { auto: boolean; votes: string[] } | null; rest: string } {
+  const m = raw.match(/^\s*<junta auto="([01])">([\s\S]*?)<\/junta>\s*/);
+  if (!m) return { junta: null, rest: raw };
+  return { junta: { auto: m[1] === "1", votes: m[2].split("\n").filter(Boolean) }, rest: raw.slice(m[0].length) };
+}
+
+function JuntaPanel({ auto, votes }: { auto: boolean; votes: string[] }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="isa-junta">
+      {auto && <p className="isa-junta-auto">🏛️ JEV detectó un dilema importante y convocó a la Junta de Sabios.</p>}
+      <button type="button" className="isa-thought-toggle" onClick={() => setOpen((o) => !o)}>
+        🏛️ Deliberación de la Junta ({votes.length} perspectivas) <span>{open ? "▴" : "▾"}</span>
+      </button>
+      {open && <ul>{votes.map((v, i) => <li key={i}>{v}</li>)}</ul>}
+    </div>
+  );
+}
+
+function splitThought(raw0: string): { thought: string | null; body: string } {
+  const raw = splitJunta(raw0).rest;
   const closed = raw.match(/^\s*<pensamiento>([\s\S]*?)<\/pensamiento>\s*/i);
   if (closed) return { thought: closed[1].trim(), body: raw.slice(closed[0].length) };
   const open = raw.match(/^\s*<pensamiento>([\s\S]*)$/i);
@@ -732,6 +752,7 @@ function ThoughtBubble({ thought, live }: { thought: string; live: boolean }) {
 
 function BotBubbleBody({ text: rawText }: { text: string }) {
   const { thought, body: text } = useMemo(() => splitThought(rawText), [rawText]);
+  const junta = useMemo(() => splitJunta(rawText).junta, [rawText]);
   const parts = useMemo(() => {
     const regex = /```([\s\S]*?)```/g;
     const out: Array<{ type: "text" | "code"; content: string }> = [];
@@ -748,6 +769,7 @@ function BotBubbleBody({ text: rawText }: { text: string }) {
 
   return (
     <>
+      {junta && <JuntaPanel auto={junta.auto} votes={junta.votes} />}
       {thought && <ThoughtBubble thought={thought} live={text.trim() === ""} />}
 
       {parts.map((p, i) =>
@@ -1039,6 +1061,7 @@ function IsaBot() {
   const [chats, setChats] = useState<Chat[]>([]);
   const [currentChatId, setCurrentChatId] = useState<string | null>(null);
   const [input, setInput] = useState("");
+  const [modoJunta, setModoJunta] = useState(false);
   const [sending, setSending] = useState(false);
   const sendingRef = useRef(false);
   const turnsRef = useRef(0);
@@ -1749,6 +1772,8 @@ ${rows}
         ? "🔎 Buscando en la web en vivo…"
         : useCrack
         ? "🚀 Modo Crack activado — analizando tu idea…"
+        : modoJunta
+        ? "🏛️ La Junta de Sabios está deliberando…"
         : "IsaBot está procesando... 🌸✨",
       thinking: true,
     };
@@ -1951,6 +1976,7 @@ ${rows}
         tareas: tasks.map((t) => ({ text: t.text, done: t.done, priority: t.priority, due: t.due ?? null })),
         imagen: image ?? undefined,
         crackMode: useCrack,
+        modoJunta,
       } as Record<string, unknown>);
       const data = await response.json();
       updateCurrentChat((msgs) => {
@@ -3095,6 +3121,15 @@ ${rows}
         </div>
         <div className="input-area">
           <label htmlFor="fileInput" className="attach-btn" title="Adjuntar foto">📎</label>
+          <button
+            type="button"
+            className={`junta-toggle ${modoJunta ? "on" : ""}`}
+            onClick={() => setModoJunta((v) => !v)}
+            aria-pressed={modoJunta}
+            title={modoJunta ? "Modo Junta: tres sabios deliberan antes de responder" : "Modo Normal (JEV convoca la Junta si detecta un dilema)"}
+          >
+            {modoJunta ? "🏛️ Junta" : "⚡ Normal"}
+          </button>
 
           <input
             type="file"
