@@ -19,3 +19,45 @@ img, video, canvas, iframe, svg { max-width: 100%; }
 @media (max-width: 380px) {
   body { font-size: 15px; }
 }
+
+/* ===== Rediseño móvil: mascota, chat Local Core y portada ===== */
+@media (max-width: 640px) {
+  .floating-isabot { --fib-size: 60px !important; left: 10px; right: auto !important; bottom: 14px !important; }
+  .floating-isabot .fib-sprite { width: 60px !important; }
+  .floating-isabot .fib-swap { height: 18px !important; min-height: 18px !important; font-size: 9px !important; padding: 0 6px !important; }
+  .floating-isabot .fib-bubble { width: 160px; left: 0; transform: none; font-size: 12px; padding: 8px 10px; }
+  .floating-isabot .fib-zzz { font-size: 10px; }
+
+  .ibw-fab { width: 48px !important; height: 48px !important; font-size: 21px !important; right: 12px !important; bottom: 14px !important; }
+  .ibw { right: 10px !important; left: 10px !important; bottom: 10px !important; width: auto !important; height: min(65dvh, 480px) !important; border-radius: 18px; }
+  .ibw-head { padding: 10px 12px; }
+  .ibw-head button { min-width: 40px; }
+  .ibw-status { font-size: 13px; }
+  .ibw-box { padding: 10px; gap: 8px; }
+  .ibw-msg { font-size: 13.5px; max-width: 88%; }
+  .ibw-form { padding: 8px; }
+
+  .haven-stream-hero { min-height: auto !important; padding: 28px 16px 64px !important; display: flex; flex-direction: column; align-items: stretch !important; gap: 14px; }
+  .haven-stream-mascot { position: relative !important; inset: auto !important; order: -1; width: 84px !important; height: auto !important; margin: 0 auto; }
+  .haven-stream-hero-copy { text-align: center; }
+  .haven-stream-hero h1 { font-size: clamp(2.2rem, 11vw, 3rem) !important; }
+  .haven-stream-tagline { margin: 6px 0 10px; font-size: 1rem; }
+  .haven-stream-intro { max-width: 100% !important; margin-inline: auto; font-size: .88rem; }
+  .haven-stream-actions { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
+  .haven-stream-actions > * { width: 100%; padding-inline: 10px !important; font-size: .85rem; }
+  .haven-stream-catalog { margin-top: -28px !important; gap: 24px !important; padding-bottom: 90px; }
+  .haven-stream-header { gap: 8px; }
+  .haven-stream-header nav { gap: 6px; flex-shrink: 0; }
+  .haven-stream-brand { min-width: 0; }
+  .haven-stream-brand strong, .haven-stream-brand span { overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 380px) {
+  .haven-stream-actions { grid-template-columns: 1fr; }
+  .haven-stream-brand span { display: none; }
+  .haven-balance-chip { display: none !important; }
+}
+@media (max-width: 640px) {
+  .ibw { height: min(52dvh, 420px) !important; }
+  body:has(.ibw) .floating-isabot { opacity: 0; pointer-events: none; }
+  .floating-isabot { transition: opacity .2s; }
+}

@@ -40,6 +40,7 @@ export function IsaBotWidget() {
   useEffect(() => {
     if (greeted.current) return;
     greeted.current = true;
+    if (window.matchMedia("(max-width: 640px)").matches) setOpen(false);
     void send(
       "Un visitante acaba de entrar a la landing de IsaHaven. Dale la bienvenida, explícale brevemente qué es IsaHaven y ofrécele un tour guiado.",
       true,
