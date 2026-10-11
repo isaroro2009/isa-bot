@@ -56,3 +56,8 @@ img, video, canvas, iframe, svg { max-width: 100%; }
   .haven-stream-brand span { display: none; }
   .haven-balance-chip { display: none !important; }
 }
+@media (max-width: 640px) {
+  .ibw { height: min(52dvh, 420px) !important; }
+  body:has(.ibw) .floating-isabot { opacity: 0; pointer-events: none; }
+  .floating-isabot { transition: opacity .2s; }
+}
