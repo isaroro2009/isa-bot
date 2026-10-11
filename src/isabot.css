@@ -7761,3 +7761,10 @@ body {
 .isa-thought-toggle{background:none;border:0;cursor:pointer;font-size:12px;font-weight:600;color:inherit;opacity:.8;padding:0;display:flex;gap:6px;align-items:center}
 .isa-thought-text{margin:6px 0 2px;font-size:13px;font-style:italic;opacity:.75;line-height:1.5}
 @keyframes isaThoughtIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+.junta-toggle{flex-shrink:0;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700;border:1px solid color-mix(in oklab,var(--primary,#c9a0e8) 50%,transparent);background:transparent;color:inherit;cursor:pointer;white-space:nowrap}
+.junta-toggle.on{background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;border-color:transparent;box-shadow:0 0 14px rgba(236,72,153,.45)}
+.isa-junta{margin:0 0 8px;border-radius:14px;padding:8px 10px;border:1px solid color-mix(in oklab,#a855f7 45%,transparent);background:color-mix(in oklab,#7c3aed 12%,transparent)}
+.isa-junta-auto{margin:0 0 6px;font-size:12px;opacity:.85}
+.isa-junta ul{margin:6px 0 0;padding-left:0;list-style:none;display:grid;gap:6px;font-size:13px;line-height:1.5}
+@media (max-width:430px){.junta-toggle{padding:5px 8px;font-size:11px}}
