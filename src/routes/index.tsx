@@ -42,6 +42,7 @@ import { IbcProvider, useIbc } from "@/components/ibc/useIbc";
 import { IbcHud, IbcOverlays } from "@/components/ibc/IbcHud";
 import { InterstitialAd } from "@/components/InterstitialAd";
 import { AgentPdfPanel } from "@/components/ibc/AgentPdfPanel";
+import { IsaBotWidget } from "@/components/IsaBotWidget";
 import "../isabot.css";
 
 
@@ -3026,6 +3027,7 @@ ${rows}
                 </section>
               ))}
             </div>
+            <IsaBotWidget />
           </main>
         )}
 
