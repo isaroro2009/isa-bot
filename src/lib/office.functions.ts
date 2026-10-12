@@ -11,8 +11,34 @@ async function assertAdmin(supabase: any, userId: string) {
 
 type ChatMsg = { role: "system" | "user" | "assistant"; content: string };
 
-/** Secretaria: Gemini 2.5 Flash vía Lovable AI. Nunca lanza: devuelve texto amigable si falla. */
+const LOCAL_CORE = "https://grooving-jitters-divorcee.ngrok-free.dev/api/isabot";
+
+/** LLM propio de Isa (Raspberry Pi). Devuelve null si no responde a tiempo. */
+async function localAi(messages: ChatMsg[]): Promise<string | null> {
+  const mensaje = messages
+    .map((m) => (m.role === "system" ? `[INSTRUCCIONES]\n${m.content}` : `${m.role === "user" ? "Isa" : "IsaBot"}: ${m.content}`))
+    .join("\n\n");
+  try {
+    const res = await fetch(LOCAL_CORE, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "true" },
+      body: JSON.stringify({ mensaje, contexto: "oficina_secretaria" }),
+      signal: AbortSignal.timeout(90_000),
+    });
+    if (!res.ok) return null;
+    const j = await res.json().catch(() => null);
+    const t = String(j?.respuesta || j?.response || j?.mensaje || j?.text || "").trim();
+    return t || null;
+  } catch (e) {
+    console.error("[office] local core", e);
+    return null;
+  }
+}
+
+/** Secretaria: primero el LLM local de Isa; respaldo Gemini 2.5 Flash. Nunca lanza. */
 async function freeAi(messages: ChatMsg[]): Promise<string> {
+  const local = await localAi(messages);
+  if (local) return local;
   const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.LOVABLE_API_KEY}` },
