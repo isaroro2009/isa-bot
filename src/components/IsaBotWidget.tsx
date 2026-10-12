@@ -48,6 +48,12 @@ export function IsaBotWidget() {
   }, []);
 
   useEffect(() => {
+    const openIt = () => setOpen(true);
+    window.addEventListener("isabot-widget-open", openIt);
+    return () => window.removeEventListener("isabot-widget-open", openIt);
+  }, []);
+
+  useEffect(() => {
     boxRef.current?.scrollTo({ top: boxRef.current.scrollHeight, behavior: "smooth" });
   }, [msgs, loading]);
 

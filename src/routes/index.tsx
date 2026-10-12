@@ -43,6 +43,7 @@ import { IbcHud, IbcOverlays } from "@/components/ibc/IbcHud";
 import { InterstitialAd } from "@/components/InterstitialAd";
 import { AgentPdfPanel } from "@/components/ibc/AgentPdfPanel";
 import { IsaBotWidget } from "@/components/IsaBotWidget";
+import { IsaHavenVisualTour, TourRestartButton } from "@/components/IsaHavenVisualTour";
 import "../isabot.css";
 
 
@@ -2986,27 +2987,28 @@ ${rows}
       <div className="main">
         {showDashboard && (
           <main className="haven-stream-dashboard">
-            <section className="haven-stream-hero" aria-labelledby="haven-dashboard-title">
+            <section className="haven-stream-hero" aria-labelledby="haven-dashboard-title" data-htour="hero">
               <div className="haven-stream-hero-copy">
                 <span className="haven-featured-label">Tu espacio personal</span>
                 <h1 id="haven-dashboard-title">IsaHaven</h1>
                 <p className="haven-stream-tagline">El mundo de Isa</p>
                 <p className="haven-stream-intro">Ideas, enfoque y aprendizaje reunidos en un lugar hecho para crear a tu manera.</p>
                 <div className="haven-stream-actions">
-                  <Button className="haven-primary-action" onClick={() => { if (needAuth()) return; setDashboardOpen(false); window.setTimeout(() => inputRef.current?.focus(), 0); }}>
+                  <Button data-htour="chat" className="haven-primary-action" onClick={() => { if (needAuth()) return; setDashboardOpen(false); window.setTimeout(() => inputRef.current?.focus(), 0); }}>
                     <MessageCircle /> Hablar con IsaBot
                   </Button>
                   <Button variant="outline" className="haven-secondary-action" onClick={() => openTool("myday")}>
                     Planear mi día <ArrowRight />
                   </Button>
                 </div>
+                <TourRestartButton />
               </div>
               <img className="haven-stream-mascot" src={isabotMascot.url} alt="IsaBot, tu copiloto dentro de IsaHaven" />
             </section>
 
             <div className="haven-stream-catalog" aria-label="Catálogo de herramientas">
-              {streamingRows.map((row) => (
-                <section className="haven-stream-row" key={row.title}>
+              {streamingRows.map((row, ri) => (
+                <section className="haven-stream-row" key={row.title} data-htour={`row-${ri}`}>
                   <div className="haven-row-heading">
                     <div><span>{row.eyebrow}</span><h2>{row.title}</h2></div>
                     <span aria-hidden="true">Explorar →</span>
@@ -3028,6 +3030,7 @@ ${rows}
               ))}
             </div>
             <IsaBotWidget />
+            <IsaHavenVisualTour />
           </main>
         )}
 
