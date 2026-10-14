@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { listRewards, adminSaveReward, adminAddCodes, adminToggleReward } from "@/lib/haven.functions";
+import { AdminRafflePanel } from "@/components/RaffleCard";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
@@ -326,7 +327,7 @@ function AdminPage() {
         {!error && tab === "community" && <EmotionalAdminSection />}
 
         {!error && tab === "community" && <FeedbackAdminSection />}
-        {!error && tab === "gifts" && <RewardsAdminSection />}
+        {!error && tab === "gifts" && <><AdminRafflePanel /><RewardsAdminSection /></>}
 
         {!error && tab === "community" && <B2BLeadsSection />}
 
