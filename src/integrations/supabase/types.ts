@@ -1536,6 +1536,77 @@ export type Database = {
         }
         Relationships: []
       }
+      raffle_tickets: {
+        Row: {
+          created_at: string
+          id: string
+          raffle_id: string
+          ticket_number: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          raffle_id: string
+          ticket_number: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          raffle_id?: string
+          ticket_number?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "raffle_tickets_raffle_id_fkey"
+            columns: ["raffle_id"]
+            isOneToOne: false
+            referencedRelation: "raffles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      raffles: {
+        Row: {
+          created_at: string
+          drawn_at: string | null
+          ends_at: string
+          id: string
+          prize: string
+          status: string
+          ticket_cost: number
+          title: string
+          winner_ticket: number | null
+          winner_user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          drawn_at?: string | null
+          ends_at: string
+          id?: string
+          prize: string
+          status?: string
+          ticket_cost?: number
+          title: string
+          winner_ticket?: number | null
+          winner_user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          drawn_at?: string | null
+          ends_at?: string
+          id?: string
+          prize?: string
+          status?: string
+          ticket_cost?: number
+          title?: string
+          winner_ticket?: number | null
+          winner_user_id?: string | null
+        }
+        Relationships: []
+      }
       referrals: {
         Row: {
           activated_at: string | null
@@ -2247,11 +2318,25 @@ export type Database = {
           points: number
         }[]
       }
+      buy_raffle_tickets: {
+        Args: { _qty: number; _raffle: string }
+        Returns: {
+          balance: number
+          tickets: number[]
+        }[]
+      }
       claim_referral: {
         Args: { _code: string }
         Returns: {
           message: string
           ok: boolean
+        }[]
+      }
+      draw_raffle: {
+        Args: { _raffle: string }
+        Returns: {
+          winner_ticket: number
+          winner_user_id: string
         }[]
       }
       ensure_user_points_row: { Args: { _user_id: string }; Returns: undefined }
@@ -2339,6 +2424,7 @@ export type Database = {
       }
       is_org_member: { Args: { _org: string; _user: string }; Returns: boolean }
       is_premium_user: { Args: { _user_id: string }; Returns: boolean }
+      raffle_total: { Args: { _raffle: string }; Returns: number }
       redeem_reward: {
         Args: { _code: string }
         Returns: {
