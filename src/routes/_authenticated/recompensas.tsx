@@ -6,6 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { listRewards, redeemReward } from "@/lib/haven.functions";
 import { getWallet } from "@/lib/ibc.functions";
 import "@/components/guide.css";
+import { RaffleCard } from "@/components/RaffleCard";
 
 export const Route = createFileRoute("/_authenticated/recompensas")({
   head: () => ({
@@ -66,6 +67,8 @@ function Store() {
           </div>
           <div className="haven-balance">🪙 {balance} IBC</div>
         </div>
+
+        <RaffleCard balance={balance} onBalance={(b) => { setBalance(b); void qc.invalidateQueries({ queryKey: ["ibc-wallet"] }); }} />
 
         {data && data.items.filter((i) => i.active).length === 0 && (
           <div className="parent-card parent-note">Pronto llegarán los primeros premios. ¡Sigue acumulando coins completando tareas y exhibiendo certificados! ✨</div>
