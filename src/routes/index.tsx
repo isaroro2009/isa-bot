@@ -2686,7 +2686,9 @@ ${rows}
       title: "Estudio y Creatividad",
       eyebrow: "IDEAS QUE TOMAN FORMA",
       items: [
+        { title: "Proyectos con IsaBot", description: "Espacios con instrucciones y memoria propia, estilo Claude y Codex.", icon: "🗂️", art: "notes", open: () => { window.location.href = "/proyectos"; } },
         { title: "IsaStudio", description: "Tu Canva galáctico: posts, slides, pósters y documentos con IA.", icon: "🎨", art: "palette", open: () => openApp("/studio", "isahaven-studio") },
+        { title: "Herramientas Recomendadas", description: "Las apps que IsaBot recomienda para estudiar, crear y emprender.", icon: "🛠️", art: "palette", open: () => { window.location.href = "/herramientas"; } },
         { title: "Outlines para Procreate", description: "Bocetos listos para llevar a tu lienzo.", icon: "✦", art: "outline", premium: true, open: () => tryOpenPremium("outlines") },
         { title: "Paletas de Colores", description: "Combinaciones visuales para cada proyecto.", icon: "◉", art: "palette", open: () => openTool("palette") },
         { title: "Notas Rápidas", description: "Captura una idea antes de que desaparezca.", icon: "✎", art: "notes", open: () => openTool("notes") },
