@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BibliotecaRouteImport } from './routes/biblioteca'
 import { Route as EmpresasRouteImport } from './routes/empresas'
+import { Route as HerramientasRouteImport } from './routes/herramientas'
 import { Route as PitchRouteImport } from './routes/pitch'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedAcademyRouteImport } from './routes/_authenticated/academy'
@@ -24,6 +25,7 @@ import { Route as AuthenticatedMuseoRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedOficinaRouteImport } from './routes/_authenticated/oficina'
 import { Route as AuthenticatedPadresRouteImport } from './routes/_authenticated/padres'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
+import { Route as AuthenticatedProyectosRouteImport } from './routes/_authenticated/proyectos'
 import { Route as AuthenticatedRecompensasRouteImport } from './routes/_authenticated/recompensas'
 import { Route as AuthenticatedSkillsRouteImport } from './routes/_authenticated/skills'
 import { Route as ApiAgentRouteImport } from './routes/api/agent'
@@ -81,6 +83,11 @@ const EmpresasRoute = EmpresasRouteImport.update({
   path: '/empresas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HerramientasRoute = HerramientasRouteImport.update({
+  id: '/herramientas',
+  path: '/herramientas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PitchRoute = PitchRouteImport.update({
   id: '/pitch',
   path: '/pitch',
@@ -129,6 +136,11 @@ const AuthenticatedPadresRoute = AuthenticatedPadresRouteImport.update({
 const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedProyectosRoute = AuthenticatedProyectosRouteImport.update({
+  id: '/proyectos',
+  path: '/proyectos',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedRecompensasRoute =
@@ -310,6 +322,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/biblioteca': typeof BibliotecaRoute
   '/empresas': typeof EmpresasRoute
+  '/herramientas': typeof HerramientasRoute
   '/pitch': typeof PitchRoute
   '/reset-password': typeof ResetPasswordRoute
   '/academy': typeof AuthenticatedAcademyRoute
@@ -320,6 +333,7 @@ export interface FileRoutesByFullPath {
   '/oficina': typeof AuthenticatedOficinaRoute
   '/padres': typeof AuthenticatedPadresRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/proyectos': typeof AuthenticatedProyectosRoute
   '/recompensas': typeof AuthenticatedRecompensasRoute
   '/skills': typeof AuthenticatedSkillsRoute
   '/api/agent': typeof ApiAgentRoute
@@ -358,6 +372,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/biblioteca': typeof BibliotecaRoute
   '/empresas': typeof EmpresasRoute
+  '/herramientas': typeof HerramientasRoute
   '/pitch': typeof PitchRoute
   '/reset-password': typeof ResetPasswordRoute
   '/academy': typeof AuthenticatedAcademyRoute
@@ -368,6 +383,7 @@ export interface FileRoutesByTo {
   '/oficina': typeof AuthenticatedOficinaRoute
   '/padres': typeof AuthenticatedPadresRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/proyectos': typeof AuthenticatedProyectosRoute
   '/recompensas': typeof AuthenticatedRecompensasRoute
   '/skills': typeof AuthenticatedSkillsRoute
   '/api/agent': typeof ApiAgentRoute
@@ -407,6 +423,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/biblioteca': typeof BibliotecaRoute
   '/empresas': typeof EmpresasRoute
+  '/herramientas': typeof HerramientasRoute
   '/pitch': typeof PitchRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/academy': typeof AuthenticatedAcademyRoute
@@ -417,6 +434,7 @@ export interface FileRoutesById {
   '/_authenticated/oficina': typeof AuthenticatedOficinaRoute
   '/_authenticated/padres': typeof AuthenticatedPadresRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/_authenticated/proyectos': typeof AuthenticatedProyectosRoute
   '/_authenticated/recompensas': typeof AuthenticatedRecompensasRoute
   '/_authenticated/skills': typeof AuthenticatedSkillsRoute
   '/api/agent': typeof ApiAgentRoute
@@ -457,6 +475,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/biblioteca'
     | '/empresas'
+    | '/herramientas'
     | '/pitch'
     | '/reset-password'
     | '/academy'
@@ -467,6 +486,7 @@ export interface FileRouteTypes {
     | '/oficina'
     | '/padres'
     | '/profile'
+    | '/proyectos'
     | '/recompensas'
     | '/skills'
     | '/api/agent'
@@ -505,6 +525,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/biblioteca'
     | '/empresas'
+    | '/herramientas'
     | '/pitch'
     | '/reset-password'
     | '/academy'
@@ -515,6 +536,7 @@ export interface FileRouteTypes {
     | '/oficina'
     | '/padres'
     | '/profile'
+    | '/proyectos'
     | '/recompensas'
     | '/skills'
     | '/api/agent'
@@ -553,6 +575,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/biblioteca'
     | '/empresas'
+    | '/herramientas'
     | '/pitch'
     | '/reset-password'
     | '/_authenticated/academy'
@@ -563,6 +586,7 @@ export interface FileRouteTypes {
     | '/_authenticated/oficina'
     | '/_authenticated/padres'
     | '/_authenticated/profile'
+    | '/_authenticated/proyectos'
     | '/_authenticated/recompensas'
     | '/_authenticated/skills'
     | '/api/agent'
@@ -603,6 +627,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BibliotecaRoute: typeof BibliotecaRoute
   EmpresasRoute: typeof EmpresasRoute
+  HerramientasRoute: typeof HerramientasRoute
   PitchRoute: typeof PitchRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiAgentRoute: typeof ApiAgentRoute
@@ -665,6 +690,13 @@ declare module '@tanstack/react-router' {
       path: '/empresas'
       fullPath: '/empresas'
       preLoaderRoute: typeof EmpresasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/herramientas': {
+      id: '/herramientas'
+      path: '/herramientas'
+      fullPath: '/herramientas'
+      preLoaderRoute: typeof HerramientasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pitch': {
@@ -735,6 +767,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof AuthenticatedProfileRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/proyectos': {
+      id: '/_authenticated/proyectos'
+      path: '/proyectos'
+      fullPath: '/proyectos'
+      preLoaderRoute: typeof AuthenticatedProyectosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/recompensas': {
@@ -991,6 +1030,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedOficinaRoute: typeof AuthenticatedOficinaRoute
   AuthenticatedPadresRoute: typeof AuthenticatedPadresRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+  AuthenticatedProyectosRoute: typeof AuthenticatedProyectosRoute
   AuthenticatedRecompensasRoute: typeof AuthenticatedRecompensasRoute
   AuthenticatedSkillsRoute: typeof AuthenticatedSkillsRoute
   AuthenticatedESlugRouteRoute: typeof AuthenticatedESlugRouteRouteWithChildren
@@ -1008,6 +1048,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedOficinaRoute: AuthenticatedOficinaRoute,
   AuthenticatedPadresRoute: AuthenticatedPadresRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+  AuthenticatedProyectosRoute: AuthenticatedProyectosRoute,
   AuthenticatedRecompensasRoute: AuthenticatedRecompensasRoute,
   AuthenticatedSkillsRoute: AuthenticatedSkillsRoute,
   AuthenticatedESlugRouteRoute: AuthenticatedESlugRouteRouteWithChildren,
@@ -1025,6 +1066,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BibliotecaRoute: BibliotecaRoute,
   EmpresasRoute: EmpresasRoute,
+  HerramientasRoute: HerramientasRoute,
   PitchRoute: PitchRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiAgentRoute: ApiAgentRoute,

@@ -9,6 +9,8 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { supabase } from "@/integrations/supabase/client";
 import { storeBooks, KDP_AUTHOR_URL, type StoreBook } from "@/lib/library";
 import { readingCoach } from "@/lib/library.functions";
+import { bookChat } from "@/lib/projects.functions";
+import { daysBetween, nextStreak, pagesPerDay, progressPercent, streakStatus, todayLocalISO } from "@/lib/reading-plan";
 import { uploadUserFile, signedFileUrl, removeUserFile } from "@/lib/user-files";
 
 export const Route = createFileRoute("/biblioteca")({
@@ -127,17 +129,25 @@ function AddBook({ onClose, onSaved }: { onClose: () => void; onSaved: () => voi
   </DialogContent></Dialog>;
 }
 
+type Prog = { total_pages: number | null; current_page: number; target_date: string | null; reading_streak: number; best_streak: number; last_read_date: string | null; reminder_enabled: boolean };
+type ChatMsg = { id: string; role: string; content: string };
+
 function BookJournal({ book, onClose, onDeleted }: { book: Book; onClose: () => void; onDeleted: () => void }) {
   const coach = useServerFn(readingCoach);
+  const [tab, setTab] = useState<"notes" | "chat" | "plan">("plan");
   const [notes, setNotes] = useState<Note[]>([]);
   const [chapter, setChapter] = useState("");
   const [content, setContent] = useState("");
   const [busy, setBusy] = useState("");
   const [reading, setReading] = useState(false);
+  const [prog, setProg] = useState<Prog | null>(null);
   const fileUrl = useSignedUrl(book.file_path);
   const load = useCallback(async () => {
-    const { data } = await supabase.from("library_notes").select("id, chapter, content, feedback, created_at").eq("book_id", book.id).order("created_at");
-    setNotes((data ?? []) as Note[]);
+    const [{ data }, { data: p }] = await Promise.all([
+      supabase.from("library_notes").select("id, chapter, content, feedback, created_at").eq("book_id", book.id).order("created_at"),
+      supabase.from("library_books").select("total_pages, current_page, target_date, reading_streak, best_streak, last_read_date, reminder_enabled").eq("id", book.id).maybeSingle(),
+    ]);
+    setNotes((data ?? []) as Note[]); setProg(p as Prog | null);
   }, [book.id]);
   useEffect(() => { void load(); }, [load]);
   const ask = async (id: string) => {
@@ -161,26 +171,107 @@ function BookJournal({ book, onClose, onDeleted }: { book: Book; onClose: () => 
     await Promise.all([book.file_path, book.cover_path].filter(Boolean).map((p) => removeUserFile(p!).catch(() => undefined)));
     onDeleted();
   };
+  const today = todayLocalISO();
+  const status = prog ? streakStatus(prog.reading_streak, prog.last_read_date, today) : "none";
   return <Dialog open onOpenChange={(o) => !o && onClose()}><DialogContent className="document-dialog library-journal">
     <DialogTitle>{book.title}</DialogTitle>
-    <DialogDescription>{book.author || "Tu diario de lectura"} · {notes.length} notas</DialogDescription>
+    <DialogDescription>{book.author || "Tu diario de lectura"} · {notes.length} notas{prog?.reading_streak ? ` · 🔥 ${prog.reading_streak} días` : ""}</DialogDescription>
+    {prog?.reminder_enabled && status === "at-risk" && <div className="lib-alert">🔥 ¡Tu racha de {prog.reading_streak} días está en riesgo! Lee aunque sea 5 páginas hoy para no perderla.</div>}
+    {prog?.reminder_enabled && status === "lost" && <div className="lib-alert">📖 Hace días que no lees este libro. ¡No lo abandones! Retómalo hoy con solo unas páginas.</div>}
     <div className="library-journal-actions">
       {book.file_path && <Button variant="outline" onClick={() => setReading((r) => !r)}><BookOpen /> {reading ? "Ocultar libro" : "Leer libro"}</Button>}
       <Button variant="ghost" onClick={() => void remove()}><Trash2 /> Eliminar</Button>
     </div>
     {reading && fileUrl && <iframe src={fileUrl} title={book.title} className="library-reader-frame" />}
-    <ol className="library-notes">
-      {notes.map((n) => <li key={n.id}>
-        <span className="library-chapter">{n.chapter || "Nota"}</span>
-        <p>{n.content}</p>
-        {n.feedback ? <div className="library-feedback"><strong><Sparkles size={14} /> IsaBot</strong><ReactMarkdown>{n.feedback}</ReactMarkdown></div>
-          : <Button size="sm" variant="outline" disabled={!!busy} onClick={() => void ask(n.id)}><Sparkles /> {busy === n.id ? "IsaBot está leyendo…" : "Pedir feedback a IsaBot"}</Button>}
-      </li>)}
-    </ol>
-    <form onSubmit={add} className="library-form">
-      <input className="haven-input" placeholder="Capítulo o párrafo (ej. Capítulo 3)" value={chapter} onChange={(e) => setChapter(e.target.value)} maxLength={200} />
-      <textarea className="haven-input" rows={4} required maxLength={8000} placeholder="¿Qué aprendiste, qué te gustó o qué te hizo pensar?" value={content} onChange={(e) => setContent(e.target.value)} />
-      <Button disabled={!!busy}>{busy === "new" ? "Guardando…" : "Guardar y recibir feedback"}</Button>
-    </form>
+    <div className="lib-tabs" role="tablist">
+      <button role="tab" aria-selected={tab === "plan"} className={tab === "plan" ? "on" : ""} onClick={() => setTab("plan")}>📈 Avance y plan</button>
+      <button role="tab" aria-selected={tab === "notes"} className={tab === "notes" ? "on" : ""} onClick={() => setTab("notes")}>📝 Notas</button>
+      <button role="tab" aria-selected={tab === "chat"} className={tab === "chat" ? "on" : ""} onClick={() => setTab("chat")}>💬 Hablar con IsaBot</button>
+    </div>
+    {tab === "plan" && prog && <ReadingPlan bookId={book.id} prog={prog} onChange={load} />}
+    {tab === "chat" && <BookChat bookId={book.id} />}
+    {tab === "notes" && <>
+      <ol className="library-notes">
+        {notes.map((n) => <li key={n.id}>
+          <span className="library-chapter">{n.chapter || "Nota"}</span>
+          <p>{n.content}</p>
+          {n.feedback ? <div className="lib-feedback"><div className="lib-feedback-head"><span className="lib-avatar">🤖</span><strong>IsaBot te comenta</strong></div><div className="lib-md"><ReactMarkdown>{n.feedback}</ReactMarkdown></div></div>
+            : <Button size="sm" variant="outline" disabled={!!busy} onClick={() => void ask(n.id)}><Sparkles /> {busy === n.id ? "IsaBot está leyendo…" : "Pedir feedback a IsaBot"}</Button>}
+        </li>)}
+      </ol>
+      <form onSubmit={add} className="library-form">
+        <input className="haven-input" placeholder="Capítulo o párrafo (ej. Capítulo 3)" value={chapter} onChange={(e) => setChapter(e.target.value)} maxLength={200} />
+        <textarea className="haven-input" rows={4} required maxLength={8000} placeholder="¿Qué aprendiste, qué te gustó o qué te hizo pensar?" value={content} onChange={(e) => setContent(e.target.value)} />
+        <Button disabled={!!busy}>{busy === "new" ? "Guardando…" : "Guardar y recibir feedback"}</Button>
+      </form>
+    </>}
   </DialogContent></Dialog>;
+}
+
+function ReadingPlan({ bookId, prog, onChange }: { bookId: string; prog: Prog; onChange: () => Promise<void> }) {
+  const [total, setTotal] = useState(String(prog.total_pages ?? ""));
+  const [target, setTarget] = useState(prog.target_date ?? "");
+  const [page, setPage] = useState(String(prog.current_page || ""));
+  const today = todayLocalISO();
+  const pct = progressPercent(prog.total_pages, prog.current_page);
+  const daily = prog.total_pages && prog.target_date ? pagesPerDay(prog.total_pages, prog.current_page, today, prog.target_date) : null;
+  const daysLeft = prog.target_date ? daysBetween(today, prog.target_date) : null;
+  const savePlan = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const t = parseInt(total, 10);
+    if (!t || t < 1) return toast.error("Escribe cuántas páginas tiene el libro");
+    await supabase.from("library_books").update({ total_pages: t, target_date: target || null }).eq("id", bookId);
+    toast.success("¡Plan de lectura listo!"); await onChange();
+  };
+  const logRead = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const p = parseInt(page, 10);
+    if (Number.isNaN(p) || p < 0) return;
+    const to = prog.total_pages ? Math.min(p, prog.total_pages) : p;
+    const streak = nextStreak(prog.reading_streak, prog.last_read_date, today);
+    await supabase.from("library_reading_log").insert({ book_id: bookId, from_page: prog.current_page, to_page: to, read_date: today });
+    await supabase.from("library_books").update({ current_page: to, reading_streak: streak, best_streak: Math.max(streak, prog.best_streak), last_read_date: today }).eq("id", bookId);
+    toast.success(prog.total_pages && to >= prog.total_pages ? "🎉 ¡Terminaste el libro!" : `🔥 Racha: ${streak} día${streak === 1 ? "" : "s"}`);
+    await onChange();
+  };
+  const toggleReminder = async () => { await supabase.from("library_books").update({ reminder_enabled: !prog.reminder_enabled }).eq("id", bookId); await onChange(); };
+  return <div className="lib-plan">
+    <div className="lib-stats">
+      <div><strong>{pct}%</strong><span>leído</span></div>
+      <div><strong>{prog.current_page}{prog.total_pages ? `/${prog.total_pages}` : ""}</strong><span>páginas</span></div>
+      <div><strong>🔥 {prog.reading_streak}</strong><span>racha (mejor {prog.best_streak})</span></div>
+      <div><strong>{daily ?? "—"}</strong><span>págs/día</span></div>
+    </div>
+    <div className="lib-bar" aria-label={`Progreso ${pct}%`}><span style={{ width: `${pct}%` }} /></div>
+    {daily !== null && <p className="lib-plan-msg">{daily === 0 ? "🎉 ¡Libro terminado!" : daysLeft !== null && daysLeft < 0 ? `Tu fecha meta ya pasó. Te faltan ${daily} páginas: ¡termínalo hoy o ajusta la meta!` : `Para terminar el ${prog.target_date} lee ${daily} páginas al día (${daysLeft! + 1} días restantes).`}</p>}
+    <form onSubmit={logRead} className="lib-row"><label>¿En qué página vas hoy?<input className="haven-input" type="number" min={0} value={page} onChange={(e) => setPage(e.target.value)} /></label><Button>Registrar lectura de hoy</Button></form>
+    <form onSubmit={savePlan} className="lib-row"><label>Páginas del libro<input className="haven-input" type="number" min={1} value={total} onChange={(e) => setTotal(e.target.value)} /></label><label>Terminar antes del<input className="haven-input" type="date" min={today} value={target} onChange={(e) => setTarget(e.target.value)} /></label><Button variant="outline">Armar plan</Button></form>
+    <label className="lib-check"><input type="checkbox" checked={prog.reminder_enabled} onChange={() => void toggleReminder()} /> Recordarme mi racha para no abandonar el libro</label>
+  </div>;
+}
+
+function BookChat({ bookId }: { bookId: string }) {
+  const send = useServerFn(bookChat);
+  const [msgs, setMsgs] = useState<ChatMsg[]>([]);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    const { data } = await supabase.from("library_book_chat").select("id, role, content").eq("book_id", bookId).order("created_at");
+    setMsgs((data ?? []) as ChatMsg[]);
+  }, [bookId]);
+  useEffect(() => { void load(); }, [load]);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault(); const m = text.trim(); if (!m || busy) return;
+    setText(""); setBusy(true); setMsgs((x) => [...x, { id: `t${Date.now()}`, role: "user", content: m }]);
+    try { await send({ data: { bookId, message: m } }); } catch (err) { toast.error(err instanceof Error ? err.message : "IsaBot no pudo responder"); }
+    finally { setBusy(false); void load(); }
+  };
+  return <div className="lib-chat">
+    <div className="lib-chat-msgs">
+      {!msgs.length && <p className="library-empty">Pregúntale a IsaBot sobre lo que estás leyendo: un personaje, una idea difícil o cómo aplicarlo a tu vida.</p>}
+      {msgs.map((m) => <div key={m.id} className={`lib-bubble ${m.role}`}>{m.role === "assistant" ? <div className="lib-md"><ReactMarkdown>{m.content}</ReactMarkdown></div> : m.content}</div>)}
+      {busy && <div className="lib-bubble assistant">IsaBot está pensando…</div>}
+    </div>
+    <form onSubmit={submit} className="lib-row"><input className="haven-input" maxLength={4000} placeholder="Escribe tu pregunta sobre el libro…" value={text} onChange={(e) => setText(e.target.value)} /><Button disabled={busy || !text.trim()}>Enviar</Button></form>
+  </div>;
 }
