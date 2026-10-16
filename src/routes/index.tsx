@@ -45,6 +45,7 @@ import { AgentPdfPanel } from "@/components/ibc/AgentPdfPanel";
 import { IsaBotWidget } from "@/components/IsaBotWidget";
 import { IsaHavenVisualTour, TourRestartButton } from "@/components/IsaHavenVisualTour";
 import "../isabot.css";
+import isahavenLogo from "@/assets/isahaven-logo.png";
 
 
 // On the web build this hits the co-located server route.
@@ -2990,7 +2991,9 @@ ${rows}
             <section className="haven-stream-hero" aria-labelledby="haven-dashboard-title" data-htour="hero">
               <div className="haven-stream-hero-copy">
                 <span className="haven-featured-label">Tu espacio personal</span>
-                <h1 id="haven-dashboard-title">IsaHaven</h1>
+                <h1 id="haven-dashboard-title" style={{ margin: "6px 0" }}>
+                  <img src={isahavenLogo} alt="IsaHaven" width={900} height={310} style={{ width: "min(420px, 100%)", height: "auto", display: "block", filter: "drop-shadow(0 0 18px rgba(236,72,153,.45))" }} />
+                </h1>
                 <p className="haven-stream-tagline">El mundo de Isa</p>
                 <p className="haven-stream-intro">Ideas, enfoque y aprendizaje reunidos en un lugar hecho para crear a tu manera.</p>
                 <div className="haven-stream-actions">
