@@ -7768,3 +7768,22 @@ body {
 .isa-junta-auto{margin:0 0 6px;font-size:12px;opacity:.85}
 .isa-junta ul{margin:6px 0 0;padding-left:0;list-style:none;display:grid;gap:6px;font-size:13px;line-height:1.5}
 @media (max-width:430px){.junta-toggle{padding:5px 8px;font-size:11px}}
+
+/* ===== Noticias Tech — rediseño revista galáctica ===== */
+.settings-card.news-modal { max-width: 860px; width: min(860px, 96vw); background: radial-gradient(circle at 10% 0%, #2a1650, #0e0b22 70%); color: #ece8ff; border: 1px solid #ffffff1f; }
+.news-modal .news-head h3 { color: #fff; font-size: 24px; letter-spacing: -.01em; }
+.news-modal .news-head p, .news-modal .news-meta, .news-modal .news-loading { color: #b7aee0; }
+.news-modal .news-language button { background: #ffffff10; color: #ece8ff; border-color: #ffffff22; }
+.news-modal .news-topic { background: #ffffff10; color: #ece8ff; border: 1px solid #ffffff22; border-radius: 99px; }
+.news-modal .news-topic.active { background: linear-gradient(90deg, #ff6fb5, #8b5cf6); color: #fff; }
+.news-modal .news-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; max-height: 60vh; }
+.news-modal .news-item { background: #ffffff0b; border: 1px solid #ffffff1a; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; transition: transform .2s, border-color .2s; }
+.news-modal .news-item:first-child { grid-column: 1 / -1; background: linear-gradient(140deg, #ff6fb526, #8b5cf626); border-color: #ff6fb566; }
+.news-modal .news-item:first-child .news-title { font-size: 21px; }
+.news-modal .news-item:hover { transform: translateY(-2px); border-color: #ff6fb5; }
+.news-modal .news-badge { background: #8b5cf6; color: #fff; border-radius: 99px; padding: 3px 10px; font-size: 11px; font-weight: 700; }
+.news-modal .news-title { color: #fff; font-weight: 800; font-size: 16px; line-height: 1.35; text-decoration: none; }
+.news-modal .news-content { color: #c9c1ea; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; flex: 1; }
+.news-modal .news-item:first-child .news-content { -webkit-line-clamp: 6; }
+.news-debate { margin-top: 12px; align-self: flex-start; background: #ffffff14; color: #ffd1ea; border: 1px solid #ff6fb566; border-radius: 99px; padding: 6px 12px; font-weight: 700; cursor: pointer; }
+.news-debate:hover { background: #ff6fb5; color: #fff; }
