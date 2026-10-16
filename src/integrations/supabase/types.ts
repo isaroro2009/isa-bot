@@ -539,6 +539,77 @@ export type Database = {
         }
         Relationships: []
       }
+      isa_project_messages: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          project_id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          project_id: string
+          role: string
+          user_id?: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          project_id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "isa_project_messages_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "isa_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      isa_projects: {
+        Row: {
+          created_at: string
+          description: string
+          emoji: string
+          id: string
+          instructions: string
+          knowledge: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string
+          emoji?: string
+          id?: string
+          instructions?: string
+          knowledge?: string
+          name: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          emoji?: string
+          id?: string
+          instructions?: string
+          knowledge?: string
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       isaspace_comments: {
         Row: {
           content: string
@@ -705,37 +776,93 @@ export type Database = {
         }
         Relationships: []
       }
+      library_book_chat: {
+        Row: {
+          book_id: string
+          content: string
+          created_at: string
+          id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          book_id: string
+          content: string
+          created_at?: string
+          id?: string
+          role: string
+          user_id?: string
+        }
+        Update: {
+          book_id?: string
+          content?: string
+          created_at?: string
+          id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "library_book_chat_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "library_books"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       library_books: {
         Row: {
           author: string
+          best_streak: number
           cover_path: string | null
           created_at: string
+          current_page: number
           file_name: string | null
           file_path: string | null
           id: string
+          last_read_date: string | null
+          reading_streak: number
+          reminder_enabled: boolean
+          target_date: string | null
           title: string
+          total_pages: number | null
           updated_at: string
           user_id: string
         }
         Insert: {
           author?: string
+          best_streak?: number
           cover_path?: string | null
           created_at?: string
+          current_page?: number
           file_name?: string | null
           file_path?: string | null
           id?: string
+          last_read_date?: string | null
+          reading_streak?: number
+          reminder_enabled?: boolean
+          target_date?: string | null
           title: string
+          total_pages?: number | null
           updated_at?: string
           user_id?: string
         }
         Update: {
           author?: string
+          best_streak?: number
           cover_path?: string | null
           created_at?: string
+          current_page?: number
           file_name?: string | null
           file_path?: string | null
           id?: string
+          last_read_date?: string | null
+          reading_streak?: number
+          reminder_enabled?: boolean
+          target_date?: string | null
           title?: string
+          total_pages?: number | null
           updated_at?: string
           user_id?: string
         }
@@ -772,6 +899,44 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "library_notes_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "library_books"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      library_reading_log: {
+        Row: {
+          book_id: string
+          created_at: string
+          from_page: number
+          id: string
+          read_date: string
+          to_page: number
+          user_id: string
+        }
+        Insert: {
+          book_id: string
+          created_at?: string
+          from_page?: number
+          id?: string
+          read_date?: string
+          to_page?: number
+          user_id?: string
+        }
+        Update: {
+          book_id?: string
+          created_at?: string
+          from_page?: number
+          id?: string
+          read_date?: string
+          to_page?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "library_reading_log_book_id_fkey"
             columns: ["book_id"]
             isOneToOne: false
             referencedRelation: "library_books"
@@ -1339,6 +1504,45 @@ export type Database = {
         }
         Relationships: []
       }
+      partner_applications: {
+        Row: {
+          brand: string
+          budget: string | null
+          contact_name: string
+          created_at: string
+          email: string
+          id: string
+          kind: string
+          message: string
+          status: string
+          website: string | null
+        }
+        Insert: {
+          brand: string
+          budget?: string | null
+          contact_name: string
+          created_at?: string
+          email: string
+          id?: string
+          kind?: string
+          message?: string
+          status?: string
+          website?: string | null
+        }
+        Update: {
+          brand?: string
+          budget?: string | null
+          contact_name?: string
+          created_at?: string
+          email?: string
+          id?: string
+          kind?: string
+          message?: string
+          status?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
       plan_blocks: {
         Row: {
           created_at: string
@@ -1604,6 +1808,45 @@ export type Database = {
           title?: string
           winner_ticket?: number | null
           winner_user_id?: string | null
+        }
+        Relationships: []
+      }
+      recommended_tools: {
+        Row: {
+          active: boolean
+          category: string
+          created_at: string
+          description: string
+          emoji: string
+          id: string
+          name: string
+          sort_order: number
+          sponsored: boolean
+          url: string
+        }
+        Insert: {
+          active?: boolean
+          category?: string
+          created_at?: string
+          description: string
+          emoji?: string
+          id?: string
+          name: string
+          sort_order?: number
+          sponsored?: boolean
+          url: string
+        }
+        Update: {
+          active?: boolean
+          category?: string
+          created_at?: string
+          description?: string
+          emoji?: string
+          id?: string
+          name?: string
+          sort_order?: number
+          sponsored?: boolean
+          url?: string
         }
         Relationships: []
       }

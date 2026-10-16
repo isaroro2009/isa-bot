@@ -5,6 +5,7 @@ import { translate, useI18n, timeAgo, type Lang } from "@/lib/i18n";
 
 export function TechNewsPanel({
   onClose,
+  onAsk,
   lang: forcedLang,
 }: {
   onClose: () => void;
@@ -129,6 +130,11 @@ export function TechNewsPanel({
               </a>
               {(lang === "es" ? n.content_es || n.content : n.content) && (
                 <p className="news-content">{lang === "es" ? n.content_es || n.content : n.content}</p>
+              )}
+              {onAsk && (
+                <button type="button" className="news-debate" onClick={() => { onAsk(`Explícame y debatamos esta noticia: "${lang === "en" ? n.title : n.title_es || n.title}" (${n.url})`); onClose(); }}>
+                  💬 Debatir con IsaBot
+                </button>
               )}
             </article>
           ))}
