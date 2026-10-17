@@ -299,11 +299,11 @@ export async function refreshTechNews(): Promise<{ inserted: number; total: numb
   // Solo traducimos lo que aún no está traducido en la base (ahorra tokens de Groq)
   const { data: known } = await admin
     .from("tech_news")
-    .select("url, title_es, summary, content_es")
+    .select("url, title, content, title_es, summary, content_es")
     .in("url", items.map((i) => i.url));
-  const cache = new Map<string, { title_es: string | null; summary: string | null; content_es: string | null }>(
-    ((known ?? []) as Array<{ url: string; title_es: string | null; summary: string | null; content_es: string | null }>).map(
-      (r) => [r.url, { title_es: r.title_es, summary: r.summary, content_es: r.content_es }],
+  const cache = new Map<string, { title: string; content: string | null; title_es: string | null; summary: string | null; content_es: string | null }>(
+    ((known ?? []) as Array<{ url: string; title: string; content: string | null; title_es: string | null; summary: string | null; content_es: string | null }>).map(
+      (r) => [r.url, { title: r.title, content: r.content, title_es: r.title_es, summary: r.summary, content_es: r.content_es }],
     ),
   );
 
@@ -328,10 +328,10 @@ export async function refreshTechNews(): Promise<{ inserted: number; total: numb
     const cached = cache.get(i.url);
     const fresh = translated.get(i.url);
     return {
-      title: fresh?.title || i.title,
+      title: fresh?.title || cached?.title || i.title,
       title_es: fresh?.title_es || cached?.title_es || i.title,
       summary: fresh?.summary || cached?.summary || null,
-      content: fresh?.content || i.content || null,
+      content: fresh?.content || cached?.content || i.content || null,
       content_es: fresh?.content_es || cached?.content_es || null,
       url: i.url,
       source: i.source,
