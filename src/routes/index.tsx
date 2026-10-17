@@ -2938,7 +2938,7 @@ ${rows}
 
 
       {showDashboard ? (
-        <header className="haven-stream-header">
+        <header className="haven-stream-header" hidden style={{ display: "none" }}>
           <div className="haven-stream-brand">
             <strong>IsaHaven</strong>
             <span>El mundo de Isa</span>
