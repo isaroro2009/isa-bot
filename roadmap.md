@@ -1,5 +1,8 @@
 # Pendientes de IsaHaven
 
+- [ ] Actualizar noticias diariamente a las 6 a. m. de Colombia, sin generar al abrir el panel.
+- [ ] Distribuir el boletín diario: requiere un servicio de marketing compatible y consentimiento de destinatarios; Lovable Emails no admite boletines masivos.
+
 - [x] Afinar estrellas visibles con parpadeo suave y movimiento reducido.
 - [x] Activar Google junto al acceso con llave existente.
 - [x] Añadir Biblioteca Virtual con catálogo de lecturas de muestra y visor integrado; PDFs guardados en el dispositivo.
