@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { getTechNews, type TechNewsItem } from "@/lib/techNews.functions";
 import { translate, useI18n, timeAgo, type Lang } from "@/lib/i18n";
+import { newsDescription } from "@/lib/news-description";
+import { Button } from "@/components/ui/button";
 
 export function TechNewsPanel({
   onClose,
@@ -77,22 +79,22 @@ export function TechNewsPanel({
             <h3>{new Date().toLocaleDateString(lang === "en" ? "en-US" : "es-CO", { day: "numeric", month: "long" })}</h3>
           </div>
           <div className="news-language" role="group" aria-label="Idioma de las noticias">
-            <button
+            <Button variant="ghost"
               type="button"
               className={newsLang === "en" ? "active" : ""}
               aria-pressed={newsLang === "en"}
               onClick={() => setNewsLang("en")}
             >
               Inglés
-            </button>
-            <button
+            </Button>
+            <Button variant="ghost"
               type="button"
               className={newsLang === "es" ? "active" : ""}
               aria-pressed={newsLang === "es"}
               onClick={() => setNewsLang("es")}
             >
               Español
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -118,7 +120,7 @@ export function TechNewsPanel({
 
         {!loading && !error && filtered.length > 0 && (() => {
           const tt = (n: TechNewsItem) => (lang === "en" ? n.title : n.title_es || n.title);
-          const cc = (n: TechNewsItem) => (lang === "es" ? n.content_es || n.content : n.content);
+          const cc = (n: TechNewsItem) => newsDescription(n, lang) || (lang === "es" ? "La fuente no proporcionó una descripción en español." : "The source did not provide an English description.");
           const [hero, ...rest] = filtered.slice(0, 30);
           const trending = rest.slice(0, 5);
           const more = rest.slice(5);
@@ -138,7 +140,7 @@ export function TechNewsPanel({
                   {meta(hero)}
                   <h2>{tt(hero)}</h2>
                   {cc(hero) && <p>{cc(hero)}</p>}
-                  <a className="ned-cta" href={hero.url} target="_blank" rel="noopener noreferrer">Ver la noticia</a>
+                   <a className="ned-cta" href={hero.url} target="_blank" rel="noopener noreferrer">{lang === "es" ? "Ver la noticia" : "Read the story"}</a>
                   {debate(hero)}
                 </article>
                 <div className="ned-grid">
@@ -153,10 +155,11 @@ export function TechNewsPanel({
                 </div>
               </div>
               <aside className="ned-side">
-                <h3>Trending <span className="ned-live" /></h3>
+                <h3>{lang === "es" ? "Tendencias" : "Trending"} <span className="ned-live" /></h3>
                 {trending.map((n) => (
                   <a key={n.id} className="ned-trend" href={n.url} target="_blank" rel="noopener noreferrer">
                     <strong>{tt(n)}</strong>
+                     <p className="text-sm leading-relaxed text-muted-foreground my-2">{cc(n)}</p>
                     <span><b>{n.source}</b> · {timeAgo(n.published_at, lang)}</span>
                   </a>
                 ))}
