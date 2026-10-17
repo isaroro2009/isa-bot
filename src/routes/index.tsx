@@ -42,8 +42,33 @@ import { IbcProvider, useIbc } from "@/components/ibc/useIbc";
 import { IbcHud, IbcOverlays } from "@/components/ibc/IbcHud";
 import { InterstitialAd } from "@/components/InterstitialAd";
 import { AgentPdfPanel } from "@/components/ibc/AgentPdfPanel";
-import { IsaBotWidget } from "@/components/IsaBotWidget";
 import { HavenLanding } from "@/components/HavenLanding";
+import artMyday from "@/assets/tools/myday.jpg";
+import artTasks from "@/assets/tools/tasks.jpg";
+import artFocus from "@/assets/tools/focus.jpg";
+import artProjects from "@/assets/tools/projects.jpg";
+import artStudio from "@/assets/tools/studio.jpg";
+import artRecommended from "@/assets/tools/recommended.jpg";
+import artOutline from "@/assets/tools/outline.jpg";
+import artPalette from "@/assets/tools/palette.jpg";
+import artNotes from "@/assets/tools/notes.jpg";
+import artLibrary from "@/assets/tools/library.jpg";
+import artAgent from "@/assets/tools/agent.jpg";
+import artGuide from "@/assets/tools/guide.jpg";
+import artSkills from "@/assets/tools/skills.jpg";
+import artSpace from "@/assets/tools/space.jpg";
+import artMuseum from "@/assets/tools/museum.jpg";
+import artRewards from "@/assets/tools/rewards.jpg";
+import artParents from "@/assets/tools/parents.jpg";
+
+const TOOL_ART: Record<string, string> = {
+  "Mi Día con IsaBot": artMyday, "Gestor de Tareas": artTasks, "Pomodoro 25/5": artFocus,
+  "Proyectos con IsaBot": artProjects, "IsaStudio": artStudio, "Herramientas Recomendadas": artRecommended,
+  "Outlines para Procreate": artOutline, "Paletas de Colores": artPalette, "Notas Rápidas": artNotes,
+  "Biblioteca Virtual": artLibrary, "Agente Autónomo PDF": artAgent, "Guía de IA Responsable": artGuide,
+  "IsaBot Skills y Navegador": artSkills, "IsaSpace": artSpace, "IsaMuseum": artMuseum,
+  "Tienda de Recompensas": artRewards, "Portal de Padres": artParents,
+};
 import { IsaHavenVisualTour, TourRestartButton } from "@/components/IsaHavenVisualTour";
 import "../isabot.css";
 import isahavenLogo from "@/assets/isahaven-logo.png";
@@ -2718,6 +2743,10 @@ ${rows}
   ];
 
   const showDashboard = dashboardOpen && !dedicatedTool;
+  useEffect(() => {
+    document.body.classList.toggle("haven-home", showDashboard);
+    return () => document.body.classList.remove("haven-home");
+  }, [showDashboard]);
 
 
 
@@ -2995,42 +3024,13 @@ ${rows}
               mascotUrl={isabotMascot.url}
               onTalk={() => { if (needAuth()) return; setDashboardOpen(false); window.setTimeout(() => inputRef.current?.focus(), 0); }}
               onPlan={() => openTool("myday")}
-              tools={{
-                myday: () => openTool("myday"),
-                tasks: () => openTool("tasks"),
-                studio: () => { if (!needAuth()) window.location.href = "/studio"; },
-                projects: () => { if (!needAuth()) window.location.href = "/proyectos"; },
-                pdf: () => openTool("ibcagent"),
-                isaspace: () => { if (!needAuth()) window.location.href = "/isaspace"; },
-              }}
-              extra={
-                <div className="haven-stream-catalog" aria-label="Catálogo de herramientas">
-                  {streamingRows.map((row) => (
-                    <section className="haven-stream-row" key={row.title}>
-                      <div className="haven-row-heading">
-                        <div><span>{row.eyebrow}</span><h2>{row.title}</h2></div>
-                        <span aria-hidden="true">Explorar →</span>
-                      </div>
-                      <div className="haven-card-rail">
-                        {row.items.map((item) => (
-                          <button type="button" className="haven-poster" data-art={item.art} key={item.title} onClick={item.open}>
-                            <span className="haven-poster-art" aria-hidden="true"><b>{item.icon}</b></span>
-                            {item.premium && !isPremium && <span className="haven-poster-lock"><LockKeyhole /> PRO</span>}
-                            <span className="haven-poster-copy">
-                              <strong>{item.title}</strong>
-                              <small>{item.description}</small>
-                              <i>ABRIR <ArrowRight /></i>
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    </section>
-                  ))}
-                  <div style={{ textAlign: "center", marginTop: 24 }}><TourRestartButton /></div>
-                </div>
-              }
+              onSpace={() => openApp("/isaspace", "isahaven-space")}
+              rows={streamingRows.map((row) => ({
+                ...row,
+                items: row.items.map((item) => ({ ...item, img: TOOL_ART[item.title], locked: !!item.premium && !isPremium })),
+              }))}
+              extra={<div style={{ textAlign: "center", marginTop: 24 }}><TourRestartButton /></div>}
             />
-            <IsaBotWidget />
             <IsaHavenVisualTour />
           </main>
         )}
@@ -3135,6 +3135,15 @@ ${rows}
             title={modoJunta ? "Modo Junta: tres sabios deliberan antes de responder" : "Modo Normal (JEV convoca la Junta si detecta un dilema)"}
           >
             {modoJunta ? "🏛️ Junta" : "⚡ Normal"}
+          </button>
+          <button
+            type="button"
+            className={`junta-toggle ${mascotOn ? "on" : ""}`}
+            onClick={toggleMascot}
+            aria-pressed={mascotOn}
+            title={mascotOn ? "Ocultar la mascota de IsaBot" : "Mostrar la mascota de IsaBot"}
+          >
+            {mascotOn ? "🤖 Mascota" : "🙈 Mascota"}
           </button>
 
           <input
