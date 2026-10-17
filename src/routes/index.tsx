@@ -2743,8 +2743,16 @@ ${rows}
   ];
 
   const showDashboard = dashboardOpen && !dedicatedTool;
+  const [mascotOn, setMascotOn] = useState(true);
+  const toggleMascot = () => {
+    const next = !mascotOn;
+    setMascotOn(next);
+    localStorage.setItem("isabot-mascot-enabled", next ? "on" : "off");
+    window.dispatchEvent(new Event("isabot-mascot-toggle"));
+  };
   useEffect(() => {
     document.body.classList.toggle("haven-home", showDashboard);
+    setMascotOn(localStorage.getItem("isabot-mascot-enabled") !== "off");
     return () => document.body.classList.remove("haven-home");
   }, [showDashboard]);
 
