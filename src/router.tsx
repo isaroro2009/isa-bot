@@ -11,11 +11,24 @@ function installChunkRecovery() {
   w.__isaChunkRecovery = true;
   const KEY = "isa_chunk_reload_at";
   const recover = (msg: string) => {
-    if (!/Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(msg)) return;
+    if (!/Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|reading 'component'/i.test(msg)) return;
     const last = Number(sessionStorage.getItem(KEY) || 0);
     if (Date.now() - last < 15000) return;
     sessionStorage.setItem(KEY, String(Date.now()));
-    window.location.reload();
+    // Old offline copies can mix page pieces from two versions: clear them first.
+    const clear = async () => {
+      try {
+        const regs = (await navigator.serviceWorker?.getRegistrations()) ?? [];
+        await Promise.allSettled(regs.map((r) => r.unregister()));
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.allSettled(keys.map((k) => caches.delete(k)));
+        }
+      } catch {
+        /* ignore */
+      }
+    };
+    void clear().finally(() => window.location.reload());
   };
   window.addEventListener("vite:preloadError", (e) => {
     e.preventDefault();
