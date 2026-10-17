@@ -20,8 +20,6 @@ export type TechNewsPayload = {
   updatedAt: string | null;
 };
 
-const STALE_MS = 60 * 60 * 1000; // 1 hora
-
 export const getTechNews = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<TechNewsPayload> => {
@@ -50,23 +48,6 @@ export const getTechNews = createServerFn({ method: "GET" })
       };
     }
 
-    let payload = await read();
-    const stale =
-      payload.items.length === 0 ||
-      !payload.updatedAt ||
-      payload.items.every((i) => !i.content) ||
-      payload.items.some((i) => !i.content_es || (i.content && i.content_es === i.content)) ||
-      Date.now() - new Date(payload.updatedAt).getTime() > STALE_MS;
-
-    if (stale) {
-      try {
-        const { refreshTechNews } = await import("@/lib/techNews.server");
-        await refreshTechNews();
-        payload = await read();
-      } catch (e) {
-        console.error("[tech-news] refresh failed", e);
-      }
-    }
-
-    return payload;
+    // Opening the panel only reads the daily edition. Ingestion belongs to the scheduled hook.
+    return read();
   });

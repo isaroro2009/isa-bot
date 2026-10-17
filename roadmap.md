@@ -1,5 +1,9 @@
 # Pendientes de IsaHaven
 
+- [x] Separar la generación de noticias del panel y del saludo matutino; horario diario de GitHub preparado y prueba de 6 a. m. Colombia superada.
+- [ ] Activar y verificar la actualización diaria: requiere sincronizar los cambios con GitHub y configurar allí CRON_SECRET igual que en el servidor; las ejecuciones de GitHub pueden retrasarse.
+- [ ] Distribuir el boletín diario: requiere un servicio de marketing compatible y consentimiento de destinatarios; Lovable Emails no admite boletines masivos.
+
 - [x] Afinar estrellas visibles con parpadeo suave y movimiento reducido.
 - [x] Activar Google junto al acceso con llave existente.
 - [x] Añadir Biblioteca Virtual con catálogo de lecturas de muestra y visor integrado; PDFs guardados en el dispositivo.

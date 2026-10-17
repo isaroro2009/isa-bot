@@ -10,12 +10,6 @@ export async function runMorningPulse(): Promise<{ candidates: number; emailsSen
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const admin = supabaseAdmin as any;
 
-  try {
-    const { refreshTechNews } = await import("@/lib/techNews.server");
-    await refreshTechNews();
-  } catch (e) {
-    console.error("[morning-pulse] refresh news", e);
-  }
   const { data: news } = await admin
     .from("tech_news")
     .select("title, url, source")
