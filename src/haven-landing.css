@@ -105,3 +105,6 @@
 @media (max-width: 900px) { .hl-grid { grid-template-columns: 1fr 1fr; gap: 14px; } .hl-card-img strong { font-size: 17px; } .hl-card-img small { font-size: 13px; } }
 @media (max-width: 520px) { .hl-grid { grid-template-columns: 1fr; } }
 body.haven-home .floating-isabot { display: none !important; }
+.hl-nav-right { display: flex; align-items: center; gap: 10px; }
+.hl .hl-nav .hl-actions-nav { display: flex; align-items: center; gap: 6px; }
+@media (max-width: 640px) { .hl-cta-label { display: none; } .hl .hl-nav .hl-actions-nav { gap: 2px; } }
