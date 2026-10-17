@@ -21,7 +21,7 @@ type Props = {
 
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
-export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows, extra }: Props) {
+export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], extra }: Props) {
   const values = [
     { t: "Creatividad", d: "Fomentamos la expresión libre y audaz a través de herramientas expresivas e intuitivas.", i: <Lightbulb /> },
     { t: "Enfoque", d: "Te ayudamos a estructurar tus rutinas para mantener la claridad y alcanzar tus objetivos.", i: <Target /> },
