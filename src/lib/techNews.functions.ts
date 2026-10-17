@@ -55,6 +55,7 @@ export const getTechNews = createServerFn({ method: "GET" })
       payload.items.length === 0 ||
       !payload.updatedAt ||
       payload.items.every((i) => !i.content) ||
+      payload.items.some((i) => !i.content_es || (i.content && i.content_es === i.content)) ||
       Date.now() - new Date(payload.updatedAt).getTime() > STALE_MS;
 
     if (stale) {

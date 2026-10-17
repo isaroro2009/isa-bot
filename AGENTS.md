@@ -22,3 +22,4 @@
 - Reject outdated optimized dependency requests in development so hot reloads cannot mix React hook and renderer module generations.
 
 - Skills are installable complements recorded per user; the catalog lives in code so adding one never needs a migration.
+- News ingestion caches English and Spanish descriptions; all news placements share one language-aware description selector to keep language switching consistent.
