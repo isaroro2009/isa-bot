@@ -17,11 +17,12 @@ type Props = {
   onSpace: () => void;
   rows: LandingRow[];
   extra?: ReactNode;
+  actions?: ReactNode;
 };
 
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
-export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], extra }: Props) {
+export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], extra, actions }: Props) {
   const values = [
     { t: "Creatividad", d: "Fomentamos la expresión libre y audaz a través de herramientas expresivas e intuitivas.", i: <Lightbulb /> },
     { t: "Enfoque", d: "Te ayudamos a estructurar tus rutinas para mantener la claridad y alcanzar tus objetivos.", i: <Target /> },
@@ -34,7 +35,10 @@ export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], ex
     <div className="hl">
       <header className="hl-nav">
         <img src={logo} alt="IsaHaven" className="hl-logo" width={900} height={310} />
-        <Button className="hl-cta" onClick={onTalk}><MessageCircle /> Hablar con IsaBot</Button>
+        <div className="hl-nav-right">
+          {actions}
+          <Button className="hl-cta" onClick={onTalk}><MessageCircle /> <span className="hl-cta-label">Hablar con IsaBot</span></Button>
+        </div>
       </header>
 
       <section id="hl-inicio" className="hl-hero" data-htour="hero">

@@ -3030,6 +3030,25 @@ ${rows}
           <main className="haven-stream-dashboard haven-landing-main">
             <HavenLanding
               mascotUrl={isabotMascot.url}
+              actions={
+                <nav aria-label="Accesos de cuenta" className="hl-actions-nav">
+                  <Button variant="ghost" size="icon" className="haven-header-icon" title="Mis chats" aria-label="Mis chats" onClick={() => { if (needAuth()) return; setSidebarOpen(true); }}>
+                    <MessageCircle />
+                  </Button>
+                  <button type="button" className="haven-balance-chip" onClick={ibc.openVault} aria-label={`Saldo: ${ibc.balance} IsaBot Coins`}>
+                    <span aria-hidden="true">✦</span>
+                    <span><small>Saldo actual</small><b>{ibc.unlimited ? "∞" : ibc.balance} IBC</b></span>
+                  </button>
+                  {isAdmin && (
+                    <Button asChild variant="ghost" size="icon" className="haven-header-icon" title="Panel de administración">
+                      <Link to="/admin" aria-label="Panel de administración"><Shield /></Link>
+                    </Button>
+                  )}
+                  <Button asChild variant="ghost" size="icon" className="haven-header-icon" title="Mi perfil">
+                    <Link to="/profile" aria-label="Mi perfil"><UserRound /></Link>
+                  </Button>
+                </nav>
+              }
               onTalk={() => { if (needAuth()) return; setDashboardOpen(false); window.setTimeout(() => inputRef.current?.focus(), 0); }}
               onPlan={() => openTool("myday")}
               onSpace={() => openApp("/isaspace", "isahaven-space")}
