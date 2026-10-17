@@ -92,3 +92,16 @@
 }
 @media (max-width: 480px) { .hl-values { grid-template-columns: 1fr; } .hl-logo { height: 36px; } .hl-nav { padding: 10px 14px; } }
 .haven-landing-main { padding: 0 !important; }
+.hl-group { position: relative; z-index: 1; margin-top: 56px; text-align: left; }
+.hl-group:first-of-type { margin-top: 0; }
+.hl-group-title { display: flex; flex-direction: column; gap: 6px; font-size: 26px; font-weight: 800; margin: 0 0 22px; }
+.hl-group-title span { color: var(--hl-pink); font-size: 12px; letter-spacing: 0.18em; font-weight: 700; }
+.hl-card-img { position: relative; padding: 0 0 26px; overflow: hidden; gap: 10px; }
+.hl-card-img strong, .hl-card-img small, .hl-open { padding: 0 24px; }
+.hl-card-art { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; margin-bottom: 8px; transition: transform .4s; }
+.hl-card-img:hover .hl-card-art { transform: scale(1.04); }
+.hl-open { font-style: normal; color: var(--hl-pink); font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; margin-top: auto; }
+.hl-lock { position: absolute; top: 14px; right: 14px; padding: 4px 10px; border-radius: 999px; background: var(--hl-bg); border: 1px solid var(--hl-pink); color: var(--hl-pink); font-size: 12px; font-weight: 800; }
+@media (max-width: 900px) { .hl-grid { grid-template-columns: 1fr 1fr; gap: 14px; } .hl-card-img strong { font-size: 17px; } .hl-card-img small { font-size: 13px; } }
+@media (max-width: 520px) { .hl-grid { grid-template-columns: 1fr; } }
+body.haven-home .floating-isabot { display: none !important; }
