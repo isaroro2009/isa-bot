@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CalendarCheck, ListChecks, Palette, Brain, FileText, Users, Lightbulb, Target, ShieldCheck, Heart, Bot, Wand2, Sparkles, ExternalLink, MessageCircle, ArrowRight } from "lucide-react";
+import { Lightbulb, Target, ShieldCheck, Heart, Bot, Wand2, Sparkles, ExternalLink, MessageCircle, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/isahaven-logo.png";
 import planet from "@/assets/landing-planet-banner.jpg";
@@ -8,25 +8,20 @@ import "@/haven-landing.css";
 
 export type LandingTool = { key: string; title: string; description: string; icon: ReactNode; open: () => void; art?: string };
 
+export type LandingRow = { title: string; eyebrow: string; items: Array<{ title: string; description: string; img?: string; locked?: boolean; open: () => void }> };
+
 type Props = {
   mascotUrl: string;
   onTalk: () => void;
   onPlan: () => void;
-  tools: { myday: () => void; tasks: () => void; studio: () => void; projects: () => void; pdf: () => void; isaspace: () => void };
+  onSpace: () => void;
+  rows: LandingRow[];
   extra?: ReactNode;
 };
 
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
-export function HavenLanding({ mascotUrl, onTalk, onPlan, tools, extra }: Props) {
-  const cards = [
-    { title: "Mi Día con IsaBot", text: "Servicio de planificación diaria asistido por IA que ayuda a convertir metas en un plan claro.", icon: <CalendarCheck />, open: tools.myday },
-    { title: "Gestor de Tareas", text: "Herramienta para organizar prioridades y gestionar tareas obteniendo recompensas al avanzar.", icon: <ListChecks />, open: tools.tasks, art: "star" },
-    { title: "IsaStudio", text: "Plataforma de diseño y creación de documentos impulsada por IA para realizar posts, presentaciones y pósters.", icon: <Palette />, open: tools.studio, art: "bubble" },
-    { title: "Proyectos con IsaBot", text: "Espacios de trabajo interactivos impulsados por IA con instrucciones y memoria personalizada.", icon: <Brain />, open: tools.projects },
-    { title: "Agente Autónomo PDF", text: "Herramienta de IA que transforma una idea en un documento PDF completo.", icon: <FileText />, open: tools.pdf },
-    { title: "IsaSpace", text: "Comunidad creativa para compartir proyectos, mostrar avances y colaborar con otros usuarios.", icon: <Users />, open: tools.isaspace },
-  ];
+export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], extra }: Props) {
   const values = [
     { t: "Creatividad", d: "Fomentamos la expresión libre y audaz a través de herramientas expresivas e intuitivas.", i: <Lightbulb /> },
     { t: "Enfoque", d: "Te ayudamos a estructurar tus rutinas para mantener la claridad y alcanzar tus objetivos.", i: <Target /> },
@@ -39,7 +34,6 @@ export function HavenLanding({ mascotUrl, onTalk, onPlan, tools, extra }: Props)
     <div className="hl">
       <header className="hl-nav">
         <img src={logo} alt="IsaHaven" className="hl-logo" width={900} height={310} />
-        <nav>{nav.map(([l, id]) => <button key={id} type="button" onClick={() => scrollTo(id)}>{l}</button>)}</nav>
         <Button className="hl-cta" onClick={onTalk}><MessageCircle /> Hablar con IsaBot</Button>
       </header>
 
@@ -67,19 +61,24 @@ export function HavenLanding({ mascotUrl, onTalk, onPlan, tools, extra }: Props)
         <span className="hl-eyebrow">Ecosistema digital</span>
         <h2>Herramientas creadas para inspirarte</h2>
         <p className="hl-sub">Explora todas las soluciones que IsaHaven tiene preparadas para impulsar tus estudios, proyectos y organización diaria.</p>
-        <div className="hl-grid">
-          {cards.map((c) => (
-            <button type="button" key={c.title} className="hl-card" onClick={c.open}>
-              <span className="hl-ic">{c.icon}</span>
-              <strong>{c.title}</strong>
-              <small>{c.text}</small>
-              {c.art && <span className={`hl-art hl-art-${c.art}`} aria-hidden="true" />}
-            </button>
-          ))}
-        </div>
+        {rows.map((row) => (
+          <div key={row.title} className="hl-group">
+            <h3 className="hl-group-title"><span>{row.eyebrow}</span>{row.title}</h3>
+            <div className="hl-grid">
+              {row.items.map((c) => (
+                <button type="button" key={c.title} className="hl-card hl-card-img" onClick={c.open}>
+                  {c.img && <img src={c.img} alt="" loading="lazy" width={992} height={672} className="hl-card-art" />}
+                  {c.locked && <span className="hl-lock">PRO</span>}
+                  <strong>{c.title}</strong>
+                  <small>{c.description}</small>
+                  <i className="hl-open">Abrir <ArrowRight /></i>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+        {extra}
       </section>
-
-      {extra && <section className="hl-section hl-extra" data-htour="row-1"><span className="hl-eyebrow">Todo el universo</span><h2>Más herramientas de IsaHaven</h2>{extra}</section>}
 
       <section id="hl-valores" className="hl-section hl-bordered">
         <span className="hl-eyebrow">Nuestra filosofía</span>
@@ -95,7 +94,7 @@ export function HavenLanding({ mascotUrl, onTalk, onPlan, tools, extra }: Props)
           <div>
             <h2>Forma parte de <span>IsaSpace</span></h2>
             <p>Únete a nuestra comunidad creativa. Comparte tus publicaciones creadas en IsaStudio, celebra tus metas diarias y conecta con otros estudiantes y creadores de todo el mundo.</p>
-            <Button className="hl-cta" onClick={tools.isaspace}>Entrar a IsaSpace <ArrowRight /></Button>
+            <Button className="hl-cta" onClick={onSpace}>Entrar a IsaSpace <ArrowRight /></Button>
           </div>
           <div className="hl-duo"><img src={mascotUrl} alt="" /><img src={mascotUrl} alt="" /></div>
         </div>
