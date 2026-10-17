@@ -43,6 +43,7 @@ import { IbcHud, IbcOverlays } from "@/components/ibc/IbcHud";
 import { InterstitialAd } from "@/components/InterstitialAd";
 import { AgentPdfPanel } from "@/components/ibc/AgentPdfPanel";
 import { IsaBotWidget } from "@/components/IsaBotWidget";
+import { HavenLanding } from "@/components/HavenLanding";
 import { IsaHavenVisualTour, TourRestartButton } from "@/components/IsaHavenVisualTour";
 import "../isabot.css";
 import isahavenLogo from "@/assets/isahaven-logo.png";
@@ -2989,51 +2990,46 @@ ${rows}
 
       <div className="main">
         {showDashboard && (
-          <main className="haven-stream-dashboard">
-            <section className="haven-stream-hero" aria-labelledby="haven-dashboard-title" data-htour="hero">
-              <div className="haven-stream-hero-copy">
-                <span className="haven-featured-label">Tu espacio personal</span>
-                <h1 id="haven-dashboard-title" style={{ margin: "6px 0" }}>
-                  <img src={isahavenLogo} alt="IsaHaven" width={900} height={310} style={{ width: "min(420px, 100%)", height: "auto", display: "block", filter: "drop-shadow(0 0 18px rgba(236,72,153,.45))" }} />
-                </h1>
-                <p className="haven-stream-tagline">El mundo de Isa</p>
-                <p className="haven-stream-intro">Ideas, enfoque y aprendizaje reunidos en un lugar hecho para crear a tu manera.</p>
-                <div className="haven-stream-actions">
-                  <Button data-htour="chat" className="haven-primary-action" onClick={() => { if (needAuth()) return; setDashboardOpen(false); window.setTimeout(() => inputRef.current?.focus(), 0); }}>
-                    <MessageCircle /> Hablar con IsaBot
-                  </Button>
-                  <Button variant="outline" className="haven-secondary-action" onClick={() => openTool("myday")}>
-                    Planear mi día <ArrowRight />
-                  </Button>
+          <main className="haven-stream-dashboard haven-landing-main">
+            <HavenLanding
+              mascotUrl={isabotMascot.url}
+              onTalk={() => { if (needAuth()) return; setDashboardOpen(false); window.setTimeout(() => inputRef.current?.focus(), 0); }}
+              onPlan={() => openTool("myday")}
+              tools={{
+                myday: () => openTool("myday"),
+                tasks: () => openTool("tasks"),
+                studio: () => { if (!needAuth()) window.location.href = "/studio"; },
+                projects: () => { if (!needAuth()) window.location.href = "/proyectos"; },
+                pdf: () => openTool("ibcagent"),
+                isaspace: () => { if (!needAuth()) window.location.href = "/isaspace"; },
+              }}
+              extra={
+                <div className="haven-stream-catalog" aria-label="Catálogo de herramientas">
+                  {streamingRows.map((row) => (
+                    <section className="haven-stream-row" key={row.title}>
+                      <div className="haven-row-heading">
+                        <div><span>{row.eyebrow}</span><h2>{row.title}</h2></div>
+                        <span aria-hidden="true">Explorar →</span>
+                      </div>
+                      <div className="haven-card-rail">
+                        {row.items.map((item) => (
+                          <button type="button" className="haven-poster" data-art={item.art} key={item.title} onClick={item.open}>
+                            <span className="haven-poster-art" aria-hidden="true"><b>{item.icon}</b></span>
+                            {item.premium && !isPremium && <span className="haven-poster-lock"><LockKeyhole /> PRO</span>}
+                            <span className="haven-poster-copy">
+                              <strong>{item.title}</strong>
+                              <small>{item.description}</small>
+                              <i>ABRIR <ArrowRight /></i>
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </section>
+                  ))}
+                  <div style={{ textAlign: "center", marginTop: 24 }}><TourRestartButton /></div>
                 </div>
-                <TourRestartButton />
-              </div>
-              <img className="haven-stream-mascot" src={isabotMascot.url} alt="IsaBot, tu copiloto dentro de IsaHaven" />
-            </section>
-
-            <div className="haven-stream-catalog" aria-label="Catálogo de herramientas">
-              {streamingRows.map((row, ri) => (
-                <section className="haven-stream-row" key={row.title} data-htour={`row-${ri}`}>
-                  <div className="haven-row-heading">
-                    <div><span>{row.eyebrow}</span><h2>{row.title}</h2></div>
-                    <span aria-hidden="true">Explorar →</span>
-                  </div>
-                  <div className="haven-card-rail">
-                    {row.items.map((item) => (
-                      <button type="button" className="haven-poster" data-art={item.art} key={item.title} onClick={item.open}>
-                        <span className="haven-poster-art" aria-hidden="true"><b>{item.icon}</b></span>
-                        {item.premium && !isPremium && <span className="haven-poster-lock"><LockKeyhole /> PRO</span>}
-                        <span className="haven-poster-copy">
-                          <strong>{item.title}</strong>
-                          <small>{item.description}</small>
-                          <i>ABRIR <ArrowRight /></i>
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </section>
-              ))}
-            </div>
+              }
+            />
             <IsaBotWidget />
             <IsaHavenVisualTour />
           </main>
