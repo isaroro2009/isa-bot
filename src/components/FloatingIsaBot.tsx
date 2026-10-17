@@ -35,6 +35,13 @@ export function FloatingIsaBot() {
   const [stroll, setStroll] = useState(false);
   const [who, setWho] = useState<Who>("bot");
   useEffect(() => { const v = localStorage.getItem("isabot-mascot"); if (v === "isa" || v === "bot") setWho(v); }, []);
+  const [enabled, setEnabled] = useState(true);
+  useEffect(() => {
+    const sync = () => setEnabled(localStorage.getItem("isabot-mascot-enabled") !== "off");
+    sync();
+    window.addEventListener("isabot-mascot-toggle", sync);
+    return () => window.removeEventListener("isabot-mascot-toggle", sync);
+  }, []);
   const swap = () => { const next: Who = who === "bot" ? "isa" : "bot"; setWho(next); localStorage.setItem("isabot-mascot", next); wake(); setJumping(true); };
   const lastTouch = useRef(Date.now());
   const wake = () => { lastTouch.current = Date.now(); setSleeping(false); };
@@ -129,8 +136,9 @@ export function FloatingIsaBot() {
       return next;
     });
   };
+  if (!enabled) return null;
   return (
-    <div ref={host} className={`floating-isabot ${walking ? "fib-walking" : ""} ${jumping ? "fib-jumping" : ""} ${talking ? "fib-talking" : ""} ${sleeping ? "fib-sleeping" : ""} ${stroll ? "fib-stroll" : ""}`} style={position ? { left: position.x, top: position.y, right: "auto", bottom: "auto" } : undefined}>
+    <div ref={host}  className={`floating-isabot ${walking ? "fib-walking" : ""} ${jumping ? "fib-jumping" : ""} ${talking ? "fib-talking" : ""} ${sleeping ? "fib-sleeping" : ""} ${stroll ? "fib-stroll" : ""}`} style={position ? { left: position.x, top: position.y, right: "auto", bottom: "auto" } : undefined}>
       {msg && (
         <Button variant="ghost" className="fib-bubble" role="status" onClick={() => setMsg(null)}>{msg}</Button>
       )}
