@@ -91,3 +91,4 @@
   .hl-banner { margin: 0 14px; } .hl-banner img { height: 140px; }
 }
 @media (max-width: 480px) { .hl-values { grid-template-columns: 1fr; } .hl-logo { height: 36px; } .hl-nav { padding: 10px 14px; } }
+.haven-landing-main { padding: 0 !important; }
