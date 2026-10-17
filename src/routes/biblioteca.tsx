@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { BookOpen, ImagePlus, Plus, ShoppingCart, Sparkles, Trash2, Upload } from "lucide-react";
+import { BookOpen, ImagePlus, Pencil, Plus, ShoppingCart, Sparkles, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -94,7 +94,7 @@ function Library() {
       <p className="library-tagline">¿Quieres saber cómo termina?</p>
       <Button asChild><a href={story.amazonUrl} target="_blank" rel="noopener noreferrer"><ShoppingCart /> Continuar en Amazon</a></Button>
     </DialogContent></Dialog>}
-    {open && <BookJournal book={open} onClose={() => setOpen(null)} onDeleted={() => { setOpen(null); void load(); }} />}
+    {open && <BookJournal book={open} onClose={() => setOpen(null)} onDeleted={() => { setOpen(null); void load(); }} onRenamed={() => void load()} />}
   </main>;
 }
 
@@ -132,7 +132,7 @@ function AddBook({ onClose, onSaved }: { onClose: () => void; onSaved: () => voi
 type Prog = { total_pages: number | null; current_page: number; target_date: string | null; reading_streak: number; best_streak: number; last_read_date: string | null; reminder_enabled: boolean };
 type ChatMsg = { id: string; role: string; content: string };
 
-function BookJournal({ book, onClose, onDeleted }: { book: Book; onClose: () => void; onDeleted: () => void }) {
+function BookJournal({ book, onClose, onDeleted, onRenamed }: { book: Book; onClose: () => void; onDeleted: () => void; onRenamed?: () => void }) {
   const coach = useServerFn(readingCoach);
   const [tab, setTab] = useState<"notes" | "chat" | "plan">("plan");
   const [notes, setNotes] = useState<Note[]>([]);
@@ -171,10 +171,24 @@ function BookJournal({ book, onClose, onDeleted }: { book: Book; onClose: () => 
     await Promise.all([book.file_path, book.cover_path].filter(Boolean).map((p) => removeUserFile(p!).catch(() => undefined)));
     onDeleted();
   };
+  const [editing, setEditing] = useState(false);
+  const [shownTitle, setShownTitle] = useState(book.title);
+  const [title, setTitle] = useState(book.title);
+  const rename = async () => {
+    const t = title.trim();
+    if (!t) return toast.error("El nombre no puede estar vacío");
+    const { error } = await supabase.from("library_books").update({ title: t }).eq("id", book.id);
+    if (error) return toast.error("No se pudo cambiar el nombre");
+    setShownTitle(t); setEditing(false); onRenamed?.(); toast.success("✏️ Nombre actualizado");
+  };
   const today = todayLocalISO();
   const status = prog ? streakStatus(prog.reading_streak, prog.last_read_date, today) : "none";
   return <Dialog open onOpenChange={(o) => !o && onClose()}><DialogContent className="document-dialog library-journal">
-    <DialogTitle>{book.title}</DialogTitle>
+    <DialogTitle>{editing ? <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void rename(); }}>
+      <input className="haven-input" autoFocus value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} aria-label="Nombre del libro" />
+      <Button size="sm" type="submit">Guardar</Button>
+      <Button size="sm" type="button" variant="ghost" onClick={() => { setTitle(shownTitle); setEditing(false); }}>Cancelar</Button>
+    </form> : <span className="flex items-center gap-2">{shownTitle}<Button size="sm" variant="ghost" aria-label="Editar nombre del libro" onClick={() => setEditing(true)}><Pencil /></Button></span>}</DialogTitle>
     <DialogDescription>{book.author || "Tu diario de lectura"} · {notes.length} notas{prog?.reading_streak ? ` · 🔥 ${prog.reading_streak} días` : ""}</DialogDescription>
     {prog?.reminder_enabled && status === "at-risk" && <div className="lib-alert">🔥 ¡Tu racha de {prog.reading_streak} días está en riesgo! Lee aunque sea 5 páginas hoy para no perderla.</div>}
     {prog?.reminder_enabled && status === "lost" && <div className="lib-alert">📖 Hace días que no lees este libro. ¡No lo abandones! Retómalo hoy con solo unas páginas.</div>}

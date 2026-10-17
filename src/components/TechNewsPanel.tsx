@@ -72,9 +72,9 @@ export function TechNewsPanel({
           ✕
         </button>
         <div className="news-head">
-          <div>
-            <h3>{t("news.title")}</h3>
-            <p>{t("news.sub")}</p>
+          <div className="ned-date">
+            <span>{new Date().toLocaleDateString(lang === "en" ? "en-US" : "es-CO", { weekday: "long" })},</span>
+            <h3>{new Date().toLocaleDateString(lang === "en" ? "en-US" : "es-CO", { day: "numeric", month: "long" })}</h3>
           </div>
           <div className="news-language" role="group" aria-label="Idioma de las noticias">
             <button
@@ -116,29 +116,54 @@ export function TechNewsPanel({
           <div className="news-loading">{t("news.empty")}</div>
         )}
 
-        <div className="news-list">
-          {filtered.slice(0, 30).map((n) => (
-            <article key={n.id} className="news-item">
-              <div className="news-item-top">
-                <span className="news-badge">{badge(n.topic)}</span>
-                <span className="news-meta">
-                  {n.source} · {timeAgo(n.published_at, lang)}
-                </span>
+        {!loading && !error && filtered.length > 0 && (() => {
+          const tt = (n: TechNewsItem) => (lang === "en" ? n.title : n.title_es || n.title);
+          const cc = (n: TechNewsItem) => (lang === "es" ? n.content_es || n.content : n.content);
+          const [hero, ...rest] = filtered.slice(0, 30);
+          const trending = rest.slice(0, 5);
+          const more = rest.slice(5);
+          const debate = (n: TechNewsItem) => onAsk && (
+            <button type="button" className="news-debate" onClick={() => { onAsk(`Explícame y debatamos esta noticia: "${tt(n)}" (${n.url})`); onClose(); }}>
+              💬 Debatir con IsaBot
+            </button>
+          );
+          const meta = (n: TechNewsItem) => (
+            <div className="ned-meta"><span className="ned-dot">{n.source.slice(0, 1)}</span><strong>{n.source}</strong> · {timeAgo(n.published_at, lang)} · <em>{badge(n.topic)}</em></div>
+          );
+          return (
+            <div className="ned-layout">
+              <div className="ned-main">
+                <article className="ned-hero">
+                  <div className="ned-hero-art"><span>{badge(hero.topic)}</span></div>
+                  {meta(hero)}
+                  <h2>{tt(hero)}</h2>
+                  {cc(hero) && <p>{cc(hero)}</p>}
+                  <a className="ned-cta" href={hero.url} target="_blank" rel="noopener noreferrer">Ver la noticia</a>
+                  {debate(hero)}
+                </article>
+                <div className="ned-grid">
+                  {more.map((n) => (
+                    <article key={n.id} className="ned-card">
+                      {meta(n)}
+                      <a href={n.url} target="_blank" rel="noopener noreferrer"><h4>{tt(n)}</h4></a>
+                      {cc(n) && <p>{cc(n)}</p>}
+                      {debate(n)}
+                    </article>
+                  ))}
+                </div>
               </div>
-              <a className="news-title" href={n.url} target="_blank" rel="noopener noreferrer">
-                {lang === "en" ? n.title : n.title_es || n.title}
-              </a>
-              {(lang === "es" ? n.content_es || n.content : n.content) && (
-                <p className="news-content">{lang === "es" ? n.content_es || n.content : n.content}</p>
-              )}
-              {onAsk && (
-                <button type="button" className="news-debate" onClick={() => { onAsk(`Explícame y debatamos esta noticia: "${lang === "en" ? n.title : n.title_es || n.title}" (${n.url})`); onClose(); }}>
-                  💬 Debatir con IsaBot
-                </button>
-              )}
-            </article>
-          ))}
-        </div>
+              <aside className="ned-side">
+                <h3>Trending <span className="ned-live" /></h3>
+                {trending.map((n) => (
+                  <a key={n.id} className="ned-trend" href={n.url} target="_blank" rel="noopener noreferrer">
+                    <strong>{tt(n)}</strong>
+                    <span><b>{n.source}</b> · {timeAgo(n.published_at, lang)}</span>
+                  </a>
+                ))}
+              </aside>
+            </div>
+          );
+        })()}
       </div>
     </div>
   );
