@@ -29,6 +29,7 @@ export function RemindersPanel({ onClose }: { onClose: () => void }) {
 
   const [kind, setKind] = useState<"habit" | "task" | "medication">("habit");
   const [title, setTitle] = useState("");
+  const [dose, setDose] = useState("");
   const [frequency, setFrequency] = useState<"once" | "daily" | "weekly">("daily");
   const [hour, setHour] = useState("09");
   const [minute, setMinute] = useState("00");
@@ -58,13 +59,15 @@ export function RemindersPanel({ onClose }: { onClose: () => void }) {
       await add({ data: {
         kind,
         title: title.trim(),
+        message: kind === "medication" && dose.trim() ? `Dosis: ${dose.trim()}` : null,
         frequency,
-        send_hour: parseInt(hour, 10) || 9,
+        send_hour: Number.isFinite(parseInt(hour, 10)) ? parseInt(hour, 10) : 9,
         send_minute: parseInt(minute, 10) || 0,
         weekday: frequency === "weekly" ? parseInt(weekday, 10) : null,
         once_date: frequency === "once" ? new Date().toISOString().slice(0, 10) : null,
       }});
       setTitle("");
+      setDose("");
       await reload();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -118,6 +121,11 @@ export function RemindersPanel({ onClose }: { onClose: () => void }) {
             </select>
             <input placeholder={kind === "medication" ? "Medicamento (ej. Losartán)" : "¿Qué recordar?"} value={title} onChange={(e) => setTitle(e.target.value)} />
           </div>
+          {kind === "medication" && (
+            <div className="reminder-row">
+              <input placeholder="Dosis o indicación (ej. 1 tableta con agua)" value={dose} maxLength={200} onChange={(e) => setDose(e.target.value)} />
+            </div>
+          )}
           <div className="reminder-row">
             <select value={frequency} onChange={(e) => setFrequency(e.target.value as "once" | "daily" | "weekly")}>
               <option value="daily">Cada día</option>
