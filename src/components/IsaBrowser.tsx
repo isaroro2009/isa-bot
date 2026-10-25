@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, ArrowRight, ChevronDown, ExternalLink, Globe, MousePointer2, PenLine, Plus, RotateCw, Search, X } from "lucide-react";
+import ReactMarkdown from "react-markdown";
 import { Button } from "@/components/ui/button";
 import mascot from "@/assets/isabot-mascot-current.png.asset.json";
+import { browseAgentStep } from "@/lib/browseAgent.functions";
 import { readWeb, searchExtras, searchWeb, type SearchExtras, type SearchHit, type WebPage } from "@/lib/browse.functions";
 
 type View = { kind: "home" } | { kind: "search"; query: string; tab: Tab } | { kind: "page"; url: string };
@@ -33,29 +35,31 @@ export function IsaBrowser({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState("");
   const [task, setTask] = useState("");
   const [openQ, setOpenQ] = useState<number | null>(null);
+  const [log, setLog] = useState<string[]>([]);
+  const [answer, setAnswer] = useState("");
   const [agent, setAgent] = useState<{ x: number; y: number; click: number; label: string } | null>(null);
   const root = useRef<HTMLElement>(null);
   const view = history[position] ?? { kind: "home" };
 
-  const load = useCallback(async (v: View) => {
+  const load = useCallback(async (v: View): Promise<{ hits?: SearchHit[]; page?: WebPage | null }> => {
     setError(""); setOriginal(false); setOpenQ(null);
-    if (v.kind === "home") { setAddress(""); setQuery(""); return; }
+    if (v.kind === "home") { setAddress(""); setQuery(""); return {}; }
     setLoading(true);
     try {
       if (v.kind === "search") {
         setQuery(v.query);
         setAddress(`isasearch.app/search?q=${encodeURIComponent(v.query)}`);
         const [h, x] = await Promise.all([search({ data: { query: v.query } }), extras({ data: { query: v.query } }).catch(() => null)]);
-        setHits(h); setExtra(x);
-      } else { setAddress(v.url); setPage(await read({ data: { url: v.url } })); }
-    } catch (err) { setError(err instanceof Error ? err.message : "No pude cargar esto."); if (v.kind === "page") setPage(null); }
+        setHits(h); setExtra(x); return { hits: h };
+      } else { setAddress(v.url); const pg = await read({ data: { url: v.url } }); setPage(pg); return { page: pg }; }
+    } catch (err) { setError(err instanceof Error ? err.message : "No pude cargar esto."); if (v.kind === "page") setPage(null); return { page: null }; }
     finally { setLoading(false); }
   }, [read, search, extras]);
 
   const go = useCallback(async (v: View) => {
     setHistory((h) => [...h.slice(0, position + 1), v]);
     setPosition((p) => p + 1);
-    await load(v);
+    return load(v);
   }, [load, position]);
 
   const submit = (raw: string) => {
@@ -84,23 +88,51 @@ export function IsaBrowser({ onClose }: { onClose: () => void }) {
   const waitFor = async (check: () => boolean, ms = 15000) => { const t = Date.now(); while (!check() && Date.now() - t < ms) await sleep(150); };
   const loadingRef = useRef(false); loadingRef.current = loading;
 
+  const step = useServerFn(browseAgentStep);
+  const stopRef = useRef(false);
   const runAgent = useCallback(async (goal: string) => {
     if (!goal.trim()) return;
-    setAgent({ x: 30, y: 30, click: 0, label: "Voy a buscar…" });
-    if (!root.current?.querySelector('[data-agent="search"]')) { await go({ kind: "home" }); await sleep(200); }
-    await pointAt('[data-agent="search"]', "Escribiendo la búsqueda");
-    setQuery("");
-    for (const ch of goal) { setQuery((a) => a + ch); await sleep(35); }
-    await pointAt('[data-agent="go"]', "Buscar");
-    await go({ kind: "search", query: goal, tab: "all" });
-    await sleep(200); await waitFor(() => !loadingRef.current);
-    const first = await pointAt('[data-agent="hit-0"]', "Abriendo el mejor resultado");
-    if (first) { first.click(); await sleep(200); await waitFor(() => !loadingRef.current); }
-    await pointAt('[data-agent="content"]', "Leyendo la página");
-    setAgent((s) => s && { ...s, label: "¡Listo! Aquí tienes la página." });
-    await sleep(1600); setAgent(null);
+    stopRef.current = false; setLog([]); setAnswer("");
+    const history: string[] = [];
+    let obs: { kind: "home" | "search" | "page"; hits: SearchHit[]; page: WebPage | null } = { kind: "home", hits: [], page: null };
+    setAgent({ x: 30, y: 30, click: 0, label: "Pensando…" });
+    const MAX = 8;
+    for (let n = 0; n < MAX && !stopRef.current; n++) {
+      const items = obs.kind === "search" ? obs.hits.map((h, i) => ({ i, label: `${h.title} — ${hostOf(h.url)}`.slice(0, 200) }))
+        : obs.kind === "page" ? (obs.page?.links ?? []).map((l, i) => ({ i, label: l.text.slice(0, 200) })) : [];
+      const text = obs.kind === "search" ? obs.hits.map((h, i) => `[${i}] ${h.title}: ${h.snippet}`).join("\n")
+        : obs.kind === "page" ? (obs.page?.blocks ?? []).map((b) => b.text).join("\n") : "Página de inicio vacía.";
+      let act;
+      try {
+        act = await step({ data: { goal, history, last: n === MAX - 1, observation: {
+          kind: obs.kind, url: obs.page?.url ?? "", title: obs.page?.title ?? "", text: text.slice(0, 6000), items: items.slice(0, 40) } } });
+      } catch (e) { setLog((l) => [...l, `⚠️ ${e instanceof Error ? e.message : "Error"}`]); break; }
+      setLog((l) => [...l, `${n + 1}. ${act.thought}`]);
+      if (act.action === "finish") { setAnswer(act.answer); break; }
+      if (act.action === "search" && act.query) {
+        if (!root.current?.querySelector('[data-agent="search"]')) { await go({ kind: "home" }); await sleep(200); }
+        await pointAt('[data-agent="search"]', "Escribiendo la búsqueda");
+        setQuery(""); for (const ch of act.query) { setQuery((a) => a + ch); await sleep(25); }
+        await pointAt('[data-agent="go"]', "Buscar");
+        const r = await go({ kind: "search", query: act.query, tab: "all" });
+        obs = { kind: "search", hits: r.hits ?? [], page: null };
+        history.push(`Buscó "${act.query}" (${obs.hits.length} resultados)`);
+      } else if (act.action === "click" || act.action === "open") {
+        let url = act.url;
+        if (act.action === "click") {
+          url = obs.kind === "search" ? obs.hits[act.index]?.url : obs.page?.links[act.index]?.url;
+          await pointAt(obs.kind === "search" ? `[data-agent="hit-${act.index}"]` : `[data-agent="link-${act.index}"]`, "Haciendo clic");
+        }
+        if (!url) { history.push("Intentó abrir un elemento inexistente"); continue; }
+        const r = await go({ kind: "page", url });
+        obs = { kind: "page", hits: [], page: r.page ?? null };
+        await pointAt('[data-agent="content"]', "Leyendo la página");
+        history.push(r.page ? `Abrió ${url} — "${r.page.title}"` : `No pudo abrir ${url}`);
+      }
+    }
+    setAgent(null);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [go]);
+  }, [go, step]);
 
   useEffect(() => {
     const onTask = (e: Event) => { const q = (e as CustomEvent<string>).detail; if (typeof q === "string") void runAgent(q); };
@@ -133,8 +165,14 @@ export function IsaBrowser({ onClose }: { onClose: () => void }) {
       </form>
       <form className="cx-agent" onSubmit={(e) => { e.preventDefault(); void runAgent(task); setTask(""); }}>
         <img src={mascot.url} alt="" /><input aria-label="Pídele a IsaBot que navegue" placeholder="Pídele a IsaBot: “busca recetas veganas fáciles”" value={task} onChange={(e) => setTask(e.target.value)} />
-        <Button size="sm" disabled={!!agent || !task.trim()}>{agent ? "Navegando…" : "Que IsaBot lo haga"}</Button>
+        {agent ? <Button size="sm" type="button" variant="outline" onClick={() => { stopRef.current = true; }}>Detener</Button>
+          : <Button size="sm" disabled={!task.trim()}>Que IsaBot lo haga</Button>}
       </form>
+      {(log.length > 0 || answer) && <div className="cx-agent-log" aria-live="polite">
+        <ol>{log.map((l, i) => <li key={i}>{l}</li>)}</ol>
+        {answer && <div className="cx-agent-answer"><ReactMarkdown>{answer}</ReactMarkdown></div>}
+        {!agent && <button type="button" className="cx-link" onClick={() => { setLog([]); setAnswer(""); }}>Cerrar</button>}
+      </div>}
       {error && <p role="alert" className="cx-notice">{error}</p>}
       <div className="isa-browser-body cx-body" data-agent="content">
         {loading && <div className="cx-loading" role="status"><span /> Cargando…</div>}
@@ -172,7 +210,7 @@ export function IsaBrowser({ onClose }: { onClose: () => void }) {
           <div className="isa-browser-page-bar"><Button size="sm" variant={original ? "outline" : "secondary"} onClick={() => setOriginal(false)}>Vista lectura</Button><Button size="sm" variant={original ? "secondary" : "outline"} onClick={() => setOriginal(true)}>Vista original</Button><a href={page.url} target="_blank" rel="noopener noreferrer" aria-label="Abrir en otra pestaña"><ExternalLink size={14} /></a></div>
           {original ? <iframe src={page.url} title={page.title} sandbox="allow-scripts allow-forms allow-same-origin allow-popups" referrerPolicy="no-referrer" />
             : <article><h1>{page.title}</h1>{page.blocks.map((b, i) => b.type === "h" ? <h2 key={i}>{b.text}</h2> : <p key={i}>{b.text}</p>)}
-              {!!page.links.length && <><h2>Enlaces</h2><ul>{page.links.map((l) => <li key={l.url}><button type="button" onClick={() => void go({ kind: "page", url: l.url })}>{l.text}</button></li>)}</ul></>}</article>}
+              {!!page.links.length && <><h2>Enlaces</h2><ul>{page.links.map((l, i) => <li key={l.url}><button type="button" data-agent={`link-${i}`} onClick={() => void go({ kind: "page", url: l.url })}>{l.text}</button></li>)}</ul></>}</article>}
         </div>}
       </div>
       {agent && <div className="isa-agent-cursor" style={{ transform: `translate(${agent.x}px, ${agent.y}px)` }} aria-live="polite">
