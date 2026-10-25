@@ -39,7 +39,7 @@ export const startVideo = createServerFn({ method: "POST" })
     z.object({
       idea: z.string().max(2000),
       websiteUrl: z.string().url().max(2000).optional(),
-      style: z.enum(["cinematic", "commercial", "explainer", "animation", "social"]),
+      style: z.enum(["motion3d", "cinematic", "commercial", "explainer", "animation", "social"]),
       aspect: z.enum(["16:9", "9:16"]),
       duration: z.number().int().min(4).max(10),
     }).parse(d),
@@ -49,6 +49,7 @@ export const startVideo = createServerFn({ method: "POST" })
     const website = data.websiteUrl ? await (await import("@/lib/video-website.server")).readVideoWebsite(data.websiteUrl) : null;
     const { askJson } = await import("@/lib/ai/stream-json.server");
     const styles: Record<string, string> = {
+      motion3d: "premium tech brand commercial in polished 3D motion graphics (Apple/PayPal ad quality): clean minimal studio backdrop (soft white or deep brand-blue gradient), a sleek floating 3D smartphone mockup showing a stylized app interface for the brand, glossy 3D icons orbiting (shield, coin, cards, sparkles), frosted-glass UI chips with one-word benefits, smooth eased camera orbit and push-in, soft global illumination, subtle reflections, crisp bold sans-serif kinetic typography, structure: abstract 3D hook with short tagline -> phone demo with floating benefits -> clean logo-style brand title with slogan on solid color, upbeat modern electronic soundtrack with whooshes synced to transitions, octane-render CGI finish, no people",
       cinematic: "cinematic film look, anamorphic lens, dramatic lighting, shallow depth of field, film grain",
       commercial: "premium brand commercial, polished studio lighting, smooth dolly moves, hero product framing",
       explainer: "clean modern explainer, clear visual storytelling, crisp motion, readable on-screen text",
@@ -73,7 +74,7 @@ export const startVideo = createServerFn({ method: "POST" })
       body: JSON.stringify({
         model: MODEL,
         input: directed.prompt,
-        response_format: { type: "video", resolution: "720p", duration: `${data.duration}s`, aspect_ratio: data.aspect },
+        response_format: { type: "video", resolution: "1080p", duration: `${data.duration}s`, aspect_ratio: data.aspect },
       }),
     });
     if (!res.ok) throw await gatewayError(res);
