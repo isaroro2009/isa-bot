@@ -61,3 +61,24 @@ img, video, canvas, iframe, svg { max-width: 100%; }
   body:has(.ibw) .floating-isabot { opacity: 0; pointer-events: none; }
   .floating-isabot { transition: opacity .2s; }
 }
+
+/* ===== Ajustes móviles IsaHaven + IsaBot (teléfonos) ===== */
+@media (max-width: 640px) {
+  html, body { overflow-x: hidden; }
+  .hl .hl-nav { flex-wrap: wrap; row-gap: 8px; }
+  .hl-nav-right { flex-wrap: wrap; justify-content: flex-end; gap: 6px; min-width: 0; max-width: 100%; }
+  .hl-nav-right .hl-cta { height: 34px; padding: 0 12px; }
+  .hl-actions-nav { flex-wrap: wrap; justify-content: flex-end; }
+  .hl h1 { font-size: clamp(30px, 9vw, 40px); line-height: 1.08; }
+  .hl p { font-size: 15px; }
+  .hl-hero-actions, .hl-hero .hl-actions { flex-wrap: wrap; gap: 10px; }
+  .hl-hero-actions > *, .hl-hero .hl-actions > * { flex: 1 1 100%; justify-content: center; }
+  .hl img { max-width: 100%; height: auto; }
+  /* Chat de IsaBot */
+  textarea, input, select { font-size: 16px !important; } /* evita zoom automático en iPhone */
+  .ibw { bottom: max(10px, env(safe-area-inset-bottom)); height: min(60dvh, 460px); }
+  .ibw-form { padding-bottom: env(safe-area-inset-bottom); }
+  .ibw-form button, .ibw-fab { min-height: 44px; }
+  .reminder-row { flex-wrap: wrap; }
+  .reminder-row > input:not([type="number"]), .reminder-row > select { flex: 1 1 100%; min-width: 0; }
+}

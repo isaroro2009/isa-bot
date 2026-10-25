@@ -94,16 +94,19 @@ export const Route = createFileRoute("/api/public/hooks/due-reminders")({
           const p = byId.get(r.user_id) as any;
           if (!p || !p.email_reminders_enabled) continue;
           const isHabit = r.kind === "habit";
+          const isMed = r.kind === "medication";
           const res = await sendEmail({
             kind: "reminder",
             to: p.email,
-            subject: `${isHabit ? "🌱" : "⏰"} ${r.title}`,
+            subject: isMed ? `💊 Hora de tu medicamento: ${r.title}` : `${isHabit ? "🌱" : "⏰"} ${r.title}`,
             html: emailLayout({
-              title: `${isHabit ? "🌱 Tu hábito de hoy" : "⏰ Recordatorio"}`,
+              title: isMed ? "💊 Es hora de tu medicamento" : `${isHabit ? "🌱 Tu hábito de hoy" : "⏰ Recordatorio"}`,
               body: `<p>Hola ${p.display_name || "creativa"} 💕</p><p><b>${r.title}</b></p>${
                 r.message ? `<p>${r.message}</p>` : ""
               }<p>${
-                isHabit
+                isMed
+                  ? "IsaBot te recuerda tomarlo según la indicación de tu médico. Cuídate mucho 💕"
+                  : isHabit
                   ? "Un día más de racha se construye en 5 minutos. ¡Tú puedes! ✨"
                   : "Márcala como hecha en IsaBot cuando la termines 🌸"
               }</p>`,
