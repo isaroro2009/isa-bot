@@ -1,5 +1,10 @@
 # Pendientes de IsaHaven
 
+- [ ] Reparar y verificar descargas de Windows, macOS y Linux; mantener instalación móvil desde navegador.
+- [ ] Sustituir llave por correo y palabra clave, verificación por correo, recuperación segura y aceptación legal registrada.
+- [ ] Cerrar recuperación pública insegura y reforzar límites de protección del código.
+- [ ] Añadir concurso de disfraces y solicitud de saludos infantiles; premio, precio y fechas requieren decisión de Isabella.
+
 - [x] Separar la generación de noticias del panel y del saludo matutino; horario diario de GitHub preparado y prueba de 6 a. m. Colombia superada.
 - [ ] Activar y verificar la actualización diaria: requiere sincronizar los cambios con GitHub y configurar allí CRON_SECRET igual que en el servidor; las ejecuciones de GitHub pueden retrasarse.
 - [ ] Distribuir el boletín diario: requiere un servicio de marketing compatible y consentimiento de destinatarios; Lovable Emails no admite boletines masivos.
