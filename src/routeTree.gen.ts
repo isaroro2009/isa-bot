@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BibliotecaRouteImport } from './routes/biblioteca'
+import { Route as DescargarRouteImport } from './routes/descargar'
 import { Route as EmpresasRouteImport } from './routes/empresas'
 import { Route as HerramientasRouteImport } from './routes/herramientas'
 import { Route as PitchRouteImport } from './routes/pitch'
@@ -76,6 +77,11 @@ const AuthRoute = AuthRouteImport.update({
 const BibliotecaRoute = BibliotecaRouteImport.update({
   id: '/biblioteca',
   path: '/biblioteca',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DescargarRoute = DescargarRouteImport.update({
+  id: '/descargar',
+  path: '/descargar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EmpresasRoute = EmpresasRouteImport.update({
@@ -321,6 +327,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/biblioteca': typeof BibliotecaRoute
+  '/descargar': typeof DescargarRoute
   '/empresas': typeof EmpresasRoute
   '/herramientas': typeof HerramientasRoute
   '/pitch': typeof PitchRoute
@@ -371,6 +378,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/biblioteca': typeof BibliotecaRoute
+  '/descargar': typeof DescargarRoute
   '/empresas': typeof EmpresasRoute
   '/herramientas': typeof HerramientasRoute
   '/pitch': typeof PitchRoute
@@ -422,6 +430,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/biblioteca': typeof BibliotecaRoute
+  '/descargar': typeof DescargarRoute
   '/empresas': typeof EmpresasRoute
   '/herramientas': typeof HerramientasRoute
   '/pitch': typeof PitchRoute
@@ -474,6 +483,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/biblioteca'
+    | '/descargar'
     | '/empresas'
     | '/herramientas'
     | '/pitch'
@@ -524,6 +534,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/biblioteca'
+    | '/descargar'
     | '/empresas'
     | '/herramientas'
     | '/pitch'
@@ -574,6 +585,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/biblioteca'
+    | '/descargar'
     | '/empresas'
     | '/herramientas'
     | '/pitch'
@@ -626,6 +638,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   BibliotecaRoute: typeof BibliotecaRoute
+  DescargarRoute: typeof DescargarRoute
   EmpresasRoute: typeof EmpresasRoute
   HerramientasRoute: typeof HerramientasRoute
   PitchRoute: typeof PitchRoute
@@ -683,6 +696,13 @@ declare module '@tanstack/react-router' {
       path: '/biblioteca'
       fullPath: '/biblioteca'
       preLoaderRoute: typeof BibliotecaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/descargar': {
+      id: '/descargar'
+      path: '/descargar'
+      fullPath: '/descargar'
+      preLoaderRoute: typeof DescargarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/empresas': {
@@ -1065,6 +1085,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   BibliotecaRoute: BibliotecaRoute,
+  DescargarRoute: DescargarRoute,
   EmpresasRoute: EmpresasRoute,
   HerramientasRoute: HerramientasRoute,
   PitchRoute: PitchRoute,
