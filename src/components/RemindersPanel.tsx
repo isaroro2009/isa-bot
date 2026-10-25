@@ -27,7 +27,7 @@ export function RemindersPanel({ onClose }: { onClose: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [kind, setKind] = useState<"habit" | "task">("habit");
+  const [kind, setKind] = useState<"habit" | "task" | "medication">("habit");
   const [title, setTitle] = useState("");
   const [frequency, setFrequency] = useState<"once" | "daily" | "weekly">("daily");
   const [hour, setHour] = useState("09");
@@ -111,11 +111,12 @@ export function RemindersPanel({ onClose }: { onClose: () => void }) {
 
         <div className="reminder-form">
           <div className="reminder-row">
-            <select value={kind} onChange={(e) => setKind(e.target.value as "habit" | "task")}>
+            <select value={kind} onChange={(e) => setKind(e.target.value as "habit" | "task" | "medication")}>
               <option value="habit">🌱 Hábito</option>
               <option value="task">⏰ Tarea</option>
+              <option value="medication">💊 Medicamento</option>
             </select>
-            <input placeholder="¿Qué recordar?" value={title} onChange={(e) => setTitle(e.target.value)} />
+            <input placeholder={kind === "medication" ? "Medicamento (ej. Losartán)" : "¿Qué recordar?"} value={title} onChange={(e) => setTitle(e.target.value)} />
           </div>
           <div className="reminder-row">
             <select value={frequency} onChange={(e) => setFrequency(e.target.value as "once" | "daily" | "weekly")}>
@@ -142,7 +143,7 @@ export function RemindersPanel({ onClose }: { onClose: () => void }) {
           {items.map((r) => (
             <div key={r.id} className="reminder-item" style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <span style={{ flex: 1, opacity: r.active ? 1 : 0.5 }}>
-                {r.kind === "habit" ? "🌱" : "⏰"} {r.title} ·{" "}
+                {r.kind === "habit" ? "🌱" : r.kind === "medication" ? "💊" : "⏰"} {r.title} ·{" "}
                 {r.frequency === "daily" ? "cada día" : r.frequency === "weekly" ? DAYS[r.weekday ?? 1] : "una vez"} a las{" "}
                 {String(r.send_hour).padStart(2, "0")}:{String(r.send_minute).padStart(2, "0")}
               </span>

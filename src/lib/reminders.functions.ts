@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-export type ReminderKind = "habit" | "task";
+export type ReminderKind = "habit" | "task" | "medication";
 export type ReminderFrequency = "once" | "daily" | "weekly";
 
 export type Reminder = {
@@ -57,7 +57,7 @@ export const createReminder = createServerFn({ method: "POST" })
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { error } = await (context.supabase as any).from("user_reminders").insert({
       user_id: context.userId,
-      kind: data.kind,
+      kind: ["habit", "task", "medication"].includes(data.kind) ? data.kind : "task",
       title: data.title.trim(),
       message: data.message?.trim() || null,
       frequency: data.frequency,
