@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent, type KeyboardEvent } from "react";
+import { useRouterState } from '@tanstack/react-router';
 import botIdle from "@/assets/mascot-bot-idle.png";
 import botSleep from "@/assets/mascot-bot-sleep.png";
 import botHappy from "@/assets/mascot-bot-happy.png";
@@ -25,6 +26,7 @@ const PHRASES = [
 ];
 
 export function FloatingIsaBot() {
+  const pathname = useRouterState({select: state => state.location.pathname});
   const [msg, setMsg] = useState<string | null>(null);
   const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
   const [walking, setWalking] = useState(false);
@@ -136,7 +138,7 @@ export function FloatingIsaBot() {
       return next;
     });
   };
-  if (!enabled) return null;
+  if (!enabled || ['/', '/auth', '/descargar', '/privacidad', '/terminos', '/reset-password', '/halloween'].includes(pathname)) return null;
   return (
     <div ref={host}  className={`floating-isabot ${walking ? "fib-walking" : ""} ${jumping ? "fib-jumping" : ""} ${talking ? "fib-talking" : ""} ${sleeping ? "fib-sleeping" : ""} ${stroll ? "fib-stroll" : ""}`} style={position ? { left: position.x, top: position.y, right: "auto", bottom: "auto" } : undefined}>
       {msg && (

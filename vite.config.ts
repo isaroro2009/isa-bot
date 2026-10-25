@@ -21,6 +21,7 @@ const isCapacitorBuild = BASE === "./";
 export default defineConfig({
   vite: {
     base: BASE,
+    build: { sourcemap: false },
     // Reject stale optimized modules rather than mixing React generations after
     // dependency changes. The renderer and hooks must share one module instance.
     optimizeDeps: {
