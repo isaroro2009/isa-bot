@@ -5,7 +5,7 @@
 .dl-brand img{width:36px;height:36px;object-fit:contain}
 .dl-back{color:var(--dl-soft);font-size:.95rem;text-decoration:none}
 .dl-row{max-width:1180px;margin:40px auto 0;display:grid;grid-template-columns:1fr 1.05fr;gap:64px;align-items:center}
-.dl-copy h1,.dl-copy h2{font-size:clamp(1.8rem,3.2vw,2.4rem);font-weight:500;margin:0 0 16px}
+.dl-copy h1,.dl-copy h2{font-size:38px;font-weight:500;margin:0 0 16px}
 .dl-copy p{color:var(--dl-soft);font-size:1.08rem;line-height:1.55;max-width:470px;margin:0 0 24px}
 .dl-btns{display:flex;gap:12px;flex-wrap:wrap}
 .dl-btn{background:var(--dl-chip);color:var(--dl-ink);border:0;border-radius:999px;padding:13px 26px;font-size:1rem;cursor:pointer;text-decoration:none;transition:background .2s}
@@ -29,3 +29,6 @@
 .dl-bubble{background:#f3eef8;border-radius:18px;padding:10px 12px;font-size:.82rem;margin-left:30px}
 .dl-phone-mascot{width:140px;margin:22px auto 0;display:block}
 @media (max-width:860px){.dl-row{grid-template-columns:1fr;gap:28px}.dl-art{min-height:280px}}
+
+.dl-btn{height:auto;min-height:48px;white-space:normal;text-align:center;line-height:1.4}.dl-copy,.dl-art{min-width:0}.dl-copy .dl-help{font-size:13px!important}.dl-row{margin-top:48px}.dl-top{gap:16px}.dl-prompt{overflow-wrap:anywhere}.dl-qrcard{min-height:160px}
+@media(max-width:600px){.dl{padding:0 18px 48px}.dl-copy h1,.dl-copy h2{font-size:30px}.dl-top{align-items:flex-start}.dl-back{font-size:13px;max-width:110px;text-align:right}.dl-art{padding:22px;border-radius:24px}.dl-window{padding:16px 12px}.dl-btn{padding:12px 18px}.dl-win-q{font-size:20px}}

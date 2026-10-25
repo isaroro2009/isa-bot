@@ -49,7 +49,12 @@ export default {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const secured = await normalizeCatastrophicSsrResponse(response);
+      secured.headers.set('X-Content-Type-Options', 'nosniff');
+      secured.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+      secured.headers.set('Permissions-Policy', 'geolocation=(), payment=()');
+      if (new URL(request.url).pathname.includes('_serverFn')) secured.headers.set('Cache-Control', 'no-store');
+      return secured;
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

@@ -17,7 +17,10 @@
 - Catalog visibility follows the explicit dashboard state, not message content, so returning home preserves conversations.
 - The virtual library is a per-user reading journal (books, notes, AI coach feedback) stored in the database with files in the private user-folder bucket; the KDP store reads a static catalog so selling never touches payment data.
 - Certificate and CV originals of any type/size go straight from the browser to the private user-folder bucket; only a small JPEG preview reaches the server for AI validation.
-- Google sign-in uses the managed OAuth helper with a public callback; access-key sign-in remains an independent alternative.
+- Authentication uses managed email/passphrase auth with verified-email recovery; legacy key endpoints must never issue credentials or mutate accounts.
+- Signup consent is validated and timestamped by an auth lifecycle trigger; legal versions must match the public legal documents.
+- The desktop web client is sandboxed, has no native IPC bridge, loads the canonical domain, and is packaged independently from the web build.
+- Seasonal ideas and greeting requests are owner-scoped records, not paid orders; publish prizes and prices only after approval.
 - Certificate analysis uses a server-only streamed Responses call with strict verdict schema so failed evaluations never masquerade as successful validation.
 - Reject outdated optimized dependency requests in development so hot reloads cannot mix React hook and renderer module generations.
 

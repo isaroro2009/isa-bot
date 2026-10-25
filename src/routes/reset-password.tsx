@@ -1,5 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Button } from '@/components/ui/button';
+import { validatePassphrase } from '@/lib/auth-rules';
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useI18n } from "@/lib/i18n";
@@ -29,12 +31,23 @@ function ResetPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [recovery, setRecovery] = useState(false);
+  const [confirmation, setConfirmation] = useState('');
+  useEffect(() => {
+    const isRecovery = new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery';
+    const { data: subscription } = supabase.auth.onAuthStateChange((event) => { if (event === 'PASSWORD_RECOVERY') setRecovery(true); });
+    void supabase.auth.getUser().then(({data}) => { if (isRecovery && data.user) setRecovery(true); });
+    return () => subscription.subscription.unsubscribe();
+  }, []);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setLoading(true);
     try {
+      if (!recovery) throw new Error('Abre el enlace de recuperación enviado a tu correo.');
+      validatePassphrase(password);
+      if (password !== confirmation) throw new Error('Las palabras clave no coinciden.');
       const { error: err } = await supabase.auth.updateUser({ password });
       if (err) throw err;
       setDone(true);
@@ -51,8 +64,6 @@ function ResetPasswordPage() {
 
   return (
     <div className="auth-page">
-      <div className="auth-bg-blob auth-bg-blob-1" aria-hidden />
-      <div className="auth-bg-blob auth-bg-blob-2" aria-hidden />
 
       <div className="auth-card">
         <div className="auth-header">
@@ -66,19 +77,22 @@ function ResetPasswordPage() {
             type="password"
             placeholder={t("reset.newPassword")}
             required
-            minLength={6}
+            minLength={12}
+            maxLength={128}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="auth-input"
             autoComplete="new-password"
           />
+          <input aria-label="Repetir palabra clave" type="password" className="auth-input" autoComplete="new-password" required value={confirmation} onChange={e => setConfirmation(e.target.value)} placeholder="Repite tu palabra clave" />
+          {!recovery && <p role="status">Abre el enlace de recuperación enviado a tu correo para continuar.</p>}
 
           {error && <div className="auth-alert auth-alert-error">{error}</div>}
           {done && <div className="auth-alert auth-alert-info">{t("reset.done")}</div>}
 
-          <button type="submit" disabled={loading} className="auth-submit-btn">
+          <Button type="submit" disabled={loading || !recovery} className="auth-submit-btn">
             {loading ? "..." : t("reset.save")}
-          </button>
+          </Button>
         </form>
 
         <p className="auth-back">

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from '@tanstack/react-router';
 import { Lightbulb, Target, ShieldCheck, Heart, Bot, Wand2, Sparkles, ExternalLink, MessageCircle, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/isahaven-logo.png";
@@ -37,7 +38,7 @@ export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], ex
         <img src={logo} alt="IsaHaven" className="hl-logo" width={900} height={310} />
         <div className="hl-nav-right">
           {actions}
-          <a href="/descargar" className="hl-ghost" style={{ padding: "8px 14px", borderRadius: 999, textDecoration: "none" }}>Descargar</a>
+          <Button asChild variant="ghost" className="hl-ghost"><Link to="/descargar">Descargar</Link></Button>
           <Button className="hl-cta" onClick={onTalk}><MessageCircle /> <span className="hl-cta-label">Hablar con IsaBot</span></Button>
         </div>
       </header>
@@ -63,6 +64,7 @@ export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], ex
       <div className="hl-banner"><img src={planet} alt="" width={1920} height={640} /><Sparkles className="hl-spark" /></div>
 
       <section id="hl-ecosistema" className="hl-section hl-glow" data-htour="row-0">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6"><div><h2>Halloween con IsaBot</h2><p className="hl-sub">Inventa su disfraz o solicita un saludo para tu peque.</p></div><Button asChild className="hl-cta"><Link to="/halloween">Ver Halloween <ArrowRight /></Link></Button></div>
         <span className="hl-eyebrow">Ecosistema digital</span>
         <h2>Herramientas creadas para inspirarte</h2>
         <p className="hl-sub">Explora todas las soluciones que IsaHaven tiene preparadas para impulsar tus estudios, proyectos y organización diaria.</p>
@@ -109,7 +111,8 @@ export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], ex
       <footer className="hl-foot">
         <div><img src={logo} alt="IsaHaven" className="hl-logo" width={900} height={310} /><p>Tu universo todo en uno para estudiar, crear, leer y organizarte con ayuda de la IA.</p></div>
         <nav>{nav.map(([l, id]) => <button key={id} type="button" onClick={() => scrollTo(id)}>{l}</button>)}</nav>
-        <a href="/descargar">Descargar la app (PC y celular)</a>
+        <Link to="/descargar">Descargar la app (PC y celular)</Link>
+        <Link to="/privacidad">Privacidad</Link><Link to="/terminos">Términos</Link>
         <a href="https://isarorostudio.com" target="_blank" rel="noopener">Visita IsaroroStudio <ExternalLink /></a>
         <small className="hl-copy">IsaHaven — Todos los derechos reservados.</small>
       </footer>

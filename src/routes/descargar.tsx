@@ -1,9 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import QRCode from "qrcode";
+import { Button } from "@/components/ui/button";
 import mascot from "@/assets/isabot-mascot-current.png.asset.json";
-import winZip from "@/assets/isabot-desktop-windows.zip.asset.json";
-import macZip from "@/assets/isabot-desktop-macos.zip.asset.json";
-import linuxZip from "@/assets/isabot-desktop-linux.zip.asset.json";
+import windows from '@/assets/isahaven-windows.zip.asset.json';
+import linux from '@/assets/isahaven-linux.zip.asset.json';
+import macIntel from '@/assets/isahaven-macos-x64.zip.asset.json';
+import macApple from '@/assets/isahaven-macos-arm64.zip.asset.json';
+
 import "@/download.css";
 
 export const Route = createFileRoute("/descargar")({
@@ -22,9 +26,9 @@ export const Route = createFileRoute("/descargar")({
 
 type OS = "windows" | "mac" | "linux" | "ios" | "android";
 const DESKTOP: Record<"windows" | "mac" | "linux", { label: string; url: string }> = {
-  windows: { label: "Windows", url: winZip.url },
-  mac: { label: "macOS", url: macZip.url },
-  linux: { label: "Linux", url: linuxZip.url },
+  windows: { label: "Windows", url: windows.url },
+  mac: { label: "Mac (Apple Silicon)", url: macApple.url },
+  linux: { label: "Linux", url: linux.url },
 };
 
 function detectOS(): OS {
@@ -40,7 +44,7 @@ type BIPEvent = Event & { prompt: () => Promise<void> };
 
 function DescargarPage() {
   const [os, setOs] = useState<OS>("windows");
-  const [origin, setOrigin] = useState("https://isarorostudio.com");
+  const [qr, setQr] = useState("");
   const [installEvt, setInstallEvt] = useState<BIPEvent | null>(null);
   const [mobileHelp, setMobileHelp] = useState<"ios" | "android" | null>(null);
 
@@ -48,7 +52,7 @@ function DescargarPage() {
     const d = detectOS();
     setOs(d);
     if (d === "ios" || d === "android") setMobileHelp(d);
-    setOrigin(window.location.origin);
+    void QRCode.toDataURL("https://isarorostudio.com/", { width:240, margin:1 }).then(setQr);
     const h = (e: Event) => { e.preventDefault(); setInstallEvt(e as BIPEvent); };
     window.addEventListener("beforeinstallprompt", h);
     return () => window.removeEventListener("beforeinstallprompt", h);
@@ -56,7 +60,7 @@ function DescargarPage() {
 
   const primary = os === "ios" || os === "android" ? "windows" : os;
   const others = (Object.keys(DESKTOP) as Array<keyof typeof DESKTOP>).filter((k) => k !== primary);
-  const qr = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=0&data=${encodeURIComponent(origin + "/")}`;
+
 
   const installMobile = async (which: "ios" | "android") => {
     if (which === "android" && installEvt) { await installEvt.prompt(); return; }
@@ -75,14 +79,16 @@ function DescargarPage() {
           <h1>IsaBot en tu computador</h1>
           <p>Desde organizar tu día hasta crear documentos y estudiar, IsaBot está disponible en tu escritorio con solo un acceso directo.</p>
           <div className="dl-btns">
-            <a className="dl-btn dl-btn-main" href={DESKTOP[primary].url} download>Descargar versión para {DESKTOP[primary].label}</a>
+            <Button asChild className="dl-btn dl-btn-main"><a href={DESKTOP[primary].url} download>Descargar versión para {DESKTOP[primary].label}</a></Button>
           </div>
           <div className="dl-alt">
             También para: {others.map((k, i) => (
               <span key={k}>{i > 0 && " · "}<a href={DESKTOP[k].url} download>{DESKTOP[k].label}</a></span>
             ))}
-            {installEvt && <> · <button type="button" onClick={() => void installEvt.prompt()}>Instalar desde el navegador</button></>}
+            {installEvt && <> · <Button variant="link" type="button" onClick={() => void installEvt.prompt()}>Instalar desde el navegador</Button></>}
+            {' · '}<a href={macIntel.url} download>Mac (Intel)</a>
           </div>
+          <p className="dl-help">Descarga el ZIP y extráelo antes de abrir IsaHaven. Necesita internet. Las versiones aún no tienen firma digital: tu sistema puede mostrar una advertencia; no desactives sus protecciones.</p>
         </div>
         <div className="dl-art">
           <div className="dl-window">
@@ -99,13 +105,14 @@ function DescargarPage() {
           <h2>IsaBot en tu teléfono</h2>
           <p>Lleva a IsaBot contigo donde vayas. Háblale por voz, resuelve dudas de clase, mantén tu racha y crea desde cualquier lugar.</p>
           <div className="dl-qrcard">
-            <img src={qr} alt="Código QR para abrir IsaHaven en el teléfono" width={120} height={120} />
-            <span>Escanea para descargar en tu celular</span>
+            {qr && <img src={qr} alt="Código QR para abrir IsaHaven en el teléfono" width={120} height={120} />}
+            <span>Escanea para abrir IsaHaven</span>
           </div>
           <div className="dl-btns">
-            <button type="button" className="dl-btn" onClick={() => void installMobile("ios")}> iPhone</button>
-            <button type="button" className="dl-btn" onClick={() => void installMobile("android")}>Android</button>
+            <Button type="button" className="dl-btn" onClick={() => void installMobile("ios")}>iPhone</Button>
+            <Button type="button" className="dl-btn" onClick={() => void installMobile("android")}>Android</Button>
           </div>
+          <p className="dl-help">La versión móvil se agrega desde el navegador; no es una descarga de App Store ni Google Play.</p>
           {mobileHelp === "ios" && (
             <p className="dl-help">En iPhone: abre IsaHaven en <b>Safari</b>, toca <b>Compartir</b> y luego <b>Agregar a pantalla de inicio</b>.</p>
           )}

@@ -15,9 +15,12 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BibliotecaRouteImport } from './routes/biblioteca'
 import { Route as DescargarRouteImport } from './routes/descargar'
 import { Route as EmpresasRouteImport } from './routes/empresas'
+import { Route as HalloweenRouteImport } from './routes/halloween'
 import { Route as HerramientasRouteImport } from './routes/herramientas'
 import { Route as PitchRouteImport } from './routes/pitch'
+import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as AuthenticatedAcademyRouteImport } from './routes/_authenticated/academy'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedBienvenidaRouteImport } from './routes/_authenticated/bienvenida'
@@ -89,6 +92,11 @@ const EmpresasRoute = EmpresasRouteImport.update({
   path: '/empresas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HalloweenRoute = HalloweenRouteImport.update({
+  id: '/halloween',
+  path: '/halloween',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HerramientasRoute = HerramientasRouteImport.update({
   id: '/herramientas',
   path: '/herramientas',
@@ -99,9 +107,19 @@ const PitchRoute = PitchRouteImport.update({
   path: '/pitch',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacidadRoute = PrivacidadRouteImport.update({
+  id: '/privacidad',
+  path: '/privacidad',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TerminosRoute = TerminosRouteImport.update({
+  id: '/terminos',
+  path: '/terminos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAcademyRoute = AuthenticatedAcademyRouteImport.update({
@@ -329,9 +347,12 @@ export interface FileRoutesByFullPath {
   '/biblioteca': typeof BibliotecaRoute
   '/descargar': typeof DescargarRoute
   '/empresas': typeof EmpresasRoute
+  '/halloween': typeof HalloweenRoute
   '/herramientas': typeof HerramientasRoute
   '/pitch': typeof PitchRoute
+  '/privacidad': typeof PrivacidadRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/terminos': typeof TerminosRoute
   '/academy': typeof AuthenticatedAcademyRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/bienvenida': typeof AuthenticatedBienvenidaRoute
@@ -380,9 +401,12 @@ export interface FileRoutesByTo {
   '/biblioteca': typeof BibliotecaRoute
   '/descargar': typeof DescargarRoute
   '/empresas': typeof EmpresasRoute
+  '/halloween': typeof HalloweenRoute
   '/herramientas': typeof HerramientasRoute
   '/pitch': typeof PitchRoute
+  '/privacidad': typeof PrivacidadRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/terminos': typeof TerminosRoute
   '/academy': typeof AuthenticatedAcademyRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/bienvenida': typeof AuthenticatedBienvenidaRoute
@@ -432,9 +456,12 @@ export interface FileRoutesById {
   '/biblioteca': typeof BibliotecaRoute
   '/descargar': typeof DescargarRoute
   '/empresas': typeof EmpresasRoute
+  '/halloween': typeof HalloweenRoute
   '/herramientas': typeof HerramientasRoute
   '/pitch': typeof PitchRoute
+  '/privacidad': typeof PrivacidadRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/terminos': typeof TerminosRoute
   '/_authenticated/academy': typeof AuthenticatedAcademyRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/bienvenida': typeof AuthenticatedBienvenidaRoute
@@ -485,9 +512,12 @@ export interface FileRouteTypes {
     | '/biblioteca'
     | '/descargar'
     | '/empresas'
+    | '/halloween'
     | '/herramientas'
     | '/pitch'
+    | '/privacidad'
     | '/reset-password'
+    | '/terminos'
     | '/academy'
     | '/admin'
     | '/bienvenida'
@@ -536,9 +566,12 @@ export interface FileRouteTypes {
     | '/biblioteca'
     | '/descargar'
     | '/empresas'
+    | '/halloween'
     | '/herramientas'
     | '/pitch'
+    | '/privacidad'
     | '/reset-password'
+    | '/terminos'
     | '/academy'
     | '/admin'
     | '/bienvenida'
@@ -587,9 +620,12 @@ export interface FileRouteTypes {
     | '/biblioteca'
     | '/descargar'
     | '/empresas'
+    | '/halloween'
     | '/herramientas'
     | '/pitch'
+    | '/privacidad'
     | '/reset-password'
+    | '/terminos'
     | '/_authenticated/academy'
     | '/_authenticated/admin'
     | '/_authenticated/bienvenida'
@@ -640,9 +676,12 @@ export interface RootRouteChildren {
   BibliotecaRoute: typeof BibliotecaRoute
   DescargarRoute: typeof DescargarRoute
   EmpresasRoute: typeof EmpresasRoute
+  HalloweenRoute: typeof HalloweenRoute
   HerramientasRoute: typeof HerramientasRoute
   PitchRoute: typeof PitchRoute
+  PrivacidadRoute: typeof PrivacidadRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  TerminosRoute: typeof TerminosRoute
   ApiAgentRoute: typeof ApiAgentRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiOrchestratorRoute: typeof ApiOrchestratorRoute
@@ -712,6 +751,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmpresasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/halloween': {
+      id: '/halloween'
+      path: '/halloween'
+      fullPath: '/halloween'
+      preLoaderRoute: typeof HalloweenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/herramientas': {
       id: '/herramientas'
       path: '/herramientas'
@@ -726,11 +772,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PitchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacidad': {
+      id: '/privacidad'
+      path: '/privacidad'
+      fullPath: '/privacidad'
+      preLoaderRoute: typeof PrivacidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terminos': {
+      id: '/terminos'
+      path: '/terminos'
+      fullPath: '/terminos'
+      preLoaderRoute: typeof TerminosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/academy': {
@@ -1087,9 +1147,12 @@ const rootRouteChildren: RootRouteChildren = {
   BibliotecaRoute: BibliotecaRoute,
   DescargarRoute: DescargarRoute,
   EmpresasRoute: EmpresasRoute,
+  HalloweenRoute: HalloweenRoute,
   HerramientasRoute: HerramientasRoute,
   PitchRoute: PitchRoute,
+  PrivacidadRoute: PrivacidadRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  TerminosRoute: TerminosRoute,
   ApiAgentRoute: ApiAgentRoute,
   ApiChatRoute: ApiChatRoute,
   ApiOrchestratorRoute: ApiOrchestratorRoute,
