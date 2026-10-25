@@ -221,7 +221,7 @@ import { openPdfGallery } from "@/lib/pdf-gallery";
 import { ISA_THEMES, activeTheme, applyCustomTheme, applyTheme, ownTheme, ownedThemes, restoreCustomTheme } from "@/lib/themes";
 import { generateCustomTheme } from "@/lib/creative-ai.functions";
 import { useI18n } from "@/lib/i18n";
-import { ArrowRight, LockKeyhole, MessageCircle, Search, Settings, Shield, UserRound } from "lucide-react";
+import { ArrowRight, LockKeyhole, MessageCircle, Search, Settings, Shield, UserRound, LogOut } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import "@/lib/themes.css";
@@ -3047,6 +3047,15 @@ ${rows}
                   <Button asChild variant="ghost" size="icon" className="haven-header-icon" title="Mi perfil">
                     <Link to="/profile" aria-label="Mi perfil"><UserRound /></Link>
                   </Button>
+                  {authUser && (
+                    <Button variant="ghost" size="icon" className="haven-header-icon" title="Cerrar sesión" aria-label="Cerrar sesión" onClick={async () => {
+                      try { window.localStorage.removeItem("isabot.accessKey"); } catch { /* noop */ }
+                      await supabase.auth.signOut();
+                      window.location.replace("/auth");
+                    }}>
+                      <LogOut />
+                    </Button>
+                  )}
                 </nav>
               }
               onTalk={() => { if (needAuth()) return; setDashboardOpen(false); window.setTimeout(() => inputRef.current?.focus(), 0); }}

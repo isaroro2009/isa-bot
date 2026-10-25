@@ -40,3 +40,5 @@
 - [x] Tres libros con portadas de robotitos y mini historias; enlazados a la tienda de autora en Amazon.
 - [ ] Títulos y enlaces reales de cada libro KDP: Amazon no deja leer la página de autora; pendientes de la autora.
 - [x] Editor de diseño de IsaStudio con aspecto Canva (barra degradada, menú lateral de iconos, lienzo gris, panel de propiedades).
+- [x] Arreglar crear/recuperar frase clave (enlace del correo y errores claros).
+- [x] Botón Cerrar sesión en la portada de IsaHaven y en Mi cuenta; confirmar «Que IsaBot olvide todo» sin ventanas del navegador.
