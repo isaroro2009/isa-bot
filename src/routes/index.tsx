@@ -914,7 +914,12 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "IsaHaven — El mundo de Isa" },
       { property: "og:description", content: "Tu mundo de estudio, creatividad, productividad y recompensas junto a IsaBot." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { property: "og:image", content: "https://isarorostudio.com/og-image.jpg" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:url", content: "https://isarorostudio.com/" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "https://isarorostudio.com/og-image.jpg" },
     ],
     links: [
       {
@@ -2713,6 +2718,7 @@ ${rows}
       eyebrow: "IDEAS QUE TOMAN FORMA",
       items: [
         { title: "Proyectos con IsaBot", description: "Espacios con instrucciones y memoria propia, estilo Claude y Codex.", icon: "🗂️", art: "notes", open: () => { window.location.href = "/proyectos"; } },
+        { title: "IsaVideo Studio", description: "IsaBot dirige y crea videos profesionales con IA a partir de tu idea.", icon: "🎬", art: "studio", open: () => { window.location.href = "/videos"; } },
         { title: "IsaStudio", description: "Tu Canva galáctico: posts, slides, pósters y documentos con IA.", icon: "🎨", art: "palette", open: () => openApp("/studio", "isahaven-studio") },
         { title: "Herramientas Recomendadas", description: "Las apps que IsaBot recomienda para estudiar, crear y emprender.", icon: "🛠️", art: "palette", open: () => { window.location.href = "/herramientas"; } },
         { title: "Outlines para Procreate", description: "Bocetos listos para llevar a tu lienzo.", icon: "✦", art: "outline", premium: true, open: () => tryOpenPremium("outlines") },

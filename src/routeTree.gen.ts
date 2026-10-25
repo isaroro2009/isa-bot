@@ -31,6 +31,7 @@ import { Route as AuthenticatedPadresRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedProyectosRouteImport } from './routes/_authenticated/proyectos'
 import { Route as AuthenticatedRecompensasRouteImport } from './routes/_authenticated/recompensas'
+import { Route as AuthenticatedVideosRouteImport } from './routes/_authenticated/videos'
 import { Route as ApiAgentRouteImport } from './routes/api/agent'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiOrchestratorRouteImport } from './routes/api/orchestrator'
@@ -172,6 +173,11 @@ const AuthenticatedRecompensasRoute =
     path: '/recompensas',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedVideosRoute = AuthenticatedVideosRouteImport.update({
+  id: '/videos',
+  path: '/videos',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ApiAgentRoute = ApiAgentRouteImport.update({
   id: '/api/agent',
   path: '/api/agent',
@@ -357,6 +363,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AuthenticatedProfileRoute
   '/proyectos': typeof AuthenticatedProyectosRoute
   '/recompensas': typeof AuthenticatedRecompensasRoute
+  '/videos': typeof AuthenticatedVideosRoute
   '/api/agent': typeof ApiAgentRoute
   '/api/chat': typeof ApiChatRoute
   '/api/orchestrator': typeof ApiOrchestratorRoute
@@ -410,6 +417,7 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/proyectos': typeof AuthenticatedProyectosRoute
   '/recompensas': typeof AuthenticatedRecompensasRoute
+  '/videos': typeof AuthenticatedVideosRoute
   '/api/agent': typeof ApiAgentRoute
   '/api/chat': typeof ApiChatRoute
   '/api/orchestrator': typeof ApiOrchestratorRoute
@@ -464,6 +472,7 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/proyectos': typeof AuthenticatedProyectosRoute
   '/_authenticated/recompensas': typeof AuthenticatedRecompensasRoute
+  '/_authenticated/videos': typeof AuthenticatedVideosRoute
   '/api/agent': typeof ApiAgentRoute
   '/api/chat': typeof ApiChatRoute
   '/api/orchestrator': typeof ApiOrchestratorRoute
@@ -519,6 +528,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/proyectos'
     | '/recompensas'
+    | '/videos'
     | '/api/agent'
     | '/api/chat'
     | '/api/orchestrator'
@@ -572,6 +582,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/proyectos'
     | '/recompensas'
+    | '/videos'
     | '/api/agent'
     | '/api/chat'
     | '/api/orchestrator'
@@ -625,6 +636,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/_authenticated/proyectos'
     | '/_authenticated/recompensas'
+    | '/_authenticated/videos'
     | '/api/agent'
     | '/api/chat'
     | '/api/orchestrator'
@@ -849,6 +861,13 @@ declare module '@tanstack/react-router' {
       path: '/recompensas'
       fullPath: '/recompensas'
       preLoaderRoute: typeof AuthenticatedRecompensasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/videos': {
+      id: '/_authenticated/videos'
+      path: '/videos'
+      fullPath: '/videos'
+      preLoaderRoute: typeof AuthenticatedVideosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/api/agent': {
@@ -1093,6 +1112,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedProyectosRoute: typeof AuthenticatedProyectosRoute
   AuthenticatedRecompensasRoute: typeof AuthenticatedRecompensasRoute
+  AuthenticatedVideosRoute: typeof AuthenticatedVideosRoute
   AuthenticatedESlugRouteRoute: typeof AuthenticatedESlugRouteRouteWithChildren
   AuthenticatedOnboardingOrgRoute: typeof AuthenticatedOnboardingOrgRoute
   AuthenticatedStudioIdRoute: typeof AuthenticatedStudioIdRoute
@@ -1110,6 +1130,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedProyectosRoute: AuthenticatedProyectosRoute,
   AuthenticatedRecompensasRoute: AuthenticatedRecompensasRoute,
+  AuthenticatedVideosRoute: AuthenticatedVideosRoute,
   AuthenticatedESlugRouteRoute: AuthenticatedESlugRouteRouteWithChildren,
   AuthenticatedOnboardingOrgRoute: AuthenticatedOnboardingOrgRoute,
   AuthenticatedStudioIdRoute: AuthenticatedStudioIdRoute,
