@@ -1,270 +1,37 @@
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
-import { useI18n } from "@/lib/i18n";
-import { LanguageToggle } from "@/components/LanguageToggle";
-import { Button } from "@/components/ui/button";
-import { registerWithKey, loginWithKey, recoverKey } from "@/lib/passwordless.functions";
-import { getStoredKey, storeKey, clearStoredKey } from "@/lib/access-key";
-import "../isabot.css";
-
-export const Route = createFileRoute("/auth")({
-  head: () => ({
-    meta: [
-      { title: "IsaHaven — Entra con tu Llave de Acceso" },
-      { name: "description", content: "Entra a IsaHaven con tu Llave de Acceso personal." },
-      { property: "og:title", content: "IsaHaven — Entra con tu Llave de Acceso" },
-      { property: "og:description", content: "Usa tu llave personal para entrar al mundo de Isa." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: AuthPage,
-});
-
-type Mode = "signup" | "key" | "recover";
-
-function AuthPage() {
-  const navigate = useNavigate();
-  const { t } = useI18n();
-  const [mode, setMode] = useState<Mode>("key");
-  const [email, setEmail] = useState("");
-  const [displayName, setDisplayName] = useState("");
-  const [keyInput, setKeyInput] = useState("");
-  const [newKey, setNewKey] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [autoLogin, setAutoLogin] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const goWelcome = () => navigate({ to: "/bienvenida" });
-
-  useEffect(() => {
-    (async () => {
-      const { data } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
-      if (data.user) {
-        navigate({ to: "/" });
-        return;
-      }
-      const stored = getStoredKey();
-      if (!stored) return;
-      setAutoLogin(true);
-      try {
-        const creds = await loginWithKey({ data: { key: stored } });
-        const { error: err } = await supabase.auth.signInWithPassword({
-          email: creds.email,
-          password: creds.password,
-        });
-        if (err) throw err;
-        goWelcome();
-      } catch {
-        clearStoredKey();
-        setAutoLogin(false);
-        setMode("key");
-      }
-    })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const fail = (err: unknown) => {
-    const msg = err instanceof Error ? err.message : t("auth.genericError");
-    setError(msg);
-    toast.error(msg, { duration: 7000 });
-  };
-
-
-  const handleSignup = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setLoading(true);
-    try {
-      const creds = await registerWithKey({ data: { email: email.trim(), name: displayName.trim() } });
-      const { error: err } = await supabase.auth.signInWithPassword({
-        email: creds.email,
-        password: creds.password,
-      });
-      if (err) throw err;
-      storeKey(creds.accessKey);
-      setNewKey(creds.accessKey);
-    } catch (err) {
-      fail(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleKey = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setLoading(true);
-    try {
-      const creds = await loginWithKey({ data: { key: keyInput } });
-      const { error: err } = await supabase.auth.signInWithPassword({
-        email: creds.email,
-        password: creds.password,
-      });
-      if (err) throw err;
-      storeKey(creds.key);
-      goWelcome();
-    } catch (err) {
-      fail(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleRecover = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setLoading(true);
-    try {
-      const creds = await recoverKey({ data: { email: email.trim() } });
-      if (creds.notFound || !creds.password || !creds.accessKey) {
-        setError("No encontré una cuenta con ese correo. ¿Quieres crear una cuenta nueva? ✨");
-        setLoading(false);
-        return;
-      }
-      const { error: err } = await supabase.auth.signInWithPassword({
-        email: creds.email,
-        password: creds.password,
-      });
-      if (err) throw err;
-      storeKey(creds.accessKey);
-      setNewKey(creds.accessKey);
-    } catch (err) {
-      fail(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-
-  if (autoLogin) {
-    return (
-      <div className="auth-page">
-        <div className="auth-card" style={{ textAlign: "center" }}>
-          <div className="auth-emoji">🔑</div>
-          <p className="auth-sub">Abriendo tu espacio con tu llave personal…</p>
-        </div>
-      </div>
-    );
+import { createFileRoute, useNavigate, Link } from '@tanstack/react-router';
+import { useEffect, useState, type FormEvent } from 'react';
+import { Eye, EyeOff, ShieldCheck } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { LanguageToggle } from '@/components/LanguageToggle';
+import { LEGAL_VERSION, validateRegistration } from '@/lib/auth-rules';
+import { clearStoredKey } from '@/lib/access-key';
+import '../isabot.css';
+export const Route = createFileRoute('/auth')({head:()=>({meta:[{title:'Acceso seguro — IsaHaven'},{name:'description',content:'Crea tu cuenta en IsaHaven con correo verificado y una frase clave personal.'},{property:'og:title',content:'Acceso seguro — IsaHaven'},{property:'og:description',content:'Tu espacio de IsaBot con acceso personal seguro.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'}]}),component:AuthPage});
+function AuthPage(){
+ const navigate=useNavigate();
+ const [mode,setMode]=useState<'login'|'signup'|'recover'>('login');
+ const [email,setEmail]=useState(''); const [name,setName]=useState(''); const [password,setPassword]=useState(''); const [confirmation,setConfirmation]=useState(''); const [accepted,setAccepted]=useState(false); const [visible,setVisible]=useState(false); const [loading,setLoading]=useState(false); const [error,setError]=useState(''); const [notice,setNotice]=useState('');
+ useEffect(()=>{clearStoredKey();void supabase.auth.getUser().then(({data})=>{if(data.user)void navigate({to:'/'});});},[navigate]);
+ async function submit(e:FormEvent){e.preventDefault();setError('');setNotice('');setLoading(true);
+ try{
+  if(mode==='recover'){
+   const {error}=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:`${window.location.origin}/reset-password`});if(error)throw error;
+   setNotice('Si existe una cuenta, recibirás un enlace para elegir tu nueva palabra clave. Revisa también Spam.');
+  } else if(mode==='signup'){
+   validateRegistration({name,password,confirmation,accepted});
+   const {data,error}=await supabase.auth.signUp({email:email.trim(),password,options:{emailRedirectTo:`${window.location.origin}/auth`,data:{display_name:name.trim(),legal_accepted:true,terms_version:LEGAL_VERSION,privacy_version:LEGAL_VERSION}}});
+   if(error)throw error;
+   if(data.session)void navigate({to:'/bienvenida'});else setNotice('Revisa tu correo y confirma tu cuenta antes de iniciar sesión.');
+  } else {
+   const {error}=await supabase.auth.signInWithPassword({email:email.trim(),password});if(error){setError('No pudimos iniciar sesión. Revisa tus datos y confirma tu correo; si usabas llave ISA, elige «Recuperar acceso».');return;}void navigate({to:'/bienvenida'});
   }
-
-  if (newKey) {
-    return (
-      <div className="auth-page">
-        <div className="auth-card" style={{ textAlign: "center" }}>
-          <div className="auth-emoji">🔑</div>
-          <h1 className="auth-title">Esta es tu llave personal</h1>
-          <div
-            style={{
-              fontFamily: "monospace", fontSize: 26, fontWeight: 800, letterSpacing: 2,
-              padding: "14px 10px", margin: "14px 0", borderRadius: 14,
-              background: "rgba(201, 182, 255, 0.22)", color: "#4a2f5c",
-            }}
-          >
-            {newKey}
-          </div>
-          <p className="auth-sub">
-            Ya quedó guardada en este dispositivo: no tendrás que escribir nada en tus próximas visitas.
-            Guárdala para entrar desde otro celular o computador.
-          </p>
-          <button
-            type="button"
-            className="auth-submit-btn"
-            style={{ marginTop: 10 }}
-            onClick={() => {
-              navigator.clipboard?.writeText(newKey).then(() => toast.success("Llave copiada 📋"));
-            }}
-          >
-            📋 Copiar llave
-          </button>
-          <button type="button" className="auth-submit-btn" style={{ marginTop: 10 }} onClick={goWelcome}>
-            Continuar ✨
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="auth-page">
-
-      <div className="auth-card">
-        <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 4 }}>
-          <LanguageToggle />
-        </div>
-        <div className="auth-header">
-          <div className="auth-emoji">{mode === "signup" ? "✨" : mode === "recover" ? "🗝️" : "🔑"}</div>
-          <h1 className="auth-title">
-            {mode === "signup" ? "Crea tu cuenta" : mode === "recover" ? "Recupera tu llave" : "Entra con tu llave"}
-          </h1>
-          <p className="auth-sub">
-            {mode === "signup"
-              ? "Solo tu nombre y tu correo. Te daremos una llave personal, sin contraseñas."
-              : mode === "recover"
-                ? "Escribe el correo de tu cuenta y te daremos una llave nueva. La anterior dejará de funcionar."
-                : "Escribe tu llave personal (ISA-XXXX-XXXX) una sola vez en este dispositivo."}
-          </p>
-        </div>
-
-        <div className="auth-method-tabs">
-          {(["signup", "key", "recover"] as Mode[]).map((m) => (
-            <Button
-              key={m}
-              type="button"
-              disabled={loading}
-              aria-pressed={mode === m}
-              onClick={() => { setMode(m); setError(null); }}
-              className="auth-submit-btn"
-              style={{ flex: 1, opacity: mode === m ? 1 : 0.55, padding: "8px 10px" }}
-            >
-              {m === "signup" ? "Crear cuenta" : m === "recover" ? "Recuperar llave" : "Tengo mi llave"}
-            </Button>
-          ))}
-        </div>
-
-        {mode === "signup" ? (
-          <form onSubmit={handleSignup} className="auth-form">
-            <input type="text" placeholder={t("auth.displayName")} required value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)} className="auth-input" autoComplete="name" />
-            <input type="email" placeholder={t("auth.email")} required value={email}
-              onChange={(e) => setEmail(e.target.value)} className="auth-input" autoComplete="email" />
-            {error && <div className="auth-alert auth-alert-error">{error}</div>}
-            <button type="submit" disabled={loading} className="auth-submit-btn">
-              {loading ? "..." : "Crear mi cuenta y mi llave ✨"}
-            </button>
-          </form>
-        ) : mode === "recover" ? (
-          <form onSubmit={handleRecover} className="auth-form">
-            <input type="email" placeholder={t("auth.email")} required value={email}
-              onChange={(e) => setEmail(e.target.value)} className="auth-input" autoComplete="email" />
-            {error && <div className="auth-alert auth-alert-error">{error}</div>}
-            <button type="submit" disabled={loading} className="auth-submit-btn">
-              {loading ? "..." : "Generar mi llave nueva 🗝️"}
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={handleKey} className="auth-form">
-            <input type="text" placeholder="ISA-XXXX-XXXX" required value={keyInput}
-              onChange={(e) => setKeyInput(e.target.value.toUpperCase())} className="auth-input"
-              autoComplete="off" style={{ fontFamily: "monospace", letterSpacing: 2, textAlign: "center" }} />
-            {error && <div className="auth-alert auth-alert-error">{error}</div>}
-            <button type="submit" disabled={loading} className="auth-submit-btn">
-              {loading ? "..." : "Entrar 🔑"}
-            </button>
-            <button type="button" onClick={() => { setMode("recover"); setError(null); }}
-              style={{ background: "none", border: "none", color: "#7a5c9e", cursor: "pointer", fontSize: 14, textDecoration: "underline", padding: 4 }}>
-              ¿Olvidaste tu llave? Recupérala con tu correo
-            </button>
-          </form>
-        )}
-
-
-        <p className="auth-back">
-          <Link to="/">{t("auth.back")}</Link>
-        </p>
-      </div>
-    </div>
-  );
+ }catch(err){setError(mode==='signup' && err instanceof Error && /Debes|Escribe|Usa|coinciden/.test(err.message)?err.message:'No pudimos completar la solicitud. Inténtalo más tarde o revisa tu correo de confirmación.');}finally{setLoading(false);}}
+ return <div className="auth-page"><div className="auth-card"><div className="flex justify-end"><LanguageToggle/></div><div className="auth-header"><ShieldCheck className="mx-auto mb-3" size={36}/><h1 className="auth-title">{mode==='signup'?'Crea tu cuenta':mode==='recover'?'Recupera tu acceso':'Entra a IsaHaven'}</h1><p className="auth-sub">{mode==='recover'?'¿Usabas llave ISA? Recibe por correo un enlace para elegir tu palabra clave.':'Tu correo y una palabra o frase clave que solo tú conozcas.'}</p></div>
+ <div className="auth-method-tabs">{([['login','Entrar'],['signup','Crear cuenta'],['recover','Recuperar acceso']] as const).map(([value,label])=><Button key={value} type="button" variant={mode===value?'default':'outline'} disabled={loading} onClick={()=>{setMode(value);setError('');setNotice('');}}>{label}</Button>)}</div>
+ <form className="auth-form" onSubmit={submit}>{mode==='signup'&&<input aria-label="Nombre" className="auth-input" placeholder="Tu nombre" autoComplete="name" required minLength={2} value={name} onChange={e=>setName(e.target.value)}/>}
+ <input aria-label="Correo" className="auth-input" type="email" placeholder="Tu correo" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)}/>
+ {mode!=='recover'&&<><div className="flex items-center gap-2"><input aria-label="Palabra clave" className="auth-input min-w-0" type={visible?'text':'password'} placeholder="Palabra o frase clave" autoComplete={mode==='signup'?'new-password':'current-password'} required minLength={mode==='signup'?12:undefined} maxLength={128} value={password} onChange={e=>setPassword(e.target.value)}/><Button size="icon" type="button" variant="ghost" aria-label={visible?'Ocultar palabra clave':'Mostrar palabra clave'} onClick={()=>setVisible(!visible)}>{visible?<EyeOff/>:<Eye/>}</Button></div>{mode==='signup'&&<><p className="text-sm text-muted-foreground">Mínimo 12 caracteres; mejor una frase que no uses en otro sitio.</p><input aria-label="Repetir palabra clave" className="auth-input" type="password" placeholder="Repite tu palabra clave" autoComplete="new-password" required value={confirmation} onChange={e=>setConfirmation(e.target.value)}/><label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" required checked={accepted} onChange={e=>setAccepted(e.target.checked)} className="mt-1"/><span>Acepto la <Link to="/privacidad" target="_blank" className="underline">política de privacidad</Link> y los <Link to="/terminos" target="_blank" className="underline">términos y condiciones</Link>.</span></label></>}</>}
+ {error&&<p role="alert" className="auth-alert auth-alert-error">{error}</p>}{notice&&<p role="status" className="auth-alert auth-alert-info">{notice}</p>}
+ <Button type="submit" className="auth-submit-btn" disabled={loading||(mode==='signup'&&!accepted)}>{loading?'Un momento…':mode==='signup'?'Crear mi cuenta':mode==='recover'?'Enviar enlace seguro':'Entrar'}</Button></form><p className="auth-back"><Link to="/">Volver a IsaHaven</Link></p></div></div>;
 }
