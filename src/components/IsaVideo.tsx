@@ -7,7 +7,7 @@ import type { VideoWebsite } from "@/lib/video-website";
 import studioArt from "@/assets/tools/studio.jpg";
 
 const styles = [
-  { id: "cinematic", label: "Cine" }, { id: "commercial", label: "Comercial" },
+  { id: "motion3d", label: "Motion 3D Tech" }, { id: "cinematic", label: "Cine" }, { id: "commercial", label: "Comercial" },
   { id: "explainer", label: "Explicativo" }, { id: "animation", label: "Animación 3D" }, { id: "social", label: "Reel" },
 ] as const;
 type Clip = { jobId: string; title: string; prompt: string; status: "pending" | "completed" | "failed"; progress: number; url?: string; error?: string };
@@ -19,9 +19,9 @@ export function IsaVideo({ onClose }: { onClose?: () => void }) {
   const [url, setUrl] = useState("");
   const [website, setWebsite] = useState<VideoWebsite | null>(null);
   const [idea, setIdea] = useState("");
-  const [style, setStyle] = useState<(typeof styles)[number]["id"]>("commercial");
+  const [style, setStyle] = useState<(typeof styles)[number]["id"]>("motion3d");
   const [aspect, setAspect] = useState<"16:9" | "9:16">("16:9");
-  const [duration, setDuration] = useState(8);
+  const [duration, setDuration] = useState(10);
   const [busy, setBusy] = useState<"analyze" | "create" | null>(null);
   const [error, setError] = useState("");
   const [clips, setClips] = useState<Clip[]>([]);
@@ -82,7 +82,7 @@ export function IsaVideo({ onClose }: { onClose?: () => void }) {
         <div className="flex flex-wrap gap-2" aria-label="Estilo de video">{styles.map((s) => <Button key={s.id} variant={style === s.id ? "default" : "outline"} aria-pressed={style === s.id} onClick={() => setStyle(s.id)}>{s.label}</Button>)}</div>
         <div className="flex flex-wrap gap-4 text-sm">
           <label className="space-y-1">Formato<select value={aspect} onChange={(e) => setAspect(e.target.value as "16:9" | "9:16")} className="block rounded-md border bg-background p-2"><option value="16:9">Horizontal · 16:9</option><option value="9:16">Vertical · 9:16</option></select></label>
-          <label className="space-y-1">Duración<select value={duration} onChange={(e) => setDuration(Number(e.target.value))} className="block rounded-md border bg-background p-2">{[4, 6, 8, 10].map((d) => <option key={d} value={d}>{d} segundos</option>)}</select></label>
+          <label className="space-y-1">Duración<select value={duration} onChange={(e) => setDuration(Number(e.target.value))} className="block rounded-md border bg-background p-2">{[4, 6, 8, 10].map((d) => <option key={d} value={d}>{d === 10 ? "10 segundos (máximo)" : `${d} segundos`}</option>)}</select></label>
         </div>
         <Button className="min-h-11 w-full sm:w-auto" disabled={!!busy || pending || (!url.trim() && idea.trim().length < 5)} onClick={() => void create()}>{busy === "create" ? <LoaderCircle className="animate-spin" /> : <Clapperboard />}{busy === "create" ? "IsaBot está dirigiendo…" : "Crear video"}</Button>
         <p className="text-xs text-muted-foreground">Cada video consume créditos de IA. La creación puede tardar varios minutos.</p>
