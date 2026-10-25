@@ -1,6 +1,7 @@
 # Pendientes de IsaHaven
 
-- [ ] Integrar IsaVideo dentro de IsaBot y analizar una URL pública antes de crear un video sobre la web; verificar análisis y generación.
+- [x] Integrar IsaVideo dentro de IsaBot y analizar una URL pública antes de crear un video sobre la web; extracción real de isarorostudio.com, dos pruebas y generación MP4 de 4,032 s verificadas.
+- [ ] Verificar análisis, creación y guardado de IsaVideo desde la cuenta: requiere iniciar sesión en la vista previa; no hay cuenta asociada al correo de la solicitante para preparar sesión.
 
 - [x] Ofrecer descargas DMG para Mac Apple Silicon e Intel, conservando Windows y Linux: estructura UDIF, archivos, permisos ejecutables y destinos de enlaces verificados; apertura en Mac y firma digital pendientes.
 
