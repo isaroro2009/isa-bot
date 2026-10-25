@@ -1,5 +1,7 @@
 # Pendientes de IsaHaven
 
+- [ ] Ofrecer descargas DMG para Mac Apple Silicon e Intel, conservando Windows y Linux.
+
 - [x] Reparar descargas de Windows, Mac Apple Silicon, Mac Intel y Linux: cuatro ZIP descargados y revisados; enlaces del dominio devuelven ZIP. Instalación móvil desde navegador.
 - [x] Sustituir llave por correo y palabra clave, configurar verificación por correo y recuperación segura; aceptación legal validada por trigger y cuatro pruebas de registro superadas.
 - [x] Cerrar endpoints de llave que entregaban credenciales sin verificar correo; desactivar mapas de código y usar cliente de escritorio aislado sin control del PC.
