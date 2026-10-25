@@ -20,6 +20,7 @@
 - Authentication uses managed email/passphrase auth with verified-email recovery; legacy key endpoints must never issue credentials or mutate accounts.
 - Signup consent is validated and timestamped by an auth lifecycle trigger; legal versions must match the public legal documents.
 - The desktop web client is sandboxed, has no native IPC bridge, loads the canonical domain, and is packaged independently from the web build.
+- macOS disk images wrap the existing sandboxed desktop bundle; preserve every symlink and executable mode, validate UDIF structure and bundle contents, and require macOS launch testing before claiming installation compatibility.
 - Seasonal ideas and greeting requests are owner-scoped records, not paid orders; publish prizes and prices only after approval.
 - Certificate analysis uses a server-only streamed Responses call with strict verdict schema so failed evaluations never masquerade as successful validation.
 - Reject outdated optimized dependency requests in development so hot reloads cannot mix React hook and renderer module generations.
