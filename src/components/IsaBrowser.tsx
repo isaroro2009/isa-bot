@@ -118,7 +118,7 @@ export function IsaBrowser({ onClose }: { onClose: () => void }) {
         obs = { kind: "search", hits: r.hits ?? [], page: null };
         history.push(`Buscó "${act.query}" (${obs.hits.length} resultados)`);
       } else if (act.action === "click" || act.action === "open") {
-        let url = act.url;
+        let url: string | undefined = act.url;
         if (act.action === "click") {
           url = obs.kind === "search" ? obs.hits[act.index]?.url : obs.page?.links[act.index]?.url;
           await pointAt(obs.kind === "search" ? `[data-agent="hit-${act.index}"]` : `[data-agent="link-${act.index}"]`, "Haciendo clic");
