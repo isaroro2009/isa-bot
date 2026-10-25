@@ -28,3 +28,4 @@
 - Skills are installable complements recorded per user; the catalog lives in code so adding one never needs a migration.
 - News ingestion caches English and Spanish descriptions; all news placements share one language-aware description selector to keep language switching consistent.
 - News ingestion runs through the authenticated tech-news hook via the GitHub schedule; panel reads and morning emails use stored news so visits never trigger ingestion. Repository CRON_SECRET must match the existing server secret; GitHub scheduled runs may be delayed.
+- IsaSpace posts and comments pass a shared server-side kid-safe text filter so client changes cannot bypass moderation.
