@@ -2727,7 +2727,7 @@ ${rows}
       items: [
         { title: "Agente Autónomo PDF", description: "Transforma una idea en un documento completo.", icon: "AI", art: "agent", open: () => openTool("ibcagent") },
         { title: "Guía de IA Responsable", description: "Aprende a usar la IA con criterio y confianza.", icon: "✧", art: "guide", open: () => openTool("aiguide") },
-        { title: "IsaBrowser autónomo", description: "IsaBot navega, hace clic y lee páginas por ti hasta darte la respuesta.", icon: "🌐", art: "guide", open: () => { if (needAuth()) return; setBrowserOpen(true); } },
+        { title: "IsaBrowser autónomo", description: "IsaBot navega, hace clic y lee páginas por ti hasta darte la respuesta.", icon: "🌐", art: "guide", open: () => { if (needAuth()) return; setDashboardOpen(false); setBrowserOpen(true); } },
       ],
     },
     {
