@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import mascot from "@/assets/isabot-mascot-current.png.asset.json";
 import windows from '@/assets/isahaven-windows.zip.asset.json';
 import linux from '@/assets/isahaven-linux.zip.asset.json';
-import macIntel from '@/assets/isahaven-macos-x64.zip.asset.json';
-import macApple from '@/assets/isahaven-macos-arm64.zip.asset.json';
+import macIntel from '@/assets/isahaven-macos-x64.dmg.asset.json';
+import macApple from '@/assets/isahaven-macos-arm64.dmg.asset.json';
 
 import "@/download.css";
 
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/descargar")({
 type OS = "windows" | "mac" | "linux" | "ios" | "android";
 const DESKTOP: Record<"windows" | "mac" | "linux", { label: string; url: string }> = {
   windows: { label: "Windows", url: windows.url },
-  mac: { label: "Mac (Apple Silicon)", url: macApple.url },
+  mac: { label: "Mac (Apple Silicon) · DMG", url: macApple.url },
   linux: { label: "Linux", url: linux.url },
 };
 
@@ -86,9 +86,9 @@ function DescargarPage() {
               <span key={k}>{i > 0 && " · "}<a href={DESKTOP[k].url} download>{DESKTOP[k].label}</a></span>
             ))}
             {installEvt && <> · <Button variant="link" type="button" onClick={() => void installEvt.prompt()}>Instalar desde el navegador</Button></>}
-            {' · '}<a href={macIntel.url} download>Mac (Intel)</a>
+            {' · '}<a href={macIntel.url} download>Mac (Intel) · DMG</a>
           </div>
-          <p className="dl-help">Descarga el ZIP y extráelo antes de abrir IsaHaven. Necesita internet. Las versiones aún no tienen firma digital: tu sistema puede mostrar una advertencia; no desactives sus protecciones.</p>
+          <p className="dl-help">En Mac, abre el DMG y arrastra IsaHaven a Aplicaciones. En Windows y Linux, extrae el ZIP antes de abrir IsaHaven. Necesita internet. Las versiones aún no tienen firma digital ni pruebas de instalación en cada sistema: tu equipo puede mostrar una advertencia; no desactives sus protecciones.</p>
         </div>
         <div className="dl-art">
           <div className="dl-window">
