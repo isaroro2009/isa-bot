@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { findInappropriate, KID_SAFE_MESSAGE } from "@/lib/content-filter";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export type IsaPostType = "project" | "progress" | "collab";
@@ -111,6 +112,7 @@ export const createPost = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const content = (data.content ?? "").trim().slice(0, 2000);
     if (!content) throw new Error("Escribe algo antes de publicar 💕");
+    if (findInappropriate(content)) throw new Error(KID_SAFE_MESSAGE);
     const postType: IsaPostType =
       data.postType === "progress" || data.postType === "collab" ? data.postType : "project";
     const { error } = await context.supabase.from("isaspace_posts").insert({
@@ -159,6 +161,7 @@ export const addComment = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const content = (data.content ?? "").trim().slice(0, 800);
     if (!content) return { ok: false, reward: 0 };
+    if (findInappropriate(content)) throw new Error(KID_SAFE_MESSAGE);
     const { error } = await context.supabase.from("isaspace_comments").insert({
       post_id: data.postId,
       user_id: context.userId,
