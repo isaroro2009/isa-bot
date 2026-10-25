@@ -914,7 +914,12 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "IsaHaven — El mundo de Isa" },
       { property: "og:description", content: "Tu mundo de estudio, creatividad, productividad y recompensas junto a IsaBot." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { property: "og:image", content: "https://isarorostudio.com/og-image.jpg" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:url", content: "https://isarorostudio.com/" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "https://isarorostudio.com/og-image.jpg" },
     ],
     links: [
       {
