@@ -37,6 +37,7 @@ export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], ex
         <img src={logo} alt="IsaHaven" className="hl-logo" width={900} height={310} />
         <div className="hl-nav-right">
           {actions}
+          <a href="/descargar" className="hl-ghost" style={{ padding: "8px 14px", borderRadius: 999, textDecoration: "none" }}>Descargar</a>
           <Button className="hl-cta" onClick={onTalk}><MessageCircle /> <span className="hl-cta-label">Hablar con IsaBot</span></Button>
         </div>
       </header>
@@ -108,6 +109,7 @@ export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], ex
       <footer className="hl-foot">
         <div><img src={logo} alt="IsaHaven" className="hl-logo" width={900} height={310} /><p>Tu universo todo en uno para estudiar, crear, leer y organizarte con ayuda de la IA.</p></div>
         <nav>{nav.map(([l, id]) => <button key={id} type="button" onClick={() => scrollTo(id)}>{l}</button>)}</nav>
+        <a href="/descargar">Descargar la app (PC y celular)</a>
         <a href="https://isarorostudio.com" target="_blank" rel="noopener">Visita IsaroroStudio <ExternalLink /></a>
         <small className="hl-copy">IsaHaven — Todos los derechos reservados.</small>
       </footer>
