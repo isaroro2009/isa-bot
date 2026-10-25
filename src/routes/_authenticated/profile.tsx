@@ -58,6 +58,7 @@ function ProfilePage() {
   const nukeMemory = useServerFn(forgetMemory);
 
   const [me, setMe] = useState<MyProfile | null>(null);
+  const [confirmForget, setConfirmForget] = useState(false);
   const [displayName, setDisplayName] = useState("");
   const [phone, setPhone] = useState("");
   const [avatar, setAvatar] = useState<string | null>(null);
@@ -95,7 +96,8 @@ function ProfilePage() {
   }, []);
 
   async function doForgetMemory() {
-    if (!confirm("¿Seguro que quieres que IsaBot olvide todo lo que sabe de ti? Esto no se puede deshacer.")) return;
+    if (!confirmForget) { setConfirmForget(true); return; }
+    setConfirmForget(false);
     setForgetting(true);
     try {
       await nukeMemory();
@@ -168,7 +170,7 @@ function ProfilePage() {
       }}
     >
       <div style={{ maxWidth: 560, margin: "0 auto" }}>
-        <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+        <header style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
           <h1 style={{ fontSize: 24, color: "#ff477e", margin: 0, fontWeight: 800 }}>💖 Mi perfil</h1>
           <Link
             to="/"
@@ -185,6 +187,9 @@ function ProfilePage() {
           >
             ← Al chat
           </Link>
+          <button type="button" onClick={async () => { await supabase.auth.signOut(); navigate({ to: "/auth", replace: true }); }} style={{ padding: "8px 14px", background: "white", borderRadius: 12, border: "none", color: "#c92a5a", fontWeight: 600, fontSize: 13, cursor: "pointer", boxShadow: "0 4px 12px rgba(255,133,162,0.2)" }}>
+            🚪 Cerrar sesión
+          </button>
         </header>
 
         <div
@@ -395,8 +400,13 @@ function ProfilePage() {
               fontSize: 13,
             }}
           >
-            {forgetting ? "Olvidando..." : "🧹 Que IsaBot olvide todo"}
+            {forgetting ? "Olvidando..." : confirmForget ? "Sí, olvidar todo (no se puede deshacer)" : "🧹 Que IsaBot olvide todo"}
           </button>
+          {confirmForget && (
+            <button type="button" onClick={() => setConfirmForget(false)} style={{ marginTop: 14, marginLeft: 8, padding: "9px 14px", borderRadius: 12, border: "1.5px solid #a06b8a", background: "white", color: "#a06b8a", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
+              Cancelar
+            </button>
+          )}
         </div>
 
 

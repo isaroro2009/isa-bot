@@ -34,9 +34,22 @@ function ResetPasswordPage() {
   const [recovery, setRecovery] = useState(false);
   const [confirmation, setConfirmation] = useState('');
   useEffect(() => {
-    const isRecovery = new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery';
-    const { data: subscription } = supabase.auth.onAuthStateChange((event) => { if (event === 'PASSWORD_RECOVERY') setRecovery(true); });
-    void supabase.auth.getUser().then(({data}) => { if (isRecovery && data.user) setRecovery(true); });
+    const params = new URLSearchParams(window.location.search);
+    const hash = new URLSearchParams(window.location.hash.slice(1));
+    const linkError = hash.get('error_description') || params.get('error_description');
+    if (linkError) setError('El enlace venció o ya se usó. Pide uno nuevo en «Recuperar acceso».');
+    const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY' || (session && event === 'SIGNED_IN')) setRecovery(true);
+    });
+    void (async () => {
+      const code = params.get('code');
+      if (code) {
+        const { error: exErr } = await supabase.auth.exchangeCodeForSession(code);
+        if (exErr && !linkError) setError('El enlace venció o ya se usó. Pide uno nuevo en «Recuperar acceso».');
+      }
+      const { data } = await supabase.auth.getSession();
+      if (data.session) setRecovery(true);
+    })();
     return () => subscription.subscription.unsubscribe();
   }, []);
 
@@ -85,7 +98,7 @@ function ResetPasswordPage() {
             autoComplete="new-password"
           />
           <input aria-label="Repetir palabra clave" type="password" className="auth-input" autoComplete="new-password" required value={confirmation} onChange={e => setConfirmation(e.target.value)} placeholder="Repite tu palabra clave" />
-          {!recovery && <p role="status">Abre el enlace de recuperación enviado a tu correo para continuar.</p>}
+          {!recovery && <p role="status">Abre el enlace de recuperación enviado a tu correo para continuar. Si ya lo abriste y no avanza, <Link to="/auth" className="underline">pide uno nuevo</Link>.</p>}
 
           {error && <div className="auth-alert auth-alert-error">{error}</div>}
           {done && <div className="auth-alert auth-alert-info">{t("reset.done")}</div>}
