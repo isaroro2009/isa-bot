@@ -1,9 +1,11 @@
 # Pendientes de IsaHaven
 
-- [ ] Reparar y verificar descargas de Windows, macOS y Linux; mantener instalación móvil desde navegador.
-- [ ] Sustituir llave por correo y palabra clave, verificación por correo, recuperación segura y aceptación legal registrada.
-- [ ] Cerrar recuperación pública insegura y reforzar límites de protección del código.
-- [ ] Añadir concurso de disfraces y solicitud de saludos infantiles; premio, precio y fechas requieren decisión de Isabella.
+- [x] Reparar descargas de Windows, Mac Apple Silicon, Mac Intel y Linux: cuatro ZIP descargados y revisados; enlaces del dominio devuelven ZIP. Instalación móvil desde navegador.
+- [x] Sustituir llave por correo y palabra clave, configurar verificación por correo y recuperación segura; aceptación legal validada por trigger y cuatro pruebas de registro superadas.
+- [x] Cerrar endpoints de llave que entregaban credenciales sin verificar correo; desactivar mapas de código y usar cliente de escritorio aislado sin control del PC.
+- [x] Añadir /halloween con ideas de disfraces y solicitudes de saludos para adultos; formularios y almacenamiento por usuario preparados.
+- [ ] Verificar registro, correo de recuperación y lectura de solicitudes con cuenta real: requiere sesión de Isabella; no existe cuenta asociada a su correo verificado para preparar sesión.
+- [ ] Lanzar concurso y venta de saludos: Isabella debe definir premio, bases, fechas y precio; los textos legales requieren revisión profesional y los instalables firma digital y prueba en cada sistema operativo.
 
 - [x] Separar la generación de noticias del panel y del saludo matutino; horario diario de GitHub preparado y prueba de 6 a. m. Colombia superada.
 - [ ] Activar y verificar la actualización diaria: requiere sincronizar los cambios con GitHub y configurar allí CRON_SECRET igual que en el servidor; las ejecuciones de GitHub pueden retrasarse.
