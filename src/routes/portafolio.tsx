@@ -40,10 +40,10 @@ const TECH = [
 
 const BOOKS = [
   { img: sofia, t: "Las Aventuras de Sofía en la Selva", k: "Cuento infantil ilustrado" },
-  { img: papa, t: "La Aventura de Papá Noel", k: "Cuento navideño futurista (año 2170)" },
-  { img: kwai, t: "Kwai Study Dolls", k: "Libro de colorear" },
-  { img: fairy, t: "Fairies & Fantasy", k: "Libro de colorear" },
-  { img: oso, t: "Valentine's Day", k: "Libro de colorear" },
+  { img: papa, t: "La aventura del dron de Papá Noel", k: "Cuento navideño futurista (año 2170)" },
+  { img: kwai, t: "Kawaii Study Dolls", k: "Libro de colorear" },
+  { img: fairy, t: "Fairies Fun & Fantasy", k: "Libro de colorear" },
+  { img: oso, t: "Valentine's Coloring Book", k: "Libro de colorear" },
   { img: actividades, t: "Actividades Didácticas", k: "Actividades para niños" },
 ];
 
