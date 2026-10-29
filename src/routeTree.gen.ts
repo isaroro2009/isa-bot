@@ -18,6 +18,7 @@ import { Route as EmpresasRouteImport } from './routes/empresas'
 import { Route as HalloweenRouteImport } from './routes/halloween'
 import { Route as HerramientasRouteImport } from './routes/herramientas'
 import { Route as PitchRouteImport } from './routes/pitch'
+import { Route as PortafolioRouteImport } from './routes/portafolio'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TerminosRouteImport } from './routes/terminos'
@@ -105,6 +106,11 @@ const HerramientasRoute = HerramientasRouteImport.update({
 const PitchRoute = PitchRouteImport.update({
   id: '/pitch',
   path: '/pitch',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortafolioRoute = PortafolioRouteImport.update({
+  id: '/portafolio',
+  path: '/portafolio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacidadRoute = PrivacidadRouteImport.update({
@@ -350,6 +356,7 @@ export interface FileRoutesByFullPath {
   '/halloween': typeof HalloweenRoute
   '/herramientas': typeof HerramientasRoute
   '/pitch': typeof PitchRoute
+  '/portafolio': typeof PortafolioRoute
   '/privacidad': typeof PrivacidadRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terminos': typeof TerminosRoute
@@ -404,6 +411,7 @@ export interface FileRoutesByTo {
   '/halloween': typeof HalloweenRoute
   '/herramientas': typeof HerramientasRoute
   '/pitch': typeof PitchRoute
+  '/portafolio': typeof PortafolioRoute
   '/privacidad': typeof PrivacidadRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terminos': typeof TerminosRoute
@@ -459,6 +467,7 @@ export interface FileRoutesById {
   '/halloween': typeof HalloweenRoute
   '/herramientas': typeof HerramientasRoute
   '/pitch': typeof PitchRoute
+  '/portafolio': typeof PortafolioRoute
   '/privacidad': typeof PrivacidadRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terminos': typeof TerminosRoute
@@ -515,6 +524,7 @@ export interface FileRouteTypes {
     | '/halloween'
     | '/herramientas'
     | '/pitch'
+    | '/portafolio'
     | '/privacidad'
     | '/reset-password'
     | '/terminos'
@@ -569,6 +579,7 @@ export interface FileRouteTypes {
     | '/halloween'
     | '/herramientas'
     | '/pitch'
+    | '/portafolio'
     | '/privacidad'
     | '/reset-password'
     | '/terminos'
@@ -623,6 +634,7 @@ export interface FileRouteTypes {
     | '/halloween'
     | '/herramientas'
     | '/pitch'
+    | '/portafolio'
     | '/privacidad'
     | '/reset-password'
     | '/terminos'
@@ -679,6 +691,7 @@ export interface RootRouteChildren {
   HalloweenRoute: typeof HalloweenRoute
   HerramientasRoute: typeof HerramientasRoute
   PitchRoute: typeof PitchRoute
+  PortafolioRoute: typeof PortafolioRoute
   PrivacidadRoute: typeof PrivacidadRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   TerminosRoute: typeof TerminosRoute
@@ -770,6 +783,13 @@ declare module '@tanstack/react-router' {
       path: '/pitch'
       fullPath: '/pitch'
       preLoaderRoute: typeof PitchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portafolio': {
+      id: '/portafolio'
+      path: '/portafolio'
+      fullPath: '/portafolio'
+      preLoaderRoute: typeof PortafolioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacidad': {
@@ -1150,6 +1170,7 @@ const rootRouteChildren: RootRouteChildren = {
   HalloweenRoute: HalloweenRoute,
   HerramientasRoute: HerramientasRoute,
   PitchRoute: PitchRoute,
+  PortafolioRoute: PortafolioRoute,
   PrivacidadRoute: PrivacidadRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   TerminosRoute: TerminosRoute,
