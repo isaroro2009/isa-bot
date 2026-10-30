@@ -1210,7 +1210,6 @@ function IsaBot() {
   const [settingsExpanded, setSettingsExpanded] = useState(true);
   const [dashboardOpen, setDashboardOpen] = useState(true);
   const [browserOpen, setBrowserOpen] = useState(false);
-  const [videoOpen, setVideoOpen] = useState(false);
 
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   // 🎨 Restaura el tema comprado con IBC
@@ -3079,8 +3078,6 @@ ${rows}
         )}
 
         <div className="messages" ref={messagesRef} hidden={showDashboard}>
-          <div hidden className="mx-auto mb-6 w-full max-w-3xl">
-          </div>
           {currentMessages.map((m, i) => {
             if (m.sender === "user") return (
               <div key={i} className="user">
@@ -3159,7 +3156,7 @@ ${rows}
           </div>
         )}
         <div className="quick-actions" role="toolbar" aria-label="Acciones rápidas">
-          <Button variant={videoOpen ? "default" : "outline"} onClick={() => window.open("/videos", "isavideo", "noopener")} title="Abrir IsaVideo en una ventana aparte"><span aria-hidden="true">🎬</span>IsaVideo</Button>
+          <Button variant="outline" onClick={() => window.open("/videos", "isavideo", "noopener")} title="Abrir IsaVideo en una ventana aparte"><span aria-hidden="true">🎬</span>IsaVideo</Button>
           {neonUnlocked && (
             <button
               type="button"
