@@ -51,4 +51,5 @@
 - [x] Cuaderno Inteligente: borrador/privado/público, IA, Obras de la comunidad + IsaSpace, PDF
 - [x] IsaVideo abre en ventana aparte
 - [ ] IsaVideo de 1 minuto con voz (varias escenas + narración) y selector de modelos
-- [ ] IsaBot rediseñada estilo Claude (barra lateral, proyectos, skills, artefactos, pasos del agente)
+- [x] IsaBot estilo Claude: barra lateral, Proyectos, creación de Skills, saludo y herramientas retiradas del panel
+- [ ] Panel de artefactos al lado del chat y pasos del agente en vivo
