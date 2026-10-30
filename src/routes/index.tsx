@@ -2770,6 +2770,10 @@ ${rows}
     setMascotOn(localStorage.getItem("isabot-mascot-enabled") !== "off");
     return () => document.body.classList.remove("haven-home");
   }, [showDashboard]);
+  useEffect(() => {
+    if (!showDashboard && window.innerWidth >= 900) setSidebarOpen(true);
+    if (showDashboard) setSidebarOpen(false);
+  }, [showDashboard]);
 
 
 
