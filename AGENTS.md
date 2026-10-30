@@ -19,7 +19,7 @@
 - Certificate and CV originals of any type/size go straight from the browser to the private user-folder bucket; only a small JPEG preview reaches the server for AI validation.
 - Authentication uses managed email/passphrase auth with verified-email recovery; legacy key endpoints must never issue credentials or mutate accounts.
 - Signup consent is validated and timestamped by an auth lifecycle trigger; legal versions must match the public legal documents.
-- The desktop web client is sandboxed, has no native IPC bridge, loads the canonical domain, and is packaged independently from the web build.
+- The desktop web client remains sandboxed and loads the canonical domain; its optional native bridge in desktop/web binds opaque folder grants to the main frame, confirms every mutation and PC action, excludes credentials, never accepts shell commands, and revokes permissions on navigation/sign-out. Package it independently and require target-platform testing before releasing native control.
 - macOS disk images wrap the existing sandboxed desktop bundle; preserve every symlink and executable mode, validate UDIF structure and bundle contents, and require macOS launch testing before claiming installation compatibility.
 - Seasonal ideas and greeting requests are owner-scoped records, not paid orders; publish prizes and prices only after approval.
 - Certificate analysis uses a server-only streamed Responses call with strict verdict schema so failed evaluations never masquerade as successful validation.
