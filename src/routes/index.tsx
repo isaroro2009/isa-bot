@@ -1,3 +1,5 @@
+import { getWorkContext } from "@/lib/work-context";
+import { ClaudeSidebar, ProjectsDialog, SkillsDialog, greetingFor, useWorkspace } from "@/components/ClaudeWorkspace";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -118,6 +120,7 @@ async function chatFetch(body: unknown): Promise<Response> {
       ? {
           ...(body as Record<string, unknown>),
           vibe: ACTIVE_VIBE,
+          ...(getWorkContext() ? { contexto: getWorkContext() } : {}),
           ...(ACTIVE_VIBE === "custom" && ACTIVE_CUSTOM_VIBE ? { customVibe: ACTIVE_CUSTOM_VIBE } : {}),
         }
       : body;
@@ -170,6 +173,7 @@ type Chat = {
   pinned: boolean;
   createdAt: string;
   title?: string;
+  projectId?: string | null;
 };
 
 type TaskPriority = "low" | "med" | "high";
@@ -1625,6 +1629,9 @@ function IsaBot() {
 
   const currentChat = chats.find((c) => c.id === currentChatId) || null;
   const currentMessages = currentChat?.messages ?? [];
+  const [projectsOpen, setProjectsOpen] = useState(false);
+  const [skillsOpen, setSkillsOpen] = useState(false);
+  const workspace = useWorkspace(!!authUser, currentChat?.projectId ?? null);
 
   // 📄 Exportar la conversación actual a PDF (usa el diálogo de impresión del sistema)
   function exportChatToPdf() {
@@ -1696,16 +1703,18 @@ ${rows}
     }
   }, [authUser, hydrated]);
 
-  function createNewChat() {
+  function createNewChat(projectId: string | null = null) {
     if (!currentUser) return;
     if (!isPremium && chats.filter((c) => c.owner === currentUser).length >= 10) {
       setProLimitOpen(true);
       return;
     }
     const id = "chat_" + Date.now();
-    setChats((prev) => [...prev, { id, owner: currentUser, messages: [], pinned: false, createdAt: new Date().toISOString() }]);
+    setChats((prev) => [...prev, { id, owner: currentUser, messages: [], pinned: false, createdAt: new Date().toISOString(), projectId }]);
     setCurrentChatId(id);
-    setSidebarOpen(false);
+    setDashboardOpen(false);
+    if (typeof window !== "undefined" && window.innerWidth < 900) setSidebarOpen(false);
+    window.setTimeout(() => inputRef.current?.focus(), 0);
   }
 
   // 🧵 Hilos: conversación lateral anclada a un mensaje, con el contexto previo como memoria
@@ -2761,6 +2770,10 @@ ${rows}
     setMascotOn(localStorage.getItem("isabot-mascot-enabled") !== "off");
     return () => document.body.classList.remove("haven-home");
   }, [showDashboard]);
+  useEffect(() => {
+    if (!showDashboard && window.innerWidth >= 900) setSidebarOpen(true);
+    if (showDashboard) setSidebarOpen(false);
+  }, [showDashboard]);
 
 
 
@@ -2769,174 +2782,46 @@ ${rows}
 
   return (
     <div className={`chat-container ${dedicatedTool ? "tool-workspace-mode" : ""} ${showDashboard ? "haven-dashboard-active" : ""} ${browserOpen && !showDashboard && !dedicatedTool ? "isa-browser-split" : ""}`} data-tool={dedicatedTool ?? undefined}>
-      <button
-        type="button"
-        className="menu-btn text-gray-800"
-        aria-label={homeCopy.menu}
-        aria-expanded={sidebarOpen}
-        onMouseEnter={() => setSidebarOpen(true)}
-        onClick={() => setSidebarOpen((s) => !s)}
-      >
-        ☰
-      </button>
-
-      {sidebarOpen && <div className="sidebar-overlay active" onClick={() => setSidebarOpen(false)} />}
-
-      <aside
-        className={`sidebar ${sidebarOpen ? "open" : ""}`}
-        onTouchStart={(e) => { touchStartX.current = e.touches[0].clientX; }}
-        onTouchEnd={(e) => {
-          const start = touchStartX.current;
-          touchStartX.current = null;
-          if (start !== null && start - e.changedTouches[0].clientX > 60) setSidebarOpen(false);
+      {!showDashboard && !sidebarOpen && (
+        <button type="button" className="cw-open-btn" aria-label="Abrir barra lateral" onClick={() => setSidebarOpen(true)}>☰</button>
+      )}
+      {sidebarOpen && <div className="cw-overlay" onClick={() => setSidebarOpen(false)} />}
+      {(!showDashboard || sidebarOpen) && <ClaudeSidebar
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        chats={userChats}
+        currentChatId={currentChatId}
+        projects={workspace.projects}
+        activeProjectId={currentChat?.projectId ?? null}
+        signedIn={!!authUser}
+        email={authUser?.email}
+        isAdmin={isAdmin}
+        isPremium={isPremium}
+        onUpgrade={() => setPanel("subscribe")}
+        onNewChat={(pid) => { if (!needAuth()) createNewChat(pid ?? null); }}
+        onOpenChat={(id) => { if (needAuth()) return; setCurrentChatId(id); setDashboardOpen(false); if (window.innerWidth < 900) setSidebarOpen(false); }}
+        onTogglePin={(id) => setChats((prev) => prev.map((x) => (x.id === id ? { ...x, pinned: !x.pinned } : x)))}
+        onDeleteChat={(id) => {
+          if (!confirm("¿Eliminar este chat?")) return;
+          setChats((prev) => {
+            const next = prev.filter((x) => x.id !== id);
+            if (currentChatId === id) {
+              const remaining = next.filter((x) => x.owner === currentUser);
+              setCurrentChatId(remaining[remaining.length - 1]?.id ?? null);
+            }
+            return next;
+          });
         }}
-      >
-        <div className="sidebar-header">
-          <h2>{homeCopy.chats}</h2>
-          <button
-            className="sidebar-close"
-            onClick={() => setSidebarOpen(false)}
-            aria-label={homeCopy.closeMenu}
-            type="button"
-          >
-            ✕
-          </button>
-        </div>
-        <div className="sidebar-content">
-          <ul>
-            {[...userChats]
-              .sort((a, b) => Number(b.pinned) - Number(a.pinned) || a.createdAt.localeCompare(b.createdAt))
-              .map((c) => (
-                <ChatListItem
-                  key={c.id}
-                  chat={c}
-                  mascotIndex={[...userChats].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id)).findIndex((chat) => chat.id === c.id)}
-                  active={c.id === currentChatId}
-                  onOpen={() => { if (needAuth()) return; setCurrentChatId(c.id); setDashboardOpen(false); setSidebarOpen(false); }}
-                  onTogglePin={() =>
-                    setChats((prev) => prev.map((x) => (x.id === c.id ? { ...x, pinned: !x.pinned } : x)))
-                  }
-                  onRename={(name) =>
-                    setChats((prev) => prev.map((x) => (x.id === c.id ? { ...x, title: name } : x)))
-                  }
-                  onDelete={() => {
-                    if (!confirm("¿Eliminar este chat? 💔")) return;
-                    setChats((prev) => {
-                      const next = prev.filter((x) => x.id !== c.id);
-                      if (currentChatId === c.id) {
-                        const remaining = next.filter((x) => x.owner === currentUser);
-                        setCurrentChatId(remaining[remaining.length - 1]?.id ?? null);
-                      }
-                      return next;
-                    });
-                  }}
-                />
-              ))}
-          </ul>
-
-          {settingsSection}
-
-
-          {/* ── Herramientas ── */}
-          <div className="tools-section">
-
-            <h3>🛠️ Herramientas</h3>
-            <div className="tool-block-title">⚡ Productividad y Enfoque</div>
-            <button className="tool-btn free" onClick={() => openTool("myday")}>🚀 Mi Día con IsaBot</button>
-            <button className="tool-btn free" onClick={() => openTool("tasks")}>📋 Gestor de Tareas</button>
-            <button className="tool-btn premium" onClick={() => tryOpenPremium("planner")}>{isPremium ? "📅" : "🔒"} Planeador Mensual</button>
-            <button className="tool-btn premium" onClick={() => tryOpenPremium("pomodoro")}>{isPremium ? "⏱️" : "🔒"} Pomodoro 25/5</button>
-            <div className="tool-block-title">🎨 Creatividad y Estudio</div>
-            <button className="tool-btn premium" onClick={() => tryOpenPremium("outlines")}>{isPremium ? "✏️" : "🔒"} Outlines para Procreate</button>
-            <button className="tool-btn free" onClick={() => openTool("palette")}>🎨 Paletas de Colores</button>
-            <button className="tool-btn free" onClick={() => openTool("notes")}>📝 Notas Rápidas</button>
-            <div className="tool-block-title">🧠 Inteligencia y Sorpresas</div>
-            <button className="tool-btn free" onClick={() => openTool("ibcagent")}>🤖 Agente autónomo (PDF)</button>
-            <button className="tool-btn premium" onClick={() => { if (isPremium) openTool("weekly"); else setPanel("subscribe"); }}>{isPremium ? "🎁" : "🔒"} Regalo Semanal</button>
-            <button className="tool-btn free" onClick={() => openTool("aiguide")}>🌱 Guía de IA Responsable</button>
-            <button className="tool-btn free" onClick={() => openApp("/padres", "isabot-padres")}>👨‍👩‍👧 Portal de Padres</button>
-            <button className="tool-btn free" onClick={() => openApp("/museo", "isahaven-museo")}>🏛️ IsaMuseum</button>
-            <button className="tool-btn free" onClick={() => openApp("/recompensas", "isahaven-tienda")}>🎁 Tienda de Recompensas</button>
-
-          </div>
-
-
-
-          <div className="gallery-section">
-            <h3>🖼️ Galería de Arte</h3>
-            <div className="gallery-grid">
-              {gallery.map((src, i) => (<img key={i} src={src} alt="arte" onClick={() => setPreviewImage(src)} />))}
-              {gallery.length === 0 && <p className="gallery-empty">Aún no hay imágenes ✨</p>}
-            </div>
-          </div>
-        </div>
-        <div className="sidebar-actions-footer">
-          <button className="kawaii-sidebar-btn sidebar-exit-btn" onClick={() => setSidebarOpen(false)}>✕ Cerrar menú</button>
-
-          {!isPremium ? (
-            <button className="premium-cta-btn" onClick={() => setPanel("subscribe")}>👑 Cambiar a Premium</button>
-          ) : (
-            <div className="premium-badge">👑 Premium activo ✨</div>
-          )}
-          <button className="kawaii-sidebar-btn" onClick={() => { if (!needAuth()) createNewChat(); }}>✨ Nuevo chat ➕</button>
-          <button className="kawaii-sidebar-btn" onClick={() => { exportChatToPdf(); setSidebarOpen(false); }}>📄 Exportar chat a PDF</button>
-
-          {isDesktopApp() && (
-            <button className="kawaii-sidebar-btn" onClick={() => { setPanel("cowork"); setSidebarOpen(false); }} style={{ background: "linear-gradient(90deg,#c9f2ff,#e0d5ff)", color: "#2b3f6b", fontWeight: 800 }}>🖥️ Modo Co-work (ver mi pantalla)</button>
-          )}
-          {authUser && (
-            <>
-              <button className="kawaii-sidebar-btn" onClick={() => { openApp("/academy", "IsaAcademy"); setSidebarOpen(false); }} style={{ background: "linear-gradient(90deg,#d8f0ff,#e0d5ff)", color: "#4a2b8a", fontWeight: 800 }}>🎓 IsaAcademy (clases de IA y Tech)</button>
-              <button className="kawaii-sidebar-btn" onClick={() => { openApp("/studio", "isahaven-studio"); setSidebarOpen(false); }} style={{ background: "linear-gradient(90deg,#c9f2ff,#e8d5ff)", color: "#4a2b8a", fontWeight: 800 }}>🎨 IsaStudio (diseña como en Canva)</button>
-              <button className="kawaii-sidebar-btn" onClick={() => { openApp("/isaspace", "isahaven-space"); setSidebarOpen(false); }} style={{ background: "linear-gradient(90deg,#e0d5ff,#ffd6ec)", color: "#4a2b8a", fontWeight: 800 }}>🪐 IsaSpace (comunidad creativa)</button>
-              
-
-              <button className="kawaii-sidebar-btn" onClick={() => { ibc.openVault(); setSidebarOpen(false); }} style={{ background: "linear-gradient(90deg,#ffd6ec,#e0d5ff)", color: "#6b3fa0", fontWeight: 800 }}>🪙 Mi bóveda de IsaBot Coins</button>
-            <button className="kawaii-sidebar-btn" onClick={() => { setPanel("invite"); setSidebarOpen(false); }} style={{ background: "linear-gradient(90deg,#ffe6c7,#ffd6ec)", color: "#6b3fa0", fontWeight: 800 }}>💌 Invita y gana (puntos + Premium)</button>
-              <button className="kawaii-sidebar-btn" onClick={() => { setPanel("technews"); setSidebarOpen(false); }} style={{ background: "linear-gradient(90deg,#e6e0ff,#d8f0ff)", color: "#5a3a9a", fontWeight: 800 }}>📰 Noticias Tech del Día</button>
-              <button className="kawaii-sidebar-btn" onClick={() => { setPanel("feedback"); setSidebarOpen(false); }} style={{ background: "linear-gradient(90deg,#e0f0ff,#ffd6ec)", color: "#6b3fa0", fontWeight: 800 }}>💡 Danos tu feedback</button>
-
-            </>
-          )}
-          {authUser ? (
-            <>
-              <Link to="/profile" className="kawaii-sidebar-btn" style={{ display: "block", textAlign: "center", textDecoration: "none" }}>
-                💖 Mi perfil
-              </Link>
-              {isAdmin && (
-                <Link to="/admin" className="kawaii-sidebar-btn" style={{ display: "block", textAlign: "center", textDecoration: "none" }}>
-                  👑 Panel admin
-                </Link>
-              )}
-              <Link to="/onboarding/org" className="kawaii-sidebar-btn" style={{ display: "block", textAlign: "center", textDecoration: "none" }}>
-                🏢 Crear mi empresa
-              </Link>
-              <Link to="/empresas" className="kawaii-sidebar-btn" style={{ display: "block", textAlign: "center", textDecoration: "none" }}>
-                💼 IsaBot para Empresas
-              </Link>
-              <button
-                className="kawaii-sidebar-btn"
-                onClick={async () => {
-                  try { window.localStorage.removeItem("isabot.accessKey"); } catch { /* noop */ }
-                  await supabase.auth.signOut();
-                }}
-              >
-                🚪 Cerrar sesión
-              </button>
-              <a href="https://buymeacoffee.com/isabellarodriguez" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 w-full py-2 px-4 mb-4 bg-[#FFDD00] hover:bg-[#e6c700] text-black font-semibold rounded-xl transition-all shadow-sm"><span>☕</span><span>Invítame un café</span></a>
-              <footer className="sidebar-footer">👤 {authUser.email ?? currentUser ?? "Cuenta"}</footer>
-            </>
-          ) : (
-            <>
-              <Link to="/auth" className="kawaii-sidebar-btn" style={{ display: "block", textAlign: "center", textDecoration: "none" }}>
-                🔐 Iniciar sesión
-              </Link>
-              <a href="https://buymeacoffee.com/isabellarodriguez" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 w-full py-2 px-4 mb-4 bg-[#FFDD00] hover:bg-[#e6c700] text-black font-semibold rounded-xl transition-all shadow-sm"><span>☕</span><span>Invítame un café</span></a>
-              <footer className="sidebar-footer">👤 {currentUser ?? "Invitado"}</footer>
-            </>
-          )}
-        </div>
-      </aside>
+        onOpenProjects={() => { if (!needAuth()) setProjectsOpen(true); }}
+        onOpenSkills={() => { if (!needAuth()) setSkillsOpen(true); }}
+        onHome={() => { setBrowserOpen(false); setSidebarOpen(false); setDashboardOpen(true); }}
+        onSignOut={async () => {
+          try { window.localStorage.removeItem("isabot.accessKey"); } catch { /* noop */ }
+          await supabase.auth.signOut();
+        }}
+      />}
+      {projectsOpen && <ProjectsDialog projects={workspace.projects} onClose={() => setProjectsOpen(false)} onChanged={() => void workspace.reload()} onStart={(pid) => { setProjectsOpen(false); createNewChat(pid); }} />}
+      {skillsOpen && <SkillsDialog skills={workspace.skills} onClose={() => setSkillsOpen(false)} onChanged={() => void workspace.reload()} />}
 
 
 
@@ -3020,7 +2905,7 @@ ${rows}
           }}
         />
       )}
-      {!showDashboard && <PromoCarousel
+      {false && <PromoCarousel
         onAction={(a) => {
           if (a.kind === "store") ibc.openStore();
           else if (a.kind === "panel") setPanel(a.panel);
@@ -3078,6 +2963,17 @@ ${rows}
         )}
 
         <div className="messages" ref={messagesRef} hidden={showDashboard}>
+          {currentMessages.length === 0 && (
+            <div className="cw-hello">
+              <h2><span aria-hidden="true">✳</span> {greetingFor(authUser?.email?.split("@")[0])}</h2>
+              {workspace.project && <p className="cw-hello-proj">{workspace.project.emoji} Proyecto: {workspace.project.name}</p>}
+              <div className="cw-chips">
+                {[["✍️ Escribir", "Ayúdame a escribir "], ["💻 Programar", "Ayúdame a programar "], ["📚 Aprender", "Explícame paso a paso "], ["📄 Crear PDF", "Crea un PDF profesional sobre "], ["🔎 Investigar", "Busca en la web "]].map(([l, t]) => (
+                  <button key={l} type="button" onClick={() => { setInput(t); inputRef.current?.focus(); }}>{l}</button>
+                ))}
+              </div>
+            </div>
+          )}
           {currentMessages.map((m, i) => {
             if (m.sender === "user") return (
               <div key={i} className="user">
@@ -3155,6 +3051,11 @@ ${rows}
             <span>Foto lista — escribe algo o envía 💕</span>
           </div>
         )}
+        <div className="cw-composer-top">
+          <span>📁 {workspace.project ? `${workspace.project.emoji} ${workspace.project.name}` : "Sin proyecto"}</span>
+          <button type="button" onClick={() => { if (!needAuth()) setProjectsOpen(true); }}>Seleccionar proyecto</button>
+          <span className="cw-skill-count">⚡ {workspace.skills.filter((x) => x.enabled).length} skills</span>
+        </div>
         <div className="quick-actions" role="toolbar" aria-label="Acciones rápidas">
           <Button variant="outline" onClick={() => window.open("/videos", "isavideo", "noopener")} title="Abrir IsaVideo en una ventana aparte"><span aria-hidden="true">🎬</span>IsaVideo</Button>
           {neonUnlocked && (

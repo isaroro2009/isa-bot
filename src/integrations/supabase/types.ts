@@ -264,6 +264,42 @@ export type Database = {
         }
         Relationships: []
       }
+      custom_skills: {
+        Row: {
+          created_at: string
+          description: string
+          emoji: string
+          enabled: boolean
+          id: string
+          instructions: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string
+          emoji?: string
+          enabled?: boolean
+          id?: string
+          instructions?: string
+          name: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          emoji?: string
+          enabled?: boolean
+          id?: string
+          instructions?: string
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       daily_plans: {
         Row: {
           available_minutes: number
