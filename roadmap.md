@@ -1,8 +1,8 @@
 # Pendientes de IsaHaven
 
 ## PC: proyectos locales y aplicaciones
-- [ ] Vincular una carpeta elegida a cada proyecto, con lectura, edición y gestión confirmada de archivos.
-- [ ] Añadir acciones supervisadas sobre aplicaciones y pantalla, con detención y sin comandos de terminal arbitrarios.
+- [x] Preparar vinculación por proyecto, editor con propuestas IA, archivos y carpetas con confirmación, copias y papelera; pruebas de acceso local superadas, verificación nativa pendiente de instalable.
+- [x] Preparar acciones supervisadas de aplicaciones y pantalla con sesión limitada, validación, confirmaciones y detención; pruebas de acciones permitidas superadas, verificación nativa pendiente de equipo real.
 - [ ] Publicar nuevos instalables: requiere empaquetar módulos nativos por sistema, firma y pruebas reales de permisos en Windows/macOS/Linux; los instalables actuales no incluyen el nuevo acceso.
 
 - [x] Integrar IsaVideo dentro de IsaBot y analizar una URL pública antes de crear un video sobre la web; extracción real de isarorostudio.com, dos pruebas y generación MP4 de 4,032 s verificadas.

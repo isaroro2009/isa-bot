@@ -9,6 +9,18 @@ let mainWindow;
 const grants = new Map();
 let control = null;
 let nut;
+let desktopBusy = false;
+async function onDesktop(token, fn) {
+ if (desktopBusy) throw new Error('Hay otra acción en curso');
+ desktopBusy = true;
+ try {
+  active(token);
+  mainWindow.hide();
+  await new Promise(resolve => setTimeout(resolve, 700));
+  active(token);
+  return await fn();
+ } finally {desktopBusy = false; if(mainWindow && !mainWindow.isDestroyed()) mainWindow.show();}
+}
 function authorized(event) {
  if (!mainWindow || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame || new URL(event.senderFrame.url).origin !== URL_HOME) throw new Error('Acceso no autorizado');
 }
@@ -78,12 +90,14 @@ ipcMain.handle('isa:begin-control', async e => {
 });
 ipcMain.handle('isa:capture', async (e, token) => {
  authorized(e); active(token); await approve('Compartir una captura de la pantalla principal con IA para preparar el siguiente paso.'); active(token);
+ return onDesktop(token, async () => {
  const display = screen.getPrimaryDisplay();
  const sources = await desktopCapturer.getSources({types:['screen'],thumbnailSize:{width:display.size.width,height:display.size.height}});
  const source = sources.find(s => String(s.display_id) === String(display.id));
  if (!source || source.thumbnail.isEmpty()) throw new Error('No se puede capturar la pantalla; revisa los permisos del sistema');
  const size = source.thumbnail.getSize();
  return {image:source.thumbnail.toDataURL(),width:size.width,height:size.height};
+ });
 });
 ipcMain.handle('isa:act', async (e, token, proposal) => {
  authorized(e); active(token);
@@ -91,11 +105,13 @@ ipcMain.handle('isa:act', async (e, token, proposal) => {
  const action = validateAction(proposal, display.size.width, display.size.height);
  await approve(`Ejecutar acción: ${JSON.stringify(action)}\nRevisa la aplicación activa antes de permitirla. No autorices pagos, contraseñas ni cambios de seguridad.`);
  active(token); const n = await engine();
+ return onDesktop(token, async () => {
  if (action.type === 'click' || action.type === 'double_click') {
   await n.mouse.setPosition(new n.Point(display.bounds.x + action.x, display.bounds.y + action.y)); active(token);
   if (action.type === 'click') await n.mouse.click(n.Button.LEFT); else await n.mouse.doubleClick(n.Button.LEFT);
- } else if (action.type === 'type') {await n.keyboard.type(action.text);} else {const key = n.Key[action.key]; if(key === undefined) throw new Error('Tecla no disponible'); await n.keyboard.pressKey(key); await n.keyboard.releaseKey(key);}
+ } else if (action.type === 'type') {for(let i=0;i<action.text.length;i+=32){active(token);await n.keyboard.type(action.text.slice(i,i+32));}} else {const key = n.Key[action.key]; if(key === undefined) throw new Error('Tecla no disponible'); await n.keyboard.pressKey(key); await n.keyboard.releaseKey(key);}
  active(token).count++; return true;
+ });
 });
 ipcMain.handle('isa:stop', e => {authorized(e); stop();});
 function createWindow() {
