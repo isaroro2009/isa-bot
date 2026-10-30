@@ -7,10 +7,11 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
-import { storeBooks, KDP_AUTHOR_URL, type StoreBook } from "@/lib/library";
+import { storeBooks, KDP_AUTHOR_URL, bookCheckoutUrl, type StoreBook } from "@/lib/library";
 import { readingCoach } from "@/lib/library.functions";
 import { bookChat } from "@/lib/projects.functions";
 import { daysBetween, nextStreak, pagesPerDay, progressPercent, streakStatus, todayLocalISO } from "@/lib/reading-plan";
+import { SmartNotebook } from "@/components/SmartNotebook";
 import { uploadUserFile, signedFileUrl, removeUserFile } from "@/lib/user-files";
 
 export const Route = createFileRoute("/biblioteca")({
@@ -44,6 +45,7 @@ function Library() {
   const [adding, setAdding] = useState(false);
   const [open, setOpen] = useState<Book | null>(null);
   const [story, setStory] = useState<StoreBook | null>(null);
+  const [buying, setBuying] = useState<StoreBook | null>(null);
   const load = useCallback(async () => {
     const { data } = await supabase.from("library_books").select("id, title, author, cover_path, file_path, file_name, created_at").order("updated_at", { ascending: false });
     setBooks((data ?? []) as Book[]);
@@ -70,6 +72,8 @@ function Library() {
         </div>
       </section>
 
+      <SmartNotebook signedIn={signedIn} />
+
       <section aria-labelledby="store" className="library-store">
         <div className="library-section-head"><h2 id="store">Tienda · Mis libros en Amazon KDP</h2><Button asChild variant="outline"><a href={KDP_AUTHOR_URL} target="_blank" rel="noopener noreferrer"><ShoppingCart /> Ver todos en Amazon</a></Button></div>
         <div className="library-grid">
@@ -78,7 +82,7 @@ function Library() {
             <h3>{b.title}</h3><p className="library-tagline">{b.tagline}</p><p>{b.description}</p>
             <div className="library-store-actions">
               {b.story && <Button variant="secondary" onClick={() => setStory(b)}><BookOpen /> Leer mini historia</Button>}
-              <Button asChild><a href={b.amazonUrl} target="_blank" rel="noopener noreferrer"><ShoppingCart /> Comprar en Amazon</a></Button>
+              <Button onClick={() => setBuying(b)}><ShoppingCart /> Comprar</Button>
               {b.rentUrl && <Button asChild variant="outline"><a href={b.rentUrl} target="_blank" rel="noopener noreferrer">{b.rentLabel ?? "Alquilar"}</a></Button>}
             </div>
           </article>)}
@@ -93,6 +97,17 @@ function Library() {
       <div className="library-story-text">{(story.story ?? []).map((p, i) => <p key={i}>{p}</p>)}</div>
       <p className="library-tagline">¿Quieres saber cómo termina?</p>
       <Button asChild><a href={story.amazonUrl} target="_blank" rel="noopener noreferrer"><ShoppingCart /> Continuar en Amazon</a></Button>
+    </DialogContent></Dialog>}
+    {buying && <Dialog open onOpenChange={(o) => !o && setBuying(null)}><DialogContent className="library-buy">
+      <img src={buying.cover} alt="" className="library-buy-cover" />
+      <DialogTitle>{buying.title}</DialogTitle>
+      <DialogDescription>¿Cómo quieres tu libro?</DialogDescription>
+      <div className="library-buy-options">
+        {(["print", "digital"] as const).map((f) => { const url = bookCheckoutUrl(buying.id, f); const label = f === "print" ? "📦 Libro impreso" : "📱 Libro digital"; const hint = f === "print" ? "Te llega a casa" : "Lo lees al instante"; return url
+          ? <Button key={f} asChild className="library-buy-option"><a href={url} target="_blank" rel="noopener noreferrer"><strong>{label}</strong><span>{hint} · Pagar con Wompi</span></a></Button>
+          : <Button key={f} disabled variant="outline" className="library-buy-option"><strong>{label}</strong><span>Próximamente</span></Button>; })}
+      </div>
+      <Button asChild variant="link"><a href={buying.amazonUrl} target="_blank" rel="noopener noreferrer">O cómpralo en Amazon</a></Button>
     </DialogContent></Dialog>}
     {open && <BookJournal book={open} onClose={() => setOpen(null)} onDeleted={() => { setOpen(null); void load(); }} onRenamed={() => void load()} />}
   </main>;

@@ -71,6 +71,20 @@
       "when": 1792901352779,
       "tag": "0009_legal_consent_halloween",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1793396634120,
+      "tag": "0010_smart_notebooks",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1793396662497,
+      "tag": "0011_notebooks_publish_server_only",
+      "breakpoints": true
     }
   ]
 }

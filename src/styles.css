@@ -391,3 +391,13 @@
 .cx-agent-log ol{display:grid;gap:4px;margin:0 0 6px;padding-left:4px;list-style:none;color:var(--haven-muted)}
 .cx-agent-answer{border-top:1px solid var(--haven-line);padding-top:8px;line-height:1.5}
 .cx-agent-answer a{text-decoration:underline}
+.library-cover img.library-cover-img{left:0;width:100%;height:100%;max-width:100%;object-fit:contain;background:var(--haven-surface)}
+.library-store-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.library-buy{max-width:440px}.library-buy-cover{width:140px;aspect-ratio:2/3;object-fit:contain;margin:0 auto;border-radius:6px;box-shadow:var(--haven-shadow)}
+.library-buy-options{display:grid;gap:10px}.library-buy-option{height:auto;flex-direction:column;align-items:flex-start;padding:14px 16px;white-space:normal;text-align:left}.library-buy-option span{font-size:12px;opacity:.8;font-weight:400}
+.nb-section{margin-top:48px}.nb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:14px}
+.nb-card{display:flex;flex-direction:column;gap:6px;text-align:left;padding:16px;border:1px solid var(--haven-line);border-radius:12px;background:var(--haven-surface);color:var(--haven-text);cursor:pointer}.nb-card:hover{border-color:var(--haven-gold)}.nb-card small,.nb-card p{color:var(--haven-muted);font-size:13px;margin:0}.nb-status{font-size:12px;color:var(--haven-gold)}
+.nb-editor{max-width:860px}.nb-title{font-size:20px;font-weight:600}.nb-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.nb-toolbar select{width:auto}
+.nb-text{min-height:46vh;font-family:Georgia,serif;font-size:16px;line-height:1.7}
+.nb-status-pick{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0}.nb-status-pick legend{font-size:13px;color:var(--haven-muted);margin-bottom:6px}.nb-status-pick label{padding:8px 12px;border:1px solid var(--haven-line);border-radius:999px;cursor:pointer;font-size:14px}.nb-status-pick label.on{border-color:var(--haven-gold);color:var(--haven-gold)}.nb-status-pick input{display:none}
+.nb-reader-text{max-height:65vh;overflow:auto;font-family:Georgia,serif;line-height:1.8}

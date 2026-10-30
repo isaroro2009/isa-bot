@@ -29,7 +29,6 @@ import { InvitePanel } from "@/components/InvitePanel";
 import { FeedbackPanel } from "@/components/FeedbackPanel";
 import { TechNewsPanel } from "@/components/TechNewsPanel";
 import { IsaBrowser } from "@/components/IsaBrowser";
-import { IsaVideo } from "@/components/IsaVideo";
 
 import { claimReferralCode, getMyReferralInfo } from "@/lib/referrals.functions";
 import { ShareCardButton } from "@/components/ShareCard";
@@ -1211,7 +1210,6 @@ function IsaBot() {
   const [settingsExpanded, setSettingsExpanded] = useState(true);
   const [dashboardOpen, setDashboardOpen] = useState(true);
   const [browserOpen, setBrowserOpen] = useState(false);
-  const [videoOpen, setVideoOpen] = useState(false);
 
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   // 🎨 Restaura el tema comprado con IBC
@@ -2720,7 +2718,7 @@ ${rows}
       eyebrow: "IDEAS QUE TOMAN FORMA",
       items: [
         { title: "Proyectos con IsaBot", description: "Espacios con instrucciones y memoria propia, estilo Claude y Codex.", icon: "🗂️", art: "notes", open: () => { window.location.href = "/proyectos"; } },
-        { title: "IsaVideo Studio", description: "Tu web convertida en video con la dirección de IsaBot.", icon: "🎬", art: "studio", open: () => { if (needAuth()) return; setDashboardOpen(false); setBrowserOpen(false); setVideoOpen(true); } },
+        { title: "IsaVideo Studio", description: "Tu web convertida en video con la dirección de IsaBot.", icon: "🎬", art: "studio", open: () => { if (needAuth()) return; window.open("/videos", "isavideo", "noopener"); } },
         { title: "IsaStudio", description: "Tu Canva galáctico: posts, slides, pósters y documentos con IA.", icon: "🎨", art: "palette", open: () => openApp("/studio", "isahaven-studio") },
         { title: "Herramientas Recomendadas", description: "Las apps que IsaBot recomienda para estudiar, crear y emprender.", icon: "🛠️", art: "palette", open: () => { window.location.href = "/herramientas"; } },
         { title: "Outlines para Procreate", description: "Bocetos listos para llevar a tu lienzo.", icon: "✦", art: "outline", premium: true, open: () => tryOpenPremium("outlines") },
@@ -3080,9 +3078,6 @@ ${rows}
         )}
 
         <div className="messages" ref={messagesRef} hidden={showDashboard}>
-          <div hidden={!videoOpen} className="mx-auto mb-6 w-full max-w-3xl">
-            <IsaVideo onClose={() => setVideoOpen(false)} />
-          </div>
           {currentMessages.map((m, i) => {
             if (m.sender === "user") return (
               <div key={i} className="user">
@@ -3161,7 +3156,7 @@ ${rows}
           </div>
         )}
         <div className="quick-actions" role="toolbar" aria-label="Acciones rápidas">
-          <Button variant={videoOpen ? "default" : "outline"} onClick={() => { setBrowserOpen(false); setVideoOpen((open) => !open); }} aria-expanded={videoOpen} title="IsaVideo"><span aria-hidden="true">🎬</span>IsaVideo</Button>
+          <Button variant="outline" onClick={() => window.open("/videos", "isavideo", "noopener")} title="Abrir IsaVideo en una ventana aparte"><span aria-hidden="true">🎬</span>IsaVideo</Button>
           {neonUnlocked && (
             <button
               type="button"

@@ -1180,6 +1180,45 @@ export type Database = {
         }
         Relationships: []
       }
+      notebooks: {
+        Row: {
+          author_name: string
+          content: string
+          created_at: string
+          genre: string
+          id: string
+          published_at: string | null
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          author_name?: string
+          content?: string
+          created_at?: string
+          genre?: string
+          id?: string
+          published_at?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          author_name?: string
+          content?: string
+          created_at?: string
+          genre?: string
+          id?: string
+          published_at?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       organization_invites: {
         Row: {
           accepted_at: string | null

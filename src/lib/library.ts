@@ -10,7 +10,17 @@ import actividades from "@/assets/portfolio/actividades.jpg";
  * amazonUrl: enlace de compra en Amazon. rentUrl: enlace de cobro hosted para alquilarlo (opcional).
  * story: mini historia de muestra que se lee dentro de IsaHaven.
  */
-export type StoreBook = { id: string; title: string; tagline: string; description: string; cover: string; amazonUrl: string; story?: string[]; rentUrl?: string; rentLabel?: string };
+export type StoreBook = { id: string; title: string; tagline: string; description: string; cover: string; amazonUrl: string; story?: string[]; rentUrl?: string; rentLabel?: string; wompiPrintUrl?: string; wompiDigitalUrl?: string };
+
+/** Enlaces de pago Wompi por libro. Pega aquí cada enlace (impreso y digital); vacío = "Próximamente". */
+export const WOMPI_BOOK_LINKS: Record<string, { print?: string; digital?: string }> = {
+  "sofia-selva": {}, "papa-noel": {}, "kawaii-dolls": {}, "fairies": {}, "valentine": {}, "actividades": {},
+};
+
+export function bookCheckoutUrl(id: string, format: "print" | "digital"): string | null {
+  const url = WOMPI_BOOK_LINKS[id]?.[format]?.trim();
+  return url && /^https:\/\/(checkout\.wompi\.co|checkout\.co\.uat\.wompi\.dev)\//.test(url) ? url : null;
+}
 
 export const KDP_AUTHOR_URL = "https://www.amazon.com/stores/author/B0CZWX6YRB/allbooks";
 

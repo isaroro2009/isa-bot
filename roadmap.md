@@ -45,3 +45,10 @@
 - [x] Editor de diseño de IsaStudio con aspecto Canva (barra degradada, menú lateral de iconos, lienzo gris, panel de propiedades).
 - [x] Arreglar crear/recuperar frase clave (enlace del correo y errores claros).
 - [x] Botón Cerrar sesión en la portada de IsaHaven y en Mi cuenta; confirmar «Que IsaBot olvide todo» sin ventanas del navegador.
+
+## Plan oct-2026 (libros / cuaderno / video / IsaBot)
+- [x] Libros: elegir impreso o digital (enlaces Wompi pendientes de la usuaria) y portadas arregladas
+- [x] Cuaderno Inteligente: borrador/privado/público, IA, Obras de la comunidad + IsaSpace, PDF
+- [x] IsaVideo abre en ventana aparte
+- [ ] IsaVideo de 1 minuto con voz (varias escenas + narración) y selector de modelos
+- [ ] IsaBot rediseñada estilo Claude (barra lateral, proyectos, skills, artefactos, pasos del agente)
