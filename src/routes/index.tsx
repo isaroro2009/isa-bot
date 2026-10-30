@@ -118,6 +118,7 @@ async function chatFetch(body: unknown): Promise<Response> {
       ? {
           ...(body as Record<string, unknown>),
           vibe: ACTIVE_VIBE,
+          ...(getWorkContext() ? { contexto: getWorkContext() } : {}),
           ...(ACTIVE_VIBE === "custom" && ACTIVE_CUSTOM_VIBE ? { customVibe: ACTIVE_CUSTOM_VIBE } : {}),
         }
       : body;
@@ -170,6 +171,7 @@ type Chat = {
   pinned: boolean;
   createdAt: string;
   title?: string;
+  projectId?: string | null;
 };
 
 type TaskPriority = "low" | "med" | "high";
