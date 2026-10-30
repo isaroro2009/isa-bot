@@ -22,6 +22,7 @@ import { ChatActionCardView, type ChatAction } from "@/components/ChatActionCard
 
 import { createReminder } from "@/lib/reminders.functions";
 import { DesktopCowork } from "@/components/DesktopCowork";
+import { revokeComputer } from '@/lib/computer';
 import { isDesktopApp } from "@/lib/desktop-bridge";
 import { IsaSpacePanel } from "@/components/IsaSpacePanel";
 import { AcademyPanel } from "@/components/AcademyPanel";
@@ -2814,8 +2815,10 @@ ${rows}
         }}
         onOpenProjects={() => { if (!needAuth()) setProjectsOpen(true); }}
         onOpenSkills={() => { if (!needAuth()) setSkillsOpen(true); }}
+        onComputer={() => { if (!needAuth()) setPanel('cowork'); }}
         onHome={() => { setBrowserOpen(false); setSidebarOpen(false); setDashboardOpen(true); }}
         onSignOut={async () => {
+          await revokeComputer();
           try { window.localStorage.removeItem("isabot.accessKey"); } catch { /* noop */ }
           await supabase.auth.signOut();
         }}

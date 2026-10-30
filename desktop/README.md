@@ -1,5 +1,19 @@
 # IsaBot Desktop 🖥️
 
+## Current permissioned client (v2, not released)
+
+The maintained entry point is `desktop/web/main.cjs`; the legacy files below are not the release source. Version 2 loads `https://isarorostudio.com` in a sandboxed, isolated renderer with a narrow `isaComputer` preload. Never package the legacy unrestricted IPC client.
+
+Project folders are selected through native dialogs and represented by session-only opaque tokens. Native confirmation is required for every write, rename, new folder and move to trash; edits keep original backups. Secrets, symlinks and paths outside the grant are rejected. File text is limited to 200 KB; AI suggestions use at most 40,000 characters and require explicit sharing approval.
+
+PC assistance requires explicit screen-sharing consent and confirmation for each capture and action. Sessions expire after five minutes or 24 actions; Ctrl/Cmd+Shift+Esc cancels. No arbitrary shell commands or shortcut combinations are exposed. The web app must be signed in to request AI suggestions. Navigation, window close and sign-out revoke grants.
+
+Install and package `desktop/web` independently using its pinned Electron and packager dependencies on the target OS. Native nut-js modules require target-platform installation. Test screen-capture/accessibility permissions, focus restoration, display scaling, cancellation and folder operations on real Windows/macOS/Linux before distributing. Mac releases must remain DMG and satisfy the existing bundle and UDIF validation rules. The current public downloads are still v1; do not replace their links until v2 is tested. No new installer is delivered by this change.
+
+Run native unit tests with `node --test desktop/web/*.test.cjs` from the repository root.
+
+## Legacy client documentation (not for release)
+
 App nativa que envuelve **isa-bot.lovable.app** y le da a IsaBot control real del PC:
 screenshot de pantalla, mover el mouse, escribir, abrir apps, leer/escribir archivos.
 

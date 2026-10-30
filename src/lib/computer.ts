@@ -37,7 +37,7 @@ export async function askComputer(mensaje: string, signal: AbortSignal, imagen?:
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new Error('Inicia sesión para usar IsaBot');
-  const base = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, '') ?? '';
+  const base = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ?? '';
   const response = await fetch(`${base}/api/chat`, { method: 'POST', signal, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ mensaje, imagen, contexto: getWorkContext(), personalidad: 'profesional', historial: [] }) });
   const result = await response.json();
   if (!response.ok || result.tipo === 'imagen' || typeof result.respuesta !== 'string') throw new Error(result.respuesta || 'IsaBot no pudo preparar esta acción');
