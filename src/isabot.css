@@ -7871,3 +7871,5 @@ body {
 .chat-container:not(.haven-dashboard-active) .attach-btn,.chat-container:not(.haven-dashboard-active) .mic-btn{width:32px!important;height:32px!important;display:grid;place-items:center;padding:0!important}
 .chat-container:not(.haven-dashboard-active) [class*="share-card"],.chat-container:not(.haven-dashboard-active) .share-card-btn{display:none!important}
 @media(max-width:899px){.chat-container:not(.haven-dashboard-active) .header{padding-left:56px!important}.chat-container:not(.haven-dashboard-active) .junta-toggle{font-size:0!important;width:32px!important}.chat-container:not(.haven-dashboard-active) .junta-toggle::first-letter{font-size:14px}}
+@media(min-width:900px){body:has(.cw-sidebar.open) .chat-container:not(.haven-dashboard-active) .header{left:272px!important;width:auto!important;right:0}}
+.cw-sidebar .cw-top{position:relative;z-index:5;background:inherit}
