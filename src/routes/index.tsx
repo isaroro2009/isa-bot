@@ -3004,9 +3004,6 @@ ${rows}
                       <BotBubbleBody text={m.text} />
                       {m.action && <ChatActionCardView action={m.action} />}
 
-                      {!m.thinking && !m.error && m.text.trim().length > 40 && (
-                        <ShareCardButton text={m.text} neon={neonOn && neonUnlocked} />
-                      )}
                       {!m.thinking && <ThreadChip count={m.thread?.length ?? 0} onOpen={() => setThreadIdx(i)} />}
                     </>
                   )}

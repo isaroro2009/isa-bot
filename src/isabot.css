@@ -7864,3 +7864,12 @@ body {
 .cw-card{border:1px solid var(--border);border-radius:12px;padding:12px;display:grid;gap:8px}.cw-card p{font-size:13px;color:var(--muted-foreground);margin:0}
 .cw-sub{margin-top:16px;font-size:14px;font-weight:600}.cw-switch{display:flex;gap:6px;align-items:center;font-size:13px}
 @media(min-width:900px){body.sidebar-open .header{opacity:1;pointer-events:auto}}
+.cw-sidebar{z-index:1000}.cw-overlay{z-index:999}.cw-open-btn{z-index:998}
+.chat-container:not(.haven-dashboard-active) .bot-row .bot,.chat-container:not(.haven-dashboard-active) .bot-row .bot *:not(code):not(pre){border-color:transparent;background-image:none}
+.chat-container:not(.haven-dashboard-active) .bot-row .bot{background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important}
+.chat-container:not(.haven-dashboard-active) .junta-toggle{width:auto!important;min-width:0!important;padding:4px 8px!important;white-space:nowrap;height:32px}
+.chat-container:not(.haven-dashboard-active) .attach-btn,.chat-container:not(.haven-dashboard-active) .mic-btn{width:32px!important;height:32px!important;display:grid;place-items:center;padding:0!important}
+.chat-container:not(.haven-dashboard-active) [class*="share-card"],.chat-container:not(.haven-dashboard-active) .share-card-btn{display:none!important}
+@media(max-width:899px){.chat-container:not(.haven-dashboard-active) .header{padding-left:56px!important}.chat-container:not(.haven-dashboard-active) .junta-toggle{font-size:0!important;width:32px!important}.chat-container:not(.haven-dashboard-active) .junta-toggle::first-letter{font-size:14px}}
+@media(min-width:900px){body:has(.cw-sidebar.open) .chat-container:not(.haven-dashboard-active) .header{left:272px!important;width:auto!important;right:0}}
+.cw-sidebar .cw-top{position:relative;z-index:5;background:inherit}
