@@ -1631,6 +1631,7 @@ function IsaBot() {
   const currentMessages = currentChat?.messages ?? [];
   const [projectsOpen, setProjectsOpen] = useState(false);
   const [skillsOpen, setSkillsOpen] = useState(false);
+  const workspace = useWorkspace(!!authUser, currentChat?.projectId ?? null);
 
   // 📄 Exportar la conversación actual a PDF (usa el diálogo de impresión del sistema)
   function exportChatToPdf() {
