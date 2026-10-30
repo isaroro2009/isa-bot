@@ -1,1 +1,1 @@
-{"name":"isahaven-desktop","version":"1.1.0","main":"main.cjs","private":true,"description":"IsaHaven desktop client","author":"IsaRoRo Studio","license":"UNLICENSED"}
+{"name":"isahaven-desktop","version":"2.0.0","main":"main.cjs","private":true,"description":"IsaHaven desktop with supervised project folders and PC actions","author":"IsaRoRo Studio","license":"UNLICENSED","scripts":{"start":"electron .","test":"node --test *.test.cjs"},"dependencies":{"@nut-tree-fork/nut-js":"4.2.6"},"devDependencies":{"electron":"33.4.11","@electron/packager":"18.3.6"}}
