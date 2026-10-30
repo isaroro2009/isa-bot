@@ -74,10 +74,10 @@ function Library() {
         <div className="library-section-head"><h2 id="store">Tienda · Mis libros en Amazon KDP</h2><Button asChild variant="outline"><a href={KDP_AUTHOR_URL} target="_blank" rel="noopener noreferrer"><ShoppingCart /> Ver todos en Amazon</a></Button></div>
         <div className="library-grid">
           {storeBooks.map((b) => <article key={b.id} className="library-book">
-            <Button variant="ghost" className="library-cover" aria-label={`Leer la mini historia de ${b.title}`} onClick={() => setStory(b)}><img src={b.cover} alt={`Portada de ${b.title}`} className="library-cover-img" /></Button>
+            <Button variant="ghost" className="library-cover" aria-label={`Ver ${b.title}`} onClick={() => b.story && setStory(b)}><img src={b.cover} alt={`Portada de ${b.title}`} className="library-cover-img" /></Button>
             <h3>{b.title}</h3><p className="library-tagline">{b.tagline}</p><p>{b.description}</p>
             <div className="library-store-actions">
-              <Button variant="secondary" onClick={() => setStory(b)}><BookOpen /> Leer mini historia</Button>
+              {b.story && <Button variant="secondary" onClick={() => setStory(b)}><BookOpen /> Leer mini historia</Button>}
               <Button asChild><a href={b.amazonUrl} target="_blank" rel="noopener noreferrer"><ShoppingCart /> Comprar en Amazon</a></Button>
               {b.rentUrl && <Button asChild variant="outline"><a href={b.rentUrl} target="_blank" rel="noopener noreferrer">{b.rentLabel ?? "Alquilar"}</a></Button>}
             </div>
@@ -90,7 +90,7 @@ function Library() {
       <img src={story.cover} alt="" className="library-story-cover" />
       <DialogTitle>{story.title}</DialogTitle>
       <DialogDescription>{story.tagline}</DialogDescription>
-      <div className="library-story-text">{story.story.map((p, i) => <p key={i}>{p}</p>)}</div>
+      <div className="library-story-text">{(story.story ?? []).map((p, i) => <p key={i}>{p}</p>)}</div>
       <p className="library-tagline">¿Quieres saber cómo termina?</p>
       <Button asChild><a href={story.amazonUrl} target="_blank" rel="noopener noreferrer"><ShoppingCart /> Continuar en Amazon</a></Button>
     </DialogContent></Dialog>}
