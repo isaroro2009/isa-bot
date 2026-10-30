@@ -11,6 +11,7 @@ import { storeBooks, KDP_AUTHOR_URL, bookCheckoutUrl, type StoreBook } from "@/l
 import { readingCoach } from "@/lib/library.functions";
 import { bookChat } from "@/lib/projects.functions";
 import { daysBetween, nextStreak, pagesPerDay, progressPercent, streakStatus, todayLocalISO } from "@/lib/reading-plan";
+import { SmartNotebook } from "@/components/SmartNotebook";
 import { uploadUserFile, signedFileUrl, removeUserFile } from "@/lib/user-files";
 
 export const Route = createFileRoute("/biblioteca")({
@@ -70,6 +71,8 @@ function Library() {
           </article>)}
         </div>
       </section>
+
+      <SmartNotebook signedIn={signedIn} />
 
       <section aria-labelledby="store" className="library-store">
         <div className="library-section-head"><h2 id="store">Tienda · Mis libros en Amazon KDP</h2><Button asChild variant="outline"><a href={KDP_AUTHOR_URL} target="_blank" rel="noopener noreferrer"><ShoppingCart /> Ver todos en Amazon</a></Button></div>
