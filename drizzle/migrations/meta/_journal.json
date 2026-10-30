@@ -85,6 +85,13 @@
       "when": 1793396662497,
       "tag": "0011_notebooks_publish_server_only",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1793397372940,
+      "tag": "0012_custom_skills",
+      "breakpoints": true
     }
   ]
 }
