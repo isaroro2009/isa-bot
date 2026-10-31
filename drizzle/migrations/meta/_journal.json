@@ -99,6 +99,13 @@
       "when": 1793408876993,
       "tag": "0013_isa_apps_gallery",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1793468393440,
+      "tag": "0014_isa_daily_credits",
+      "breakpoints": true
     }
   ]
 }
