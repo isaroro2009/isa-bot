@@ -67,6 +67,8 @@ export function ClaudeSidebar(p: SidebarProps) {
       {searching && <input autoFocus className="cw-search" placeholder="Buscar chats…" value={q} onChange={(e) => setQ(e.target.value)} />}
       <button type="button" className="cw-item" onClick={p.onOpenProjects}><FolderClosed size={16} /> Proyectos</button>
       <button type="button" className="cw-item" onClick={p.onOpenSkills}><Wand2 size={16} /> Skills</button>
+      <a className="cw-item" href="/constructor"><Plus size={16} /> Crear app</a>
+      <a className="cw-item" href="/apps"><Home size={16} /> Galería de apps</a>
       <button type="button" className="cw-item" onClick={p.onHome}><Home size={16} /> IsaHaven</button>
     </nav>
     <div className="cw-scroll">
