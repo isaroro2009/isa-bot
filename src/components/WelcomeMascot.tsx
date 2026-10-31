@@ -168,7 +168,7 @@ export function WelcomeMascot({ userId }: { userId?: string }) {
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(clone));
   };
   const toggleAcc = (a: typeof ACCS[number]) => up({ accessories: draft.accessories.includes(a) ? draft.accessories.filter(x => x !== a) : [...draft.accessories, a] });
-  const row = (label: string, value: number, min: number, max: number, on: (n: number) => void) => <label className="wm-slider"><span>{label}<em>{value.toFixed(2)}</em></span><Slider min={min} max={max} step={0.05} value={[value]} onValueChange={([n]) => setDraftRaw({ ...draft, ...{} }) || on(n)} /></label>;
+  const row = (label: string, value: number, min: number, max: number, on: (n: number) => void) => <label className="wm-slider"><span>{label}<em>{value.toFixed(2)}</em></span><Slider min={min} max={max} step={0.05} value={[value]} onValueChange={([n]) => on(n)} /></label>;
 
   return <div className="welcome-mascot">
     <Mascot look={look} />
