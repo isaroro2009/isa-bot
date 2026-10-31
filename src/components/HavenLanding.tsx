@@ -64,7 +64,6 @@ export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], ex
       <div className="hl-banner"><img src={planet} alt="" width={1920} height={640} /><Sparkles className="hl-spark" /></div>
 
       <section id="hl-ecosistema" className="hl-section hl-glow" data-htour="row-0">
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6"><div><h2>Halloween con IsaBot</h2><p className="hl-sub">Inventa su disfraz o solicita un saludo para tu peque.</p></div><Button asChild className="hl-cta"><Link to="/halloween">Ver Halloween <ArrowRight /></Link></Button></div>
         <span className="hl-eyebrow">Ecosistema digital</span>
         <h2>Herramientas creadas para inspirarte</h2>
         <p className="hl-sub">Explora todas las soluciones que IsaHaven tiene preparadas para impulsar tus estudios, proyectos y organización diaria.</p>
