@@ -89,7 +89,7 @@ function DescargarPage() {
             {' · '}<a href={macIntel.url} download>Mac (Intel) · DMG</a>
           </div>
           <p className="dl-help">En Mac, abre el DMG y arrastra IsaHaven a Aplicaciones. En Windows y Linux, extrae el ZIP antes de abrir IsaHaven. Necesita internet. Las versiones aún no tienen firma digital ni pruebas de instalación en cada sistema: tu equipo puede mostrar una advertencia; no desactives sus protecciones.</p>
-          <p className="dl-help">Estas descargas todavía no incluyen acceso local a carpetas ni control de aplicaciones. Esa nueva versión de PC está pendiente de empaquetado y pruebas de permisos.</p>
+          <p className="dl-help">Versión 2 para Mac y Windows: IsaBot puede vincular carpetas, editar archivos y controlar ratón y teclado, siempre pidiendo tu permiso. En Mac, al primer uso activa IsaHaven en Ajustes › Privacidad › Grabación de pantalla y Accesibilidad.</p>
         </div>
         <div className="dl-art">
           <div className="dl-window">

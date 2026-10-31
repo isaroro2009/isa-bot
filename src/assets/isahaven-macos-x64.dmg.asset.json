@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "asset_id": "e21fa73d-fe78-4eb1-bd08-4e7f81cc1dd0",
+  "asset_id": "bc33bbf3-2ced-486f-a3d3-d66cd7f84f10",
   "project_id": "8567fee6-efba-493a-9992-b46fab1eeaa1",
-  "url": "/__l5e/assets-v1/e21fa73d-fe78-4eb1-bd08-4e7f81cc1dd0/isahaven-macos-x64.dmg",
-  "r2_key": "a/v1/8567fee6-efba-493a-9992-b46fab1eeaa1/e21fa73d-fe78-4eb1-bd08-4e7f81cc1dd0/isahaven-macos-x64.dmg",
+  "url": "/__l5e/assets-v1/bc33bbf3-2ced-486f-a3d3-d66cd7f84f10/isahaven-macos-x64.dmg",
+  "r2_key": "a/v1/8567fee6-efba-493a-9992-b46fab1eeaa1/bc33bbf3-2ced-486f-a3d3-d66cd7f84f10/isahaven-macos-x64.dmg",
   "original_filename": "isahaven-macos-x64.dmg",
-  "size": 116329391,
-  "content_type": "application/x-apple-diskimage",
-  "created_at": "2026-10-25T04:25:59Z"
+  "size": 120755476,
+  "content_type": "application/octet-stream",
+  "created_at": "2026-10-31T00:34:29Z"
 }
