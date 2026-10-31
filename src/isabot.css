@@ -7873,3 +7873,8 @@ body {
 @media(max-width:899px){.chat-container:not(.haven-dashboard-active) .header{padding-left:56px!important}.chat-container:not(.haven-dashboard-active) .junta-toggle{font-size:0!important;width:32px!important}.chat-container:not(.haven-dashboard-active) .junta-toggle::first-letter{font-size:14px}}
 @media(min-width:900px){body:has(.cw-sidebar.open) .chat-container:not(.haven-dashboard-active) .header{left:272px!important;width:auto!important;right:0}}
 .cw-sidebar .cw-top{position:relative;z-index:5;background:inherit}
+.isa-mode-switch{display:inline-flex;flex-shrink:0;border-radius:999px;padding:2px;gap:2px;border:1px solid color-mix(in oklab,var(--primary,#c9a0e8) 45%,transparent)}
+.isa-mode-switch button{border:0;background:transparent;color:inherit;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.isa-mode-switch button.on{background:var(--primary,#7c3aed);color:var(--primary-foreground,#fff)}
+.isa-credit-pill{flex-shrink:0;font-size:12px;font-weight:700;padding:5px 9px;border-radius:999px;background:color-mix(in oklab,var(--primary,#c9a0e8) 18%,transparent);white-space:nowrap}
+@media (max-width:480px){.isa-mode-switch button{padding:4px 6px;font-size:11px}.isa-credit-pill{font-size:11px;padding:4px 6px}}

@@ -1100,6 +1100,13 @@ function IsaBot() {
   const [currentChatId, setCurrentChatId] = useState<string | null>(null);
   const [input, setInput] = useState("");
   const [modoJunta, setModoJunta] = useState(false);
+  const [modo, setModo] = useState<"chat" | "plan" | "build">("chat");
+  const [credits, setCredits] = useState<{ pro: boolean; remaining: number; limit: number } | null>(null);
+  const refreshCredits = useCallback(async () => {
+    const { data } = await supabase.rpc("isa_credit_status");
+    if (data) setCredits(data as { pro: boolean; remaining: number; limit: number });
+  }, []);
+  useEffect(() => { void refreshCredits(); }, [refreshCredits]);
   const [sending, setSending] = useState(false);
   const sendingRef = useRef(false);
   const turnsRef = useRef(0);
@@ -2020,8 +2027,10 @@ ${rows}
         imagen: image ?? undefined,
         crackMode: useCrack,
         modoJunta,
+        modo,
       } as Record<string, unknown>);
       const data = await response.json();
+      void refreshCredits();
       updateCurrentChat((msgs) => {
         const cleaned = msgs.filter((m) => !m.thinking);
         if (data.tipo === "imagen") return [...cleaned, { sender: "bot", text: data.respuesta, type: "imagen" }];
@@ -3069,6 +3078,23 @@ ${rows}
         </div>
         <div className="input-area">
           <label htmlFor="fileInput" className="attach-btn" title="Adjuntar foto">📎</label>
+          <div className="isa-mode-switch" role="radiogroup" aria-label="Modo de IsaBot">
+            {([
+              ["chat", "💬 Chat", 1, "Conversar y resolver dudas"],
+              ["plan", "📋 Plan", 2, "Planear paso a paso antes de construir"],
+              ["build", "⚡ Build", 3, "Construir apps, código y documentos completos"],
+            ] as const).map(([k, label, cost, tip]) => (
+              <button key={k} type="button" role="radio" aria-checked={modo === k}
+                className={modo === k ? "on" : ""} onClick={() => setModo(k)} title={`${tip} · ${cost} crédito${cost > 1 ? "s" : ""}`}>
+                {label}
+              </button>
+            ))}
+          </div>
+          {credits && (
+            <span className="isa-credit-pill" title={credits.pro ? "PRO: créditos ilimitados" : "Créditos de hoy · se recargan cada día"}>
+              {credits.pro ? "👑 ∞" : `🪙 ${credits.remaining}/${credits.limit}`}
+            </span>
+          )}
           <button
             type="button"
             className={`junta-toggle ${modoJunta ? "on" : ""}`}
