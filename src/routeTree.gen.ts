@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AppsRouteImport } from './routes/apps'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BibliotecaRouteImport } from './routes/biblioteca'
 import { Route as EmpresasRouteImport } from './routes/empresas'
@@ -24,6 +25,7 @@ import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as AuthenticatedAcademyRouteImport } from './routes/_authenticated/academy'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedBienvenidaRouteImport } from './routes/_authenticated/bienvenida'
+import { Route as AuthenticatedConstructorRouteImport } from './routes/_authenticated/constructor'
 import { Route as AuthenticatedIsaspaceRouteImport } from './routes/_authenticated/isaspace'
 import { Route as AuthenticatedMuseoRouteImport } from './routes/_authenticated/museo'
 import { Route as AuthenticatedOficinaRouteImport } from './routes/_authenticated/oficina'
@@ -70,6 +72,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppsRoute = AppsRouteImport.update({
+  id: '/apps',
+  path: '/apps',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -137,6 +144,12 @@ const AuthenticatedBienvenidaRoute = AuthenticatedBienvenidaRouteImport.update({
   path: '/bienvenida',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedConstructorRoute =
+  AuthenticatedConstructorRouteImport.update({
+    id: '/constructor',
+    path: '/constructor',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedIsaspaceRoute = AuthenticatedIsaspaceRouteImport.update({
   id: '/isaspace',
   path: '/isaspace',
@@ -343,6 +356,7 @@ const LovableEmailTransactionalPreviewRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/apps': typeof AppsRoute
   '/auth': typeof AuthRoute
   '/biblioteca': typeof BibliotecaRoute
   '/empresas': typeof EmpresasRoute
@@ -356,6 +370,7 @@ export interface FileRoutesByFullPath {
   '/academy': typeof AuthenticatedAcademyRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/bienvenida': typeof AuthenticatedBienvenidaRoute
+  '/constructor': typeof AuthenticatedConstructorRoute
   '/isaspace': typeof AuthenticatedIsaspaceRoute
   '/museo': typeof AuthenticatedMuseoRoute
   '/oficina': typeof AuthenticatedOficinaRoute
@@ -397,6 +412,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/apps': typeof AppsRoute
   '/auth': typeof AuthRoute
   '/biblioteca': typeof BibliotecaRoute
   '/empresas': typeof EmpresasRoute
@@ -410,6 +426,7 @@ export interface FileRoutesByTo {
   '/academy': typeof AuthenticatedAcademyRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/bienvenida': typeof AuthenticatedBienvenidaRoute
+  '/constructor': typeof AuthenticatedConstructorRoute
   '/isaspace': typeof AuthenticatedIsaspaceRoute
   '/museo': typeof AuthenticatedMuseoRoute
   '/oficina': typeof AuthenticatedOficinaRoute
@@ -452,6 +469,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/apps': typeof AppsRoute
   '/auth': typeof AuthRoute
   '/biblioteca': typeof BibliotecaRoute
   '/empresas': typeof EmpresasRoute
@@ -465,6 +483,7 @@ export interface FileRoutesById {
   '/_authenticated/academy': typeof AuthenticatedAcademyRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/bienvenida': typeof AuthenticatedBienvenidaRoute
+  '/_authenticated/constructor': typeof AuthenticatedConstructorRoute
   '/_authenticated/isaspace': typeof AuthenticatedIsaspaceRoute
   '/_authenticated/museo': typeof AuthenticatedMuseoRoute
   '/_authenticated/oficina': typeof AuthenticatedOficinaRoute
@@ -508,6 +527,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/apps'
     | '/auth'
     | '/biblioteca'
     | '/empresas'
@@ -521,6 +541,7 @@ export interface FileRouteTypes {
     | '/academy'
     | '/admin'
     | '/bienvenida'
+    | '/constructor'
     | '/isaspace'
     | '/museo'
     | '/oficina'
@@ -562,6 +583,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/apps'
     | '/auth'
     | '/biblioteca'
     | '/empresas'
@@ -575,6 +597,7 @@ export interface FileRouteTypes {
     | '/academy'
     | '/admin'
     | '/bienvenida'
+    | '/constructor'
     | '/isaspace'
     | '/museo'
     | '/oficina'
@@ -616,6 +639,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/apps'
     | '/auth'
     | '/biblioteca'
     | '/empresas'
@@ -629,6 +653,7 @@ export interface FileRouteTypes {
     | '/_authenticated/academy'
     | '/_authenticated/admin'
     | '/_authenticated/bienvenida'
+    | '/_authenticated/constructor'
     | '/_authenticated/isaspace'
     | '/_authenticated/museo'
     | '/_authenticated/oficina'
@@ -672,6 +697,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AppsRoute: typeof AppsRoute
   AuthRoute: typeof AuthRoute
   BibliotecaRoute: typeof BibliotecaRoute
   EmpresasRoute: typeof EmpresasRoute
@@ -721,6 +747,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/apps': {
+      id: '/apps'
+      path: '/apps'
+      fullPath: '/apps'
+      preLoaderRoute: typeof AppsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -812,6 +845,13 @@ declare module '@tanstack/react-router' {
       path: '/bienvenida'
       fullPath: '/bienvenida'
       preLoaderRoute: typeof AuthenticatedBienvenidaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/constructor': {
+      id: '/_authenticated/constructor'
+      path: '/constructor'
+      fullPath: '/constructor'
+      preLoaderRoute: typeof AuthenticatedConstructorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/isaspace': {
@@ -1105,6 +1145,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAcademyRoute: typeof AuthenticatedAcademyRoute
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedBienvenidaRoute: typeof AuthenticatedBienvenidaRoute
+  AuthenticatedConstructorRoute: typeof AuthenticatedConstructorRoute
   AuthenticatedIsaspaceRoute: typeof AuthenticatedIsaspaceRoute
   AuthenticatedMuseoRoute: typeof AuthenticatedMuseoRoute
   AuthenticatedOficinaRoute: typeof AuthenticatedOficinaRoute
@@ -1123,6 +1164,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAcademyRoute: AuthenticatedAcademyRoute,
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedBienvenidaRoute: AuthenticatedBienvenidaRoute,
+  AuthenticatedConstructorRoute: AuthenticatedConstructorRoute,
   AuthenticatedIsaspaceRoute: AuthenticatedIsaspaceRoute,
   AuthenticatedMuseoRoute: AuthenticatedMuseoRoute,
   AuthenticatedOficinaRoute: AuthenticatedOficinaRoute,
@@ -1143,6 +1185,7 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AppsRoute: AppsRoute,
   AuthRoute: AuthRoute,
   BibliotecaRoute: BibliotecaRoute,
   EmpresasRoute: EmpresasRoute,
