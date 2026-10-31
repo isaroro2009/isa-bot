@@ -34,7 +34,6 @@ const TECH = [
   { e: "🌌", t: "IsaHaven", d: "Ecosistema de IA para aprender, crear y organizarse: chat, biblioteca, comunidad, academia y economía IBC.", to: "/" as const },
   { e: "🤖", t: "IsaBot + Junta de IAs", d: "Asistente con agentes que navegan la web, crean PDFs, envían correos, recordatorios y deliberan en junta.", to: "/" as const },
   { e: "🎬", t: "IsaVideo", d: "Analiza una página web y genera un video promocional con IA en Full HD.", to: "/videos" as const },
-  { e: "💻", t: "Apps de escritorio", d: "IsaHaven para Windows, Mac (DMG) y Linux, conectadas siempre a la versión en vivo.", to: "/descargar" as const },
   { e: "📊", t: "Pitch para inversores", d: "Métricas, arquitectura y visión del producto.", to: "/pitch" as const },
 ];
 
