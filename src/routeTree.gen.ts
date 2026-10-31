@@ -15,7 +15,6 @@ import { Route as AppsRouteImport } from './routes/apps'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BibliotecaRouteImport } from './routes/biblioteca'
 import { Route as EmpresasRouteImport } from './routes/empresas'
-import { Route as HalloweenRouteImport } from './routes/halloween'
 import { Route as HerramientasRouteImport } from './routes/herramientas'
 import { Route as PitchRouteImport } from './routes/pitch'
 import { Route as PortafolioRouteImport } from './routes/portafolio'
@@ -92,11 +91,6 @@ const BibliotecaRoute = BibliotecaRouteImport.update({
 const EmpresasRoute = EmpresasRouteImport.update({
   id: '/empresas',
   path: '/empresas',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HalloweenRoute = HalloweenRouteImport.update({
-  id: '/halloween',
-  path: '/halloween',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HerramientasRoute = HerramientasRouteImport.update({
@@ -360,7 +354,6 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/biblioteca': typeof BibliotecaRoute
   '/empresas': typeof EmpresasRoute
-  '/halloween': typeof HalloweenRoute
   '/herramientas': typeof HerramientasRoute
   '/pitch': typeof PitchRoute
   '/portafolio': typeof PortafolioRoute
@@ -416,7 +409,6 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/biblioteca': typeof BibliotecaRoute
   '/empresas': typeof EmpresasRoute
-  '/halloween': typeof HalloweenRoute
   '/herramientas': typeof HerramientasRoute
   '/pitch': typeof PitchRoute
   '/portafolio': typeof PortafolioRoute
@@ -473,7 +465,6 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/biblioteca': typeof BibliotecaRoute
   '/empresas': typeof EmpresasRoute
-  '/halloween': typeof HalloweenRoute
   '/herramientas': typeof HerramientasRoute
   '/pitch': typeof PitchRoute
   '/portafolio': typeof PortafolioRoute
@@ -531,7 +522,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/biblioteca'
     | '/empresas'
-    | '/halloween'
     | '/herramientas'
     | '/pitch'
     | '/portafolio'
@@ -587,7 +577,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/biblioteca'
     | '/empresas'
-    | '/halloween'
     | '/herramientas'
     | '/pitch'
     | '/portafolio'
@@ -643,7 +632,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/biblioteca'
     | '/empresas'
-    | '/halloween'
     | '/herramientas'
     | '/pitch'
     | '/portafolio'
@@ -701,7 +689,6 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BibliotecaRoute: typeof BibliotecaRoute
   EmpresasRoute: typeof EmpresasRoute
-  HalloweenRoute: typeof HalloweenRoute
   HerramientasRoute: typeof HerramientasRoute
   PitchRoute: typeof PitchRoute
   PortafolioRoute: typeof PortafolioRoute
@@ -775,13 +762,6 @@ declare module '@tanstack/react-router' {
       path: '/empresas'
       fullPath: '/empresas'
       preLoaderRoute: typeof EmpresasRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/halloween': {
-      id: '/halloween'
-      path: '/halloween'
-      fullPath: '/halloween'
-      preLoaderRoute: typeof HalloweenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/herramientas': {
@@ -1189,7 +1169,6 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BibliotecaRoute: BibliotecaRoute,
   EmpresasRoute: EmpresasRoute,
-  HalloweenRoute: HalloweenRoute,
   HerramientasRoute: HerramientasRoute,
   PitchRoute: PitchRoute,
   PortafolioRoute: PortafolioRoute,
