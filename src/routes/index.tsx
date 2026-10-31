@@ -2,7 +2,7 @@ import { getWorkContext } from "@/lib/work-context";
 import { WelcomeMascot } from "@/components/WelcomeMascot";
 import { ClaudeSidebar, ProjectsDialog, SkillsDialog, greetingFor, useWorkspace } from "@/components/ClaudeWorkspace";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient as useHavenQC } from "@tanstack/react-query";
