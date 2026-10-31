@@ -575,6 +575,77 @@ export type Database = {
         }
         Relationships: []
       }
+      isa_app_votes: {
+        Row: {
+          app_id: string
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          app_id: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          app_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "isa_app_votes_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "isa_apps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      isa_apps: {
+        Row: {
+          author_name: string
+          category: string
+          code: string
+          created_at: string
+          description: string
+          id: string
+          published_at: string | null
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+          votes: number
+        }
+        Insert: {
+          author_name?: string
+          category?: string
+          code?: string
+          created_at?: string
+          description?: string
+          id?: string
+          published_at?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id: string
+          votes?: number
+        }
+        Update: {
+          author_name?: string
+          category?: string
+          code?: string
+          created_at?: string
+          description?: string
+          id?: string
+          published_at?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+          votes?: number
+        }
+        Relationships: []
+      }
       isa_project_messages: {
         Row: {
           content: string
