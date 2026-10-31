@@ -3,10 +3,10 @@ import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { Button } from "@/components/ui/button";
 import mascot from "@/assets/isabot-mascot-current.png.asset.json";
-import windows from '@/assets/isahaven-windows.zip.asset.json';
-import linux from '@/assets/isahaven-linux.zip.asset.json';
-import macIntel from '@/assets/isahaven-macos-x64.dmg.asset.json';
-import macApple from '@/assets/isahaven-macos-arm64.dmg.asset.json';
+import windows from '@/assets/isahaven-v2-windows.zip.asset.json';
+import linux from '@/assets/isahaven-v2-linux.zip.asset.json';
+import macIntel from '@/assets/isahaven-v2-macos-x64.dmg.asset.json';
+import macApple from '@/assets/isahaven-v2-macos-arm64.dmg.asset.json';
 
 import "@/download.css";
 
@@ -26,9 +26,9 @@ export const Route = createFileRoute("/descargar")({
 
 type OS = "windows" | "mac" | "linux" | "ios" | "android";
 const DESKTOP: Record<"windows" | "mac" | "linux", { label: string; url: string }> = {
-  windows: { label: "Windows", url: windows.url },
-  mac: { label: "Mac (Apple Silicon) · DMG", url: macApple.url },
-  linux: { label: "Linux", url: linux.url },
+  windows: { label: "Windows · v2", url: windows.url },
+  mac: { label: "Mac (Apple Silicon) · DMG · v2", url: macApple.url },
+  linux: { label: "Linux · v2", url: linux.url },
 };
 
 function detectOS(): OS {
@@ -86,7 +86,7 @@ function DescargarPage() {
               <span key={k}>{i > 0 && " · "}<a href={DESKTOP[k].url} download>{DESKTOP[k].label}</a></span>
             ))}
             {installEvt && <> · <Button variant="link" type="button" onClick={() => void installEvt.prompt()}>Instalar desde el navegador</Button></>}
-            {' · '}<a href={macIntel.url} download>Mac (Intel) · DMG</a>
+            {' · '}<a href={macIntel.url} download>Mac (Intel) · DMG · v2</a>
           </div>
           <p className="dl-help">En Mac, abre el DMG y arrastra IsaHaven a Aplicaciones. En Windows y Linux, extrae el ZIP antes de abrir IsaHaven. Necesita internet. Las versiones aún no tienen firma digital ni pruebas de instalación en cada sistema: tu equipo puede mostrar una advertencia; no desactives sus protecciones.</p>
           <p className="dl-help">Versión 2 para Mac y Windows: IsaBot puede vincular carpetas, editar archivos y controlar ratón y teclado, siempre pidiendo tu permiso. En Mac, al primer uso activa IsaHaven en Ajustes › Privacidad › Grabación de pantalla y Accesibilidad.</p>
