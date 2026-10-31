@@ -26,9 +26,9 @@ export const Route = createFileRoute("/descargar")({
 
 type OS = "windows" | "mac" | "linux" | "ios" | "android";
 const DESKTOP: Record<"windows" | "mac" | "linux", { label: string; url: string }> = {
-  windows: { label: "Windows", url: windows.url },
-  mac: { label: "Mac (Apple Silicon) · DMG", url: macApple.url },
-  linux: { label: "Linux", url: linux.url },
+  windows: { label: "Windows · v2", url: windows.url },
+  mac: { label: "Mac (Apple Silicon) · DMG · v2", url: macApple.url },
+  linux: { label: "Linux · v2", url: linux.url },
 };
 
 function detectOS(): OS {
