@@ -138,7 +138,7 @@ export function FloatingIsaBot() {
       return next;
     });
   };
-  if (!enabled || ['/', '/auth', '/privacidad', '/terminos', '/reset-password', '/halloween'].includes(pathname)) return null;
+  if (!enabled || ['/', '/auth', '/privacidad', '/terminos', '/reset-password'].includes(pathname)) return null;
   return (
     <div ref={host}  className={`floating-isabot ${walking ? "fib-walking" : ""} ${jumping ? "fib-jumping" : ""} ${talking ? "fib-talking" : ""} ${sleeping ? "fib-sleeping" : ""} ${stroll ? "fib-stroll" : ""}`} style={position ? { left: position.x, top: position.y, right: "auto", bottom: "auto" } : undefined}>
       {msg && (
