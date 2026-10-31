@@ -21,8 +21,6 @@ import { parseEmailIntent, parseDocIntent } from "@/lib/chat-intents";
 import { ChatActionCardView, type ChatAction } from "@/components/ChatActionCards";
 
 import { createReminder } from "@/lib/reminders.functions";
-import { DesktopCowork } from "@/components/DesktopCowork";
-import { revokeComputer } from '@/lib/computer';
 import { isDesktopApp } from "@/lib/desktop-bridge";
 import { IsaSpacePanel } from "@/components/IsaSpacePanel";
 import { AcademyPanel } from "@/components/AcademyPanel";
@@ -963,7 +961,7 @@ function IsaBotPage() {
   );
 }
 
-type PanelKey = null | "tasks" | "palette" | "outlines" | "habits" | "pomodoro" | "subscribe" | "weekly" | "planner" | "notes" | "cowork" | "isaspace" | "myday" | "invite" | "feedback" | "technews" | "academy" | "ibcagent" | "aiguide";
+type PanelKey = null | "tasks" | "palette" | "outlines" | "habits" | "pomodoro" | "subscribe" | "weekly" | "planner" | "notes" | "isaspace" | "myday" | "invite" | "feedback" | "technews" | "academy" | "ibcagent" | "aiguide";
 type ToolKey = "myday" | "tasks" | "planner" | "pomodoro" | "outlines" | "palette" | "notes" | "ibcagent" | "weekly" | "aiguide";
 
 const TOOL_KEYS = new Set<ToolKey>([
@@ -2815,10 +2813,8 @@ ${rows}
         }}
         onOpenProjects={() => { if (!needAuth()) setProjectsOpen(true); }}
         onOpenSkills={() => { if (!needAuth()) setSkillsOpen(true); }}
-        onComputer={() => { if (!needAuth()) setPanel('cowork'); }}
         onHome={() => { setBrowserOpen(false); setSidebarOpen(false); setDashboardOpen(true); }}
         onSignOut={async () => {
-          await revokeComputer();
           try { window.localStorage.removeItem("isabot.accessKey"); } catch { /* noop */ }
           await supabase.auth.signOut();
         }}
@@ -3979,7 +3975,6 @@ ${rows}
 
 
 
-      {panel === "cowork" && <DesktopCowork onClose={() => setPanel(null)} />}
 
       {panel === "ibcagent" && <AgentPdfPanel onClose={closeTool} />}
 

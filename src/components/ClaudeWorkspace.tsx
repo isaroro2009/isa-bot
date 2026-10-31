@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { FolderClosed, FolderPlus, Home, LogOut, MessageSquare, Monitor, PanelLeftClose, Pin, Plus, Search, Shield, Trash2, Wand2, Crown, UserRound } from "lucide-react";
+import { FolderClosed, FolderPlus, Home, LogOut, MessageSquare, PanelLeftClose, Pin, Plus, Search, Shield, Trash2, Wand2, Crown, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
