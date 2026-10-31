@@ -1,4 +1,5 @@
 import { getWorkContext } from "@/lib/work-context";
+import { WelcomeMascot } from "@/components/WelcomeMascot";
 import { ClaudeSidebar, ProjectsDialog, SkillsDialog, greetingFor, useWorkspace } from "@/components/ClaudeWorkspace";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -2965,6 +2966,7 @@ ${rows}
           {currentMessages.length === 0 && (
             <div className="cw-hello">
               <h2><span aria-hidden="true">✳</span> {greetingFor(authUser?.email?.split("@")[0])}</h2>
+              <WelcomeMascot userId={authUser?.id} />
               {workspace.project && <p className="cw-hello-proj">{workspace.project.emoji} Proyecto: {workspace.project.name}</p>}
               <div className="cw-chips">
                 {[["✍️ Escribir", "Ayúdame a escribir "], ["💻 Programar", "Ayúdame a programar "], ["📚 Aprender", "Explícame paso a paso "], ["📄 Crear PDF", "Crea un PDF profesional sobre "], ["🔎 Investigar", "Busca en la web "]].map(([l, t]) => (

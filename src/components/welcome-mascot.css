@@ -1,0 +1,17 @@
+.welcome-mascot{display:grid;justify-items:center;gap:4px;width:100%;color:var(--foreground)}
+.wm-stage{position:relative;width:145px;aspect-ratio:768/1102;flex:none;user-select:none}
+.wm-stage img,.wm-stage svg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.wm-stage img{pointer-events:none}.wm-stage svg{overflow:visible}.wm-face{color:var(--mascot-ink)}
+.wm-eye-white{fill:var(--card)}.wm-pupil{fill:var(--mascot-ink)}.wm-shine{fill:var(--mascot-shine)}.wm-mouth{fill:var(--mascot-mouth);stroke:var(--mascot-ink);stroke-width:6}
+.wm-eye{transform-box:fill-box;transform-origin:center;animation:wm-blink 6s infinite}
+.wm-cloth{fill:var(--wm-color);stroke:var(--mascot-ink);stroke-width:6;stroke-linejoin:round}.wm-trim{fill:var(--card);stroke:var(--mascot-ink);stroke-width:5}.wm-gold{fill:var(--haven-gold);stroke:var(--mascot-ink);stroke-width:5}
+.wm-dialog{width:calc(100% - 24px);max-width:660px;max-height:90dvh;overflow:auto;z-index:1100;letter-spacing:0}
+.wm-editor{display:grid;grid-template-columns:240px 1fr;gap:20px;align-items:start}.wm-editor .wm-stage{width:100%;max-width:240px;touch-action:none;background:var(--muted);border-radius:8px;overflow:hidden}
+.wm-controls{display:grid;gap:14px;min-width:0}.wm-controls fieldset{border:0;padding:0;margin:0;min-width:0}.wm-controls legend{font-size:13px;font-weight:600;margin-bottom:8px;color:var(--muted-foreground)}
+.wm-options{display:flex;gap:6px;flex-wrap:wrap}.wm-options [aria-pressed=true]{background:var(--accent);outline:2px solid var(--ring)}
+.wm-swatches button{border-radius:50%;padding:0;width:28px;height:28px;background:var(--wm-color)!important;border:2px solid var(--border)}.wm-swatches button:hover{background:var(--wm-color)!important}
+.wm-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.wm-footer small{color:var(--muted-foreground)}
+.wm-edit-trigger{color:var(--muted-foreground);font-size:12px;height:28px}.wm-brush{width:100%;accent-color:var(--primary)}
+@keyframes wm-blink{0%,44%,48%,100%{scale:1 1}46%{scale:1 .08}}
+@media(prefers-reduced-motion:reduce){.wm-eye{animation:none}}
+@media(max-width:560px){.wm-editor{grid-template-columns:1fr;gap:12px}.wm-editor .wm-stage{width:145px;justify-self:center}.wm-controls{gap:10px}.wm-dialog{padding:20px}.wm-stage{width:120px}}

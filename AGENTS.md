@@ -12,6 +12,7 @@
 - The authenticated root opens with a streaming-style IsaHaven catalog; the existing chat becomes visible through its dedicated action so tool and conversation logic stay isolated.
 - Use the project-owned official mascot for catalog and face; derive chat illustrations and layered animation assets from it to preserve identity without cross-project references.
 - Assign the ten chat illustrations by creation order independently of pin sorting; keep mascot movement and expression state isolated in FloatingIsaBot so dragging never changes chat state.
+- Keep the welcome mascot editor independent of chat state; scope its locally saved wardrobe and drawing to the signed-in user so personalization never changes conversations.
 - Route PRO purchases through a hosted payment-provider checkout link (today Wompi) so the app never collects or processes card details.
 - IsaBrowser searches and renders pages through server-side search/reader functions so browsing stays inside IsaBot (framing restrictions can't block it); the agent cursor only drives IsaBrowser's own DOM.
 - Catalog visibility follows the explicit dashboard state, not message content, so returning home preserves conversations.
