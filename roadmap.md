@@ -1,5 +1,8 @@
 # Pendientes de IsaHaven
 
+## Mascota de bienvenida
+- [ ] Añadir mirada que sigue el cursor, vestuario y dibujo libre con guardado local por cuenta; verificar en el chat.
+
 ## PC y descargas (retirado a petición de la usuaria)
 - [x] Eliminar la página de descargas para PC y celular, sus enlaces en portada y portafolio, el panel «Mi PC», el control del PC y la vinculación de carpetas; tipos verificados.
 
