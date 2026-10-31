@@ -44,7 +44,7 @@ export function DesktopCowork({ onClose }: { onClose: () => void }) {
   return <Dialog open onOpenChange={o => !o && close()}><DialogContent className="max-w-2xl max-h-[90dvh] overflow-auto">
     <DialogTitle>Mi PC · Asistencia supervisada</DialogTitle>
     <DialogDescription>{ready ? 'Permisos de esta sesión' : 'Acceso local no disponible en esta versión'}</DialogDescription>
-    {!ready ? <><p className="text-sm text-muted-foreground">La app que descargaste aún no incluye acceso a carpetas ni control del PC. La nueva versión necesita instalación y pruebas de permisos en cada sistema.</p><Button variant="outline" asChild><Link to="/descargar">Ver descargas actuales</Link></Button></> : <>
+    {!ready ? <><p className="text-sm text-muted-foreground">Para que IsaBot controle tu PC, instala la versión 2 de la app de escritorio (Mac o Windows) y abre IsaBot desde ella.</p><Button variant="outline" asChild><Link to="/descargar">Descargar versión 2</Link></Button></> : <>
       <Button variant="outline" onClick={async () => {try{await computer()?.openApp();}catch(e){setError(e instanceof Error ? e.message : 'No se pudo abrir');}}} disabled={running}><AppWindow /> Elegir y abrir aplicación</Button>
       <label className="text-sm font-medium">Tarea<textarea className="mt-2 w-full rounded-md border border-input bg-background p-3" rows={3} value={task} disabled={running} onChange={e => setTask(e.target.value)} placeholder="Organizar un documento en una aplicación abierta…" /></label>
       <div className="flex gap-2"><Button onClick={() => void run()} disabled={running || !task.trim()}><Play /> {running ? 'Preparando pasos…' : 'Iniciar con permisos'}</Button><Button variant="outline" onClick={stop} disabled={!running}><Square /> Detener</Button></div>
