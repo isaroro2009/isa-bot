@@ -50,7 +50,7 @@ export default defineConfig({
           globPatterns: ["**/*.{js,css,ico,png,svg,webp,woff,woff2}"],
           // El paquete del cerebro local (~6 MB) no se precachea: se descarga
           // solo cuando la persona lo pide y queda en el caché de runtime.
-          globIgnores: ["**/lib-*.js", "**/web-llm*.js"],
+          globIgnores: ["**/lib-*.js", "**/web-llm*.js", "**/isabot-animation-body-*.png"],
           maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
 
           navigateFallback: undefined,
