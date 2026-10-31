@@ -47,7 +47,7 @@ def main():
                 run(args.hfs, image, "add", p, dest)
                 run(args.hfs, image, "chmod", format(stat.S_IMODE(p.stat().st_mode), "o"), dest)
         run(args.hfs, image, "symlink", "/Applications", "/Applications")
-        run(args.dmg, "build", image, args.output.resolve())
+        run(args.dmg, image, args.output.resolve())
     with args.output.open("rb") as f:
         f.seek(-512, os.SEEK_END)
         if f.read(4) != b"koly":
