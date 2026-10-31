@@ -3,10 +3,10 @@ import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { Button } from "@/components/ui/button";
 import mascot from "@/assets/isabot-mascot-current.png.asset.json";
-import windows from '@/assets/isahaven-windows.zip.asset.json';
-import linux from '@/assets/isahaven-linux.zip.asset.json';
-import macIntel from '@/assets/isahaven-macos-x64.dmg.asset.json';
-import macApple from '@/assets/isahaven-macos-arm64.dmg.asset.json';
+import windows from '@/assets/isahaven-v2-windows.zip.asset.json';
+import linux from '@/assets/isahaven-v2-linux.zip.asset.json';
+import macIntel from '@/assets/isahaven-v2-macos-x64.dmg.asset.json';
+import macApple from '@/assets/isahaven-v2-macos-arm64.dmg.asset.json';
 
 import "@/download.css";
 
