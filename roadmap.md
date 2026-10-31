@@ -1,9 +1,7 @@
 # Pendientes de IsaHaven
 
-## PC: proyectos locales y aplicaciones
-- [x] Preparar vinculación por proyecto, editor con propuestas IA, archivos y carpetas con confirmación, copias y papelera; pruebas de acceso local superadas, verificación nativa pendiente de instalable.
-- [x] Preparar acciones supervisadas de aplicaciones y pantalla con sesión limitada, validación, confirmaciones y detención; pruebas de acciones permitidas superadas, verificación nativa pendiente de equipo real.
-- [x] Publicar instalables v2 (Windows ZIP, Linux ZIP, Mac DMG Intel y Apple Silicon) con control de PC: empaquetados con binarios nativos incluidos, DMG validados UDIF, enlaces verificados (206) y 7 pruebas del puente superadas; firma digital y prueba de permisos en equipo real pendientes.
+## PC y descargas (retirado a petición de la usuaria)
+- [x] Eliminar la página de descargas para PC y celular, sus enlaces en portada y portafolio, el panel «Mi PC», el control del PC y la vinculación de carpetas; tipos verificados.
 
 - [x] Integrar IsaVideo dentro de IsaBot y analizar una URL pública antes de crear un video sobre la web; extracción real de isarorostudio.com, dos pruebas y generación MP4 de 4,032 s verificadas.
 - [ ] Verificar análisis, creación y guardado de IsaVideo desde la cuenta: requiere iniciar sesión en la vista previa; no hay cuenta asociada al correo de la solicitante para preparar sesión.
