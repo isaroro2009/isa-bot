@@ -646,6 +646,27 @@ export type Database = {
         }
         Relationships: []
       }
+      isa_credits: {
+        Row: {
+          day: string
+          updated_at: string
+          used: number
+          user_id: string
+        }
+        Insert: {
+          day?: string
+          updated_at?: string
+          used?: number
+          user_id: string
+        }
+        Update: {
+          day?: string
+          updated_at?: string
+          used?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       isa_project_messages: {
         Row: {
           content: string
@@ -2861,6 +2882,9 @@ export type Database = {
       }
       is_org_member: { Args: { _org: string; _user: string }; Returns: boolean }
       is_premium_user: { Args: { _user_id: string }; Returns: boolean }
+      isa_credit_status: { Args: never; Returns: Json }
+      isa_is_pro: { Args: { _uid: string }; Returns: boolean }
+      isa_spend_credits: { Args: { _cost: number }; Returns: Json }
       raffle_total: { Args: { _raffle: string }; Returns: number }
       redeem_reward: {
         Args: { _code: string }
