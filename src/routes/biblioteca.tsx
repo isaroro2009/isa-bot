@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { BookOpen, ImagePlus, Pencil, Plus, ShoppingCart, Sparkles, Trash2, Upload } from "lucide-react";
+import { ArrowUp, BookOpen, ImagePlus, LoaderCircle, Pencil, Plus, ShoppingCart, Sparkles, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -198,7 +198,7 @@ function BookJournal({ book, onClose, onDeleted, onRenamed }: { book: Book; onCl
   };
   const today = todayLocalISO();
   const status = prog ? streakStatus(prog.reading_streak, prog.last_read_date, today) : "none";
-  return <Dialog open onOpenChange={(o) => !o && onClose()}><DialogContent className="document-dialog library-journal">
+  return <Dialog open onOpenChange={(o) => !o && onClose()}><DialogContent className={`document-dialog library-journal${tab === "chat" ? " library-journal-chat" : ""}`}>
     <DialogTitle>{editing ? <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void rename(); }}>
       <input className="haven-input" autoFocus value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} aria-label="Nombre del libro" />
       <Button size="sm" type="submit">Guardar</Button>
@@ -213,9 +213,9 @@ function BookJournal({ book, onClose, onDeleted, onRenamed }: { book: Book; onCl
     </div>
     {reading && fileUrl && <iframe src={fileUrl} title={book.title} className="library-reader-frame" />}
     <div className="lib-tabs" role="tablist">
-      <button role="tab" aria-selected={tab === "plan"} className={tab === "plan" ? "on" : ""} onClick={() => setTab("plan")}>📈 Avance y plan</button>
-      <button role="tab" aria-selected={tab === "notes"} className={tab === "notes" ? "on" : ""} onClick={() => setTab("notes")}>📝 Notas</button>
-      <button role="tab" aria-selected={tab === "chat"} className={tab === "chat" ? "on" : ""} onClick={() => setTab("chat")}>💬 Hablar con IsaBot</button>
+      <Button variant="ghost" role="tab" aria-selected={tab === "plan"} className={tab === "plan" ? "on" : ""} onClick={() => setTab("plan")}>📈 Avance y plan</Button>
+      <Button variant="ghost" role="tab" aria-selected={tab === "notes"} className={tab === "notes" ? "on" : ""} onClick={() => setTab("notes")}>📝 Notas</Button>
+      <Button variant="ghost" role="tab" aria-selected={tab === "chat"} className={tab === "chat" ? "on" : ""} onClick={() => setTab("chat")}>💬 Hablar con IsaBot</Button>
     </div>
     {tab === "plan" && prog && <ReadingPlan bookId={book.id} prog={prog} onChange={load} />}
     {tab === "chat" && <BookChat bookId={book.id} />}
@@ -284,6 +284,18 @@ function BookChat({ bookId }: { bookId: string }) {
   const [msgs, setMsgs] = useState<ChatMsg[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const messagesRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const input = inputRef.current;
+    if (!input) return;
+    input.style.height = "auto";
+    input.style.height = `${Math.min(input.scrollHeight, 160)}px`;
+  }, [text]);
+  useEffect(() => {
+    const messages = messagesRef.current;
+    if (messages) messages.scrollTop = messages.scrollHeight;
+  }, [msgs, busy]);
   const load = useCallback(async () => {
     const { data } = await supabase.from("library_book_chat").select("id, role, content").eq("book_id", bookId).order("created_at");
     setMsgs((data ?? []) as ChatMsg[]);
@@ -296,11 +308,20 @@ function BookChat({ bookId }: { bookId: string }) {
     finally { setBusy(false); void load(); }
   };
   return <div className="lib-chat">
-    <div className="lib-chat-msgs">
-      {!msgs.length && <p className="library-empty">Pregúntale a IsaBot sobre lo que estás leyendo: un personaje, una idea difícil o cómo aplicarlo a tu vida.</p>}
-      {msgs.map((m) => <div key={m.id} className={`lib-bubble ${m.role}`}>{m.role === "assistant" ? <div className="lib-md"><ReactMarkdown>{m.content}</ReactMarkdown></div> : m.content}</div>)}
-      {busy && <div className="lib-bubble assistant">IsaBot está pensando…</div>}
+    <div className="lib-chat-msgs" ref={messagesRef} role="log" aria-label="Conversación con IsaBot" aria-live="polite" aria-busy={busy}>
+      {!msgs.length && !busy && <div className="lib-chat-welcome">
+        <BookOpen aria-hidden="true" />
+        <h2>¿Qué descubrimos en tu lectura?</h2>
+        <div className="lib-chat-prompts">
+          {["Ayúdame a entender una idea", "Analicemos un personaje", "Hazme preguntas de repaso"].map((prompt) => <Button key={prompt} variant="outline" size="sm" onClick={() => { setText(prompt); inputRef.current?.focus(); }}>{prompt}</Button>)}
+        </div>
+      </div>}
+      {msgs.map((m) => <div key={m.id} className={`lib-bubble ${m.role}`}>{m.role === "assistant" ? <><span className="lib-chat-author"><Sparkles aria-hidden="true" /> IsaBot</span><div className="lib-md"><ReactMarkdown>{m.content}</ReactMarkdown></div></> : m.content}</div>)}
+      {busy && <div className="lib-chat-thinking" role="status"><LoaderCircle aria-hidden="true" /> IsaBot está pensando…</div>}
     </div>
-    <form onSubmit={submit} className="lib-row"><input className="haven-input" maxLength={4000} placeholder="Escribe tu pregunta sobre el libro…" value={text} onChange={(e) => setText(e.target.value)} /><Button disabled={busy || !text.trim()}>Enviar</Button></form>
+    <form onSubmit={submit} className="lib-chat-composer">
+      <textarea ref={inputRef} rows={2} maxLength={4000} aria-label="Mensaje para IsaBot sobre el libro" placeholder="Escribe a IsaBot sobre tu libro…" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} />
+      <div className="lib-chat-composer-tools"><span><BookOpen aria-hidden="true" /> Tu lectura · IsaBot</span><Button type="submit" size="icon" className="lib-chat-send" aria-label="Enviar mensaje" title="Enviar mensaje" disabled={busy || !text.trim()}>{busy ? <LoaderCircle className="lib-chat-spinner" /> : <ArrowUp />}</Button></div>
+    </form>
   </div>;
 }

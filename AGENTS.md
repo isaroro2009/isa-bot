@@ -31,3 +31,4 @@
 - News ingestion runs through the authenticated tech-news hook via the GitHub schedule; panel reads and morning emails use stored news so visits never trigger ingestion. Repository CRON_SECRET must match the existing server secret; GitHub scheduled runs may be delayed.
 - IsaSpace posts and comments pass a shared server-side kid-safe text filter so client changes cannot bypass moderation.
 - IsaVideo shares one embedded studio between IsaBot and the legacy video route; website facts are extracted through bounded safe server reads and treated as untrusted source data, so promotional videos cannot invent website claims.
+- Library book chat uses scoped reading-chat theme tokens and a multiline composer; presentation must not change book conversation storage or AI behavior.
