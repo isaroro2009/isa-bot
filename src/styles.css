@@ -445,3 +445,7 @@
 .nb-text{min-height:46vh;font-family:Georgia,serif;font-size:16px;line-height:1.7}
 .nb-status-pick{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0}.nb-status-pick legend{font-size:13px;color:var(--haven-muted);margin-bottom:6px}.nb-status-pick label{padding:8px 12px;border:1px solid var(--haven-line);border-radius:999px;cursor:pointer;font-size:14px}.nb-status-pick label.on{border-color:var(--haven-gold);color:var(--haven-gold)}.nb-status-pick input{display:none}
 .nb-reader-text{max-height:65vh;overflow:auto;font-family:Georgia,serif;line-height:1.8}
+.library-reader{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-height:70dvh;overflow:auto;padding:8px;border-radius:12px;background:var(--haven-surface)}
+.library-reader canvas{max-width:100%;border-radius:6px;box-shadow:0 2px 12px rgb(0 0 0/.15)}
+.library-reader-nav{position:sticky;bottom:0;display:flex;align-items:center;gap:12px;padding:6px 12px;border-radius:999px;background:var(--background)}
+.library-reader-loading,.library-reader-fallback{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px}

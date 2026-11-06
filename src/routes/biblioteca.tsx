@@ -12,6 +12,7 @@ import { readingCoach } from "@/lib/library.functions";
 import { bookChat } from "@/lib/projects.functions";
 import { daysBetween, nextStreak, pagesPerDay, progressPercent, streakStatus, todayLocalISO } from "@/lib/reading-plan";
 import { SmartNotebook } from "@/components/SmartNotebook";
+import { PdfReader } from "@/components/PdfReader";
 import { uploadUserFile, signedFileUrl, removeUserFile } from "@/lib/user-files";
 
 export const Route = createFileRoute("/biblioteca")({
@@ -211,7 +212,7 @@ function BookJournal({ book, onClose, onDeleted, onRenamed }: { book: Book; onCl
       {book.file_path && <Button variant="outline" onClick={() => setReading((r) => !r)}><BookOpen /> {reading ? "Ocultar libro" : "Leer libro"}</Button>}
       <Button variant="ghost" onClick={() => void remove()}><Trash2 /> Eliminar</Button>
     </div>
-    {reading && fileUrl && <iframe src={fileUrl} title={book.title} className="library-reader-frame" />}
+    {reading && fileUrl && <PdfReader url={fileUrl} fileName={book.file_name} />}
     <div className="lib-tabs" role="tablist">
       <Button variant="ghost" role="tab" aria-selected={tab === "plan"} className={tab === "plan" ? "on" : ""} onClick={() => setTab("plan")}>📈 Avance y plan</Button>
       <Button variant="ghost" role="tab" aria-selected={tab === "notes"} className={tab === "notes" ? "on" : ""} onClick={() => setTab("notes")}>📝 Notas</Button>
