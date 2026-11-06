@@ -69,6 +69,9 @@ export function ClaudeSidebar(p: SidebarProps) {
       <button type="button" className="cw-item" onClick={p.onOpenSkills}><Wand2 size={16} /> Skills</button>
       <a className="cw-item" href="/constructor"><Plus size={16} /> Crear app</a>
       <a className="cw-item" href="/apps"><Home size={16} /> Galería de apps</a>
+      <a className="cw-item" href="/videos"><span aria-hidden="true">🎬</span> IsaVideo</a>
+      <a className="cw-item" href="/colaboraciones"><span aria-hidden="true">🤝</span> Colaboraciones</a>
+      <a className="cw-item" href="/retos"><span aria-hidden="true">🏆</span> Retos</a>
       <button type="button" className="cw-item" onClick={p.onHome}><Home size={16} /> IsaHaven</button>
     </nav>
     <div className="cw-scroll">

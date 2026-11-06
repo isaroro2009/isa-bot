@@ -3,6 +3,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { Clapperboard, Globe, LoaderCircle, Download, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { analyzeVideoWebsite, startVideo, checkVideo } from "@/lib/video.functions";
+import { publishVideo } from "@/lib/video-gallery.functions";
+import { toast } from "sonner";
 import type { VideoWebsite } from "@/lib/video-website";
 import studioArt from "@/assets/tools/studio.jpg";
 
@@ -10,15 +12,16 @@ const styles = [
   { id: "motion3d", label: "Motion 3D Tech" }, { id: "cinematic", label: "Cine" }, { id: "commercial", label: "Comercial" },
   { id: "explainer", label: "Explicativo" }, { id: "animation", label: "Animación 3D" }, { id: "social", label: "Reel" },
 ] as const;
-type Clip = { jobId: string; title: string; prompt: string; status: "pending" | "completed" | "failed"; progress: number; url?: string; error?: string };
+type Clip = { jobId: string; title: string; prompt: string; status: "pending" | "completed" | "failed"; progress: number; url?: string; error?: string; aspect?: "16:9" | "9:16"; published?: boolean };
 
-export function IsaVideo({ onClose }: { onClose?: () => void }) {
+export function IsaVideo({ onClose, initialIdea = "", remixOf = null }: { onClose?: () => void; initialIdea?: string; remixOf?: string | null }) {
+  const publish = useServerFn(publishVideo);
   const analyze = useServerFn(analyzeVideoWebsite);
   const start = useServerFn(startVideo);
   const check = useServerFn(checkVideo);
   const [url, setUrl] = useState("");
   const [website, setWebsite] = useState<VideoWebsite | null>(null);
-  const [idea, setIdea] = useState("");
+  const [idea, setIdea] = useState(initialIdea);
   const [style, setStyle] = useState<(typeof styles)[number]["id"]>("motion3d");
   const [aspect, setAspect] = useState<"16:9" | "9:16">("16:9");
   const [duration, setDuration] = useState(10);
@@ -55,9 +58,17 @@ export function IsaVideo({ onClose }: { onClose?: () => void }) {
     setBusy("create"); setError("");
     try {
       const result = await start({ data: { idea, websiteUrl: normalizedUrl, style, aspect, duration } });
-      setClips((all) => [{ ...result, status: "pending", progress: 0 }, ...all]);
+      setClips((all) => [{ ...result, status: "pending", progress: 0, aspect }, ...all]);
     } catch (err) { setError(err instanceof Error ? err.message : "No pude crear el video."); }
     finally { setBusy(null); }
+  }
+
+  async function share(clip: Clip) {
+    try {
+      await publish({ data: { jobId: clip.jobId, title: clip.title.slice(0, 80) || "Mi video", description: idea.slice(0, 300), prompt: clip.prompt.slice(0, 4000), aspect: clip.aspect ?? "16:9", remixOf } });
+      setClips((all) => all.map((c) => c.jobId === clip.jobId ? { ...c, published: true } : c));
+      toast.success("¡Tu video ya está en la galería!");
+    } catch (err) { toast.error(err instanceof Error ? err.message : "No pude publicarlo."); }
   }
 
   return (
@@ -89,7 +100,7 @@ export function IsaVideo({ onClose }: { onClose?: () => void }) {
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         {clips.map((clip) => <article key={clip.jobId} className="border-t pt-4">
           <h3 className="font-semibold">{clip.title}</h3>
-          {clip.status === "completed" && clip.url ? <><video src={clip.url} controls playsInline className="mt-3 max-h-96 w-full rounded-md" /><Button asChild variant="link" className="mt-2"><a href={clip.url} download={`${clip.title}.mp4`}><Download />Descargar MP4</a></Button></> : clip.status === "failed" ? <p role="alert" className="mt-3 text-sm text-destructive">{clip.error}</p> : <p aria-live="polite" className="mt-3 flex items-center gap-2 text-sm"><LoaderCircle className="size-4 animate-spin" />Creando tu video… {clip.progress > 0 && `${Math.round(clip.progress)}%`}</p>}
+          {clip.status === "completed" && clip.url ? <><video src={clip.url} controls playsInline className="mt-3 max-h-96 w-full rounded-md" /><Button asChild variant="link" className="mt-2"><a href={clip.url} download={`${clip.title}.mp4`}><Download />Descargar MP4</a></Button>{!clip.published && <Button variant="outline" className="mt-2" onClick={() => void share(clip)}>🌍 Publicar en la galería</Button>}{clip.published && <span className="ml-2 text-sm text-primary">✓ Publicado</span>}</> : clip.status === "failed" ? <p role="alert" className="mt-3 text-sm text-destructive">{clip.error}</p> : <p aria-live="polite" className="mt-3 flex items-center gap-2 text-sm"><LoaderCircle className="size-4 animate-spin" />Creando tu video… {clip.progress > 0 && `${Math.round(clip.progress)}%`}</p>}
           <details className="mt-3 text-xs text-muted-foreground"><summary>Guion de dirección</summary><p className="mt-2 break-words">{clip.prompt}</p></details>
         </article>)}
       </div>

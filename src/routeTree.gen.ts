@@ -20,10 +20,13 @@ import { Route as PitchRouteImport } from './routes/pitch'
 import { Route as PortafolioRouteImport } from './routes/portafolio'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as RetosRouteImport } from './routes/retos'
 import { Route as TerminosRouteImport } from './routes/terminos'
+import { Route as VideosRouteImport } from './routes/videos'
 import { Route as AuthenticatedAcademyRouteImport } from './routes/_authenticated/academy'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedBienvenidaRouteImport } from './routes/_authenticated/bienvenida'
+import { Route as AuthenticatedColaboracionesRouteImport } from './routes/_authenticated/colaboraciones'
 import { Route as AuthenticatedConstructorRouteImport } from './routes/_authenticated/constructor'
 import { Route as AuthenticatedIsaspaceRouteImport } from './routes/_authenticated/isaspace'
 import { Route as AuthenticatedMuseoRouteImport } from './routes/_authenticated/museo'
@@ -32,7 +35,6 @@ import { Route as AuthenticatedPadresRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedProyectosRouteImport } from './routes/_authenticated/proyectos'
 import { Route as AuthenticatedRecompensasRouteImport } from './routes/_authenticated/recompensas'
-import { Route as AuthenticatedVideosRouteImport } from './routes/_authenticated/videos'
 import { Route as ApiAgentRouteImport } from './routes/api/agent'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiOrchestratorRouteImport } from './routes/api/orchestrator'
@@ -118,9 +120,19 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RetosRoute = RetosRouteImport.update({
+  id: '/retos',
+  path: '/retos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TerminosRoute = TerminosRouteImport.update({
   id: '/terminos',
   path: '/terminos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VideosRoute = VideosRouteImport.update({
+  id: '/videos',
+  path: '/videos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAcademyRoute = AuthenticatedAcademyRouteImport.update({
@@ -138,6 +150,12 @@ const AuthenticatedBienvenidaRoute = AuthenticatedBienvenidaRouteImport.update({
   path: '/bienvenida',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedColaboracionesRoute =
+  AuthenticatedColaboracionesRouteImport.update({
+    id: '/colaboraciones',
+    path: '/colaboraciones',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedConstructorRoute =
   AuthenticatedConstructorRouteImport.update({
     id: '/constructor',
@@ -180,11 +198,6 @@ const AuthenticatedRecompensasRoute =
     path: '/recompensas',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedVideosRoute = AuthenticatedVideosRouteImport.update({
-  id: '/videos',
-  path: '/videos',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const ApiAgentRoute = ApiAgentRouteImport.update({
   id: '/api/agent',
   path: '/api/agent',
@@ -359,10 +372,13 @@ export interface FileRoutesByFullPath {
   '/portafolio': typeof PortafolioRoute
   '/privacidad': typeof PrivacidadRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/retos': typeof RetosRoute
   '/terminos': typeof TerminosRoute
+  '/videos': typeof VideosRoute
   '/academy': typeof AuthenticatedAcademyRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/bienvenida': typeof AuthenticatedBienvenidaRoute
+  '/colaboraciones': typeof AuthenticatedColaboracionesRoute
   '/constructor': typeof AuthenticatedConstructorRoute
   '/isaspace': typeof AuthenticatedIsaspaceRoute
   '/museo': typeof AuthenticatedMuseoRoute
@@ -371,7 +387,6 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AuthenticatedProfileRoute
   '/proyectos': typeof AuthenticatedProyectosRoute
   '/recompensas': typeof AuthenticatedRecompensasRoute
-  '/videos': typeof AuthenticatedVideosRoute
   '/api/agent': typeof ApiAgentRoute
   '/api/chat': typeof ApiChatRoute
   '/api/orchestrator': typeof ApiOrchestratorRoute
@@ -414,10 +429,13 @@ export interface FileRoutesByTo {
   '/portafolio': typeof PortafolioRoute
   '/privacidad': typeof PrivacidadRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/retos': typeof RetosRoute
   '/terminos': typeof TerminosRoute
+  '/videos': typeof VideosRoute
   '/academy': typeof AuthenticatedAcademyRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/bienvenida': typeof AuthenticatedBienvenidaRoute
+  '/colaboraciones': typeof AuthenticatedColaboracionesRoute
   '/constructor': typeof AuthenticatedConstructorRoute
   '/isaspace': typeof AuthenticatedIsaspaceRoute
   '/museo': typeof AuthenticatedMuseoRoute
@@ -426,7 +444,6 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/proyectos': typeof AuthenticatedProyectosRoute
   '/recompensas': typeof AuthenticatedRecompensasRoute
-  '/videos': typeof AuthenticatedVideosRoute
   '/api/agent': typeof ApiAgentRoute
   '/api/chat': typeof ApiChatRoute
   '/api/orchestrator': typeof ApiOrchestratorRoute
@@ -470,10 +487,13 @@ export interface FileRoutesById {
   '/portafolio': typeof PortafolioRoute
   '/privacidad': typeof PrivacidadRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/retos': typeof RetosRoute
   '/terminos': typeof TerminosRoute
+  '/videos': typeof VideosRoute
   '/_authenticated/academy': typeof AuthenticatedAcademyRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/bienvenida': typeof AuthenticatedBienvenidaRoute
+  '/_authenticated/colaboraciones': typeof AuthenticatedColaboracionesRoute
   '/_authenticated/constructor': typeof AuthenticatedConstructorRoute
   '/_authenticated/isaspace': typeof AuthenticatedIsaspaceRoute
   '/_authenticated/museo': typeof AuthenticatedMuseoRoute
@@ -482,7 +502,6 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/proyectos': typeof AuthenticatedProyectosRoute
   '/_authenticated/recompensas': typeof AuthenticatedRecompensasRoute
-  '/_authenticated/videos': typeof AuthenticatedVideosRoute
   '/api/agent': typeof ApiAgentRoute
   '/api/chat': typeof ApiChatRoute
   '/api/orchestrator': typeof ApiOrchestratorRoute
@@ -527,10 +546,13 @@ export interface FileRouteTypes {
     | '/portafolio'
     | '/privacidad'
     | '/reset-password'
+    | '/retos'
     | '/terminos'
+    | '/videos'
     | '/academy'
     | '/admin'
     | '/bienvenida'
+    | '/colaboraciones'
     | '/constructor'
     | '/isaspace'
     | '/museo'
@@ -539,7 +561,6 @@ export interface FileRouteTypes {
     | '/profile'
     | '/proyectos'
     | '/recompensas'
-    | '/videos'
     | '/api/agent'
     | '/api/chat'
     | '/api/orchestrator'
@@ -582,10 +603,13 @@ export interface FileRouteTypes {
     | '/portafolio'
     | '/privacidad'
     | '/reset-password'
+    | '/retos'
     | '/terminos'
+    | '/videos'
     | '/academy'
     | '/admin'
     | '/bienvenida'
+    | '/colaboraciones'
     | '/constructor'
     | '/isaspace'
     | '/museo'
@@ -594,7 +618,6 @@ export interface FileRouteTypes {
     | '/profile'
     | '/proyectos'
     | '/recompensas'
-    | '/videos'
     | '/api/agent'
     | '/api/chat'
     | '/api/orchestrator'
@@ -637,10 +660,13 @@ export interface FileRouteTypes {
     | '/portafolio'
     | '/privacidad'
     | '/reset-password'
+    | '/retos'
     | '/terminos'
+    | '/videos'
     | '/_authenticated/academy'
     | '/_authenticated/admin'
     | '/_authenticated/bienvenida'
+    | '/_authenticated/colaboraciones'
     | '/_authenticated/constructor'
     | '/_authenticated/isaspace'
     | '/_authenticated/museo'
@@ -649,7 +675,6 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/_authenticated/proyectos'
     | '/_authenticated/recompensas'
-    | '/_authenticated/videos'
     | '/api/agent'
     | '/api/chat'
     | '/api/orchestrator'
@@ -694,7 +719,9 @@ export interface RootRouteChildren {
   PortafolioRoute: typeof PortafolioRoute
   PrivacidadRoute: typeof PrivacidadRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  RetosRoute: typeof RetosRoute
   TerminosRoute: typeof TerminosRoute
+  VideosRoute: typeof VideosRoute
   ApiAgentRoute: typeof ApiAgentRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiOrchestratorRoute: typeof ApiOrchestratorRoute
@@ -799,11 +826,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/retos': {
+      id: '/retos'
+      path: '/retos'
+      fullPath: '/retos'
+      preLoaderRoute: typeof RetosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terminos': {
       id: '/terminos'
       path: '/terminos'
       fullPath: '/terminos'
       preLoaderRoute: typeof TerminosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/videos': {
+      id: '/videos'
+      path: '/videos'
+      fullPath: '/videos'
+      preLoaderRoute: typeof VideosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/academy': {
@@ -825,6 +866,13 @@ declare module '@tanstack/react-router' {
       path: '/bienvenida'
       fullPath: '/bienvenida'
       preLoaderRoute: typeof AuthenticatedBienvenidaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/colaboraciones': {
+      id: '/_authenticated/colaboraciones'
+      path: '/colaboraciones'
+      fullPath: '/colaboraciones'
+      preLoaderRoute: typeof AuthenticatedColaboracionesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/constructor': {
@@ -881,13 +929,6 @@ declare module '@tanstack/react-router' {
       path: '/recompensas'
       fullPath: '/recompensas'
       preLoaderRoute: typeof AuthenticatedRecompensasRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/videos': {
-      id: '/_authenticated/videos'
-      path: '/videos'
-      fullPath: '/videos'
-      preLoaderRoute: typeof AuthenticatedVideosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/api/agent': {
@@ -1125,6 +1166,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAcademyRoute: typeof AuthenticatedAcademyRoute
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedBienvenidaRoute: typeof AuthenticatedBienvenidaRoute
+  AuthenticatedColaboracionesRoute: typeof AuthenticatedColaboracionesRoute
   AuthenticatedConstructorRoute: typeof AuthenticatedConstructorRoute
   AuthenticatedIsaspaceRoute: typeof AuthenticatedIsaspaceRoute
   AuthenticatedMuseoRoute: typeof AuthenticatedMuseoRoute
@@ -1133,7 +1175,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedProyectosRoute: typeof AuthenticatedProyectosRoute
   AuthenticatedRecompensasRoute: typeof AuthenticatedRecompensasRoute
-  AuthenticatedVideosRoute: typeof AuthenticatedVideosRoute
   AuthenticatedESlugRouteRoute: typeof AuthenticatedESlugRouteRouteWithChildren
   AuthenticatedOnboardingOrgRoute: typeof AuthenticatedOnboardingOrgRoute
   AuthenticatedStudioIdRoute: typeof AuthenticatedStudioIdRoute
@@ -1144,6 +1185,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAcademyRoute: AuthenticatedAcademyRoute,
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedBienvenidaRoute: AuthenticatedBienvenidaRoute,
+  AuthenticatedColaboracionesRoute: AuthenticatedColaboracionesRoute,
   AuthenticatedConstructorRoute: AuthenticatedConstructorRoute,
   AuthenticatedIsaspaceRoute: AuthenticatedIsaspaceRoute,
   AuthenticatedMuseoRoute: AuthenticatedMuseoRoute,
@@ -1152,7 +1194,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedProyectosRoute: AuthenticatedProyectosRoute,
   AuthenticatedRecompensasRoute: AuthenticatedRecompensasRoute,
-  AuthenticatedVideosRoute: AuthenticatedVideosRoute,
   AuthenticatedESlugRouteRoute: AuthenticatedESlugRouteRouteWithChildren,
   AuthenticatedOnboardingOrgRoute: AuthenticatedOnboardingOrgRoute,
   AuthenticatedStudioIdRoute: AuthenticatedStudioIdRoute,
@@ -1174,7 +1215,9 @@ const rootRouteChildren: RootRouteChildren = {
   PortafolioRoute: PortafolioRoute,
   PrivacidadRoute: PrivacidadRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  RetosRoute: RetosRoute,
   TerminosRoute: TerminosRoute,
+  VideosRoute: VideosRoute,
   ApiAgentRoute: ApiAgentRoute,
   ApiChatRoute: ApiChatRoute,
   ApiOrchestratorRoute: ApiOrchestratorRoute,

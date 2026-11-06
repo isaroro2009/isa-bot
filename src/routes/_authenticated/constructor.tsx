@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -29,6 +29,17 @@ function Builder() {
   const [appId, setAppId] = useState<string | null>(null); const [pub, setPub] = useState(false);
   const [title, setTitle] = useState(""); const [desc, setDesc] = useState(""); const [cat, setCat] = useState<(typeof CATS)[number]>("Herramientas");
 
+  const [remixOf, setRemixOf] = useState<string | null>(null);
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("remix");
+    if (!id) return;
+    void supabase.from("isa_apps").select("id,title,code,author_name").eq("id", id).eq("status", "public").maybeSingle().then(({ data }) => {
+      if (!data) return;
+      setRemixOf(data.id); setCode(data.code); setTitle(`${data.title} (remix)`.slice(0, 80));
+      setMsgs((m) => [...m, { role: "bot", text: `🔀 Cargué «${data.title}» de ${data.author_name || "la comunidad"}. Dime qué quieres cambiar o mejorar.` }]);
+    });
+  }, []);
+
   async function send() {
     const p = prompt.trim(); if (!p || busy) return;
     setMsgs((m) => [...m, { role: "user", text: p }]); setPrompt(""); setBusy(true);
@@ -45,7 +56,7 @@ function Builder() {
       let id = appId;
       if (!id) {
         const { data: u } = await supabase.auth.getUser();
-        const { data, error } = await supabase.from("isa_apps").insert({ user_id: u.user!.id, title, code }).select("id").single();
+        const { data, error } = await supabase.from("isa_apps").insert({ user_id: u.user!.id, title, code, remix_of: remixOf }).select("id").single();
         if (error) throw error; id = data.id; setAppId(id);
       }
       await publish({ data: { id, title, description: desc, category: cat, code } });

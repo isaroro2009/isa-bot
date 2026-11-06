@@ -106,6 +106,13 @@
       "when": 1793468393440,
       "tag": "0014_isa_daily_credits",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1793978124575,
+      "tag": "0015_videos_gallery_collab",
+      "breakpoints": true
     }
   ]
 }

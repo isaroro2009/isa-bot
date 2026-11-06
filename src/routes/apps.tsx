@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import "@/apps.css";
+import { CollabButton } from "@/components/CollabButton";
 
 export const Route = createFileRoute("/apps")({
   head: () => ({ meta: [
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/apps")({
   component: Gallery,
 });
 
-type App = { id: string; title: string; description: string; category: string; code: string; votes: number; author_name: string; published_at: string | null };
+type App = { id: string; user_id: string; remix_of: string | null; title: string; description: string; category: string; code: string; votes: number; author_name: string; published_at: string | null };
 const CATS = ["Todas", "Juegos", "Productividad", "Herramientas", "Diseño", "Educación"];
 
 function Gallery() {
@@ -24,7 +25,7 @@ function Gallery() {
   const [open, setOpen] = useState<App | null>(null); const [uid, setUid] = useState<string | null>(null);
 
   async function load() {
-    let q = supabase.from("isa_apps").select("id,title,description,category,code,votes,author_name,published_at").eq("status", "public").order(sort, { ascending: false }).limit(60);
+    let q = supabase.from("isa_apps").select("id,user_id,remix_of,title,description,category,code,votes,author_name,published_at").eq("status", "public").order(sort, { ascending: false }).limit(60);
     if (cat !== "Todas") q = q.eq("category", cat);
     const { data } = await q; setApps((data ?? []) as App[]);
   }
@@ -58,6 +59,8 @@ function Gallery() {
             <h3>{a.title}</h3><p>{a.description}</p>
             <footer><small>{a.category} · {a.author_name || "Creador"}</small>
               <button className={mine.has(a.id) ? "on" : ""} onClick={() => void vote(a)}>❤️ {a.votes}</button></footer>
+            {a.remix_of && <small className="ag-remix">🔀 Remix de otra creación</small>}
+            <div className="ag-actions"><a className="ab-pub" href={`/constructor?remix=${a.id}`}>🔀 Remix</a><CollabButton itemType="app" itemId={a.id} itemTitle={a.title} ownerId={a.user_id} /></div>
           </article>))}</div>}
       {open && <div className="ab-modal" onClick={() => setOpen(null)}><div className="ag-player" onClick={(e) => e.stopPropagation()}>
         <div className="ab-row"><strong>{open.title}</strong><button onClick={() => setOpen(null)}>Cerrar</button></div>

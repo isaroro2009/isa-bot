@@ -264,6 +264,45 @@ export type Database = {
         }
         Relationships: []
       }
+      collab_requests: {
+        Row: {
+          created_at: string
+          id: string
+          item_id: string
+          item_title: string
+          item_type: string
+          message: string
+          owner_id: string
+          requester_id: string
+          requester_name: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          item_id: string
+          item_title?: string
+          item_type: string
+          message?: string
+          owner_id: string
+          requester_id: string
+          requester_name?: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          item_id?: string
+          item_title?: string
+          item_type?: string
+          message?: string
+          owner_id?: string
+          requester_id?: string
+          requester_name?: string
+          status?: string
+        }
+        Relationships: []
+      }
       custom_skills: {
         Row: {
           created_at: string
@@ -610,6 +649,7 @@ export type Database = {
           description: string
           id: string
           published_at: string | null
+          remix_of: string | null
           status: string
           title: string
           updated_at: string
@@ -624,6 +664,7 @@ export type Database = {
           description?: string
           id?: string
           published_at?: string | null
+          remix_of?: string | null
           status?: string
           title?: string
           updated_at?: string
@@ -638,6 +679,7 @@ export type Database = {
           description?: string
           id?: string
           published_at?: string | null
+          remix_of?: string | null
           status?: string
           title?: string
           updated_at?: string
@@ -735,6 +777,74 @@ export type Database = {
           name?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      isa_video_votes: {
+        Row: {
+          created_at: string
+          user_id: string
+          video_id: string
+        }
+        Insert: {
+          created_at?: string
+          user_id: string
+          video_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "isa_video_votes_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "isa_videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      isa_videos: {
+        Row: {
+          aspect: string
+          author_name: string
+          created_at: string
+          description: string
+          id: string
+          prompt: string
+          remix_of: string | null
+          storage_path: string
+          title: string
+          user_id: string
+          votes: number
+        }
+        Insert: {
+          aspect?: string
+          author_name?: string
+          created_at?: string
+          description?: string
+          id?: string
+          prompt?: string
+          remix_of?: string | null
+          storage_path: string
+          title: string
+          user_id: string
+          votes?: number
+        }
+        Update: {
+          aspect?: string
+          author_name?: string
+          created_at?: string
+          description?: string
+          id?: string
+          prompt?: string
+          remix_of?: string | null
+          storage_path?: string
+          title?: string
+          user_id?: string
+          votes?: number
         }
         Relationships: []
       }
