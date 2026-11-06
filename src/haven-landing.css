@@ -108,3 +108,15 @@ body.haven-home .floating-isabot { display: none !important; }
 .hl-nav-right { display: flex; align-items: center; gap: 10px; }
 .hl .hl-nav .hl-actions-nav { display: flex; align-items: center; gap: 6px; }
 @media (max-width: 640px) { .hl-cta-label { display: none; } .hl .hl-nav .hl-actions-nav { gap: 2px; } }
+
+/* IsaBot (Claude-style) skin: warm paper surfaces, serif headings, terracotta accent. */
+.hl{--hl-bg:oklch(0.985 0.004 85);--hl-card:oklch(1 0 0);--hl-line:oklch(0.9 0.008 85);--hl-pink:oklch(0.62 0.15 40);--hl-violet:oklch(0.55 0.13 40);--hl-lilac:oklch(0.5 0.1 45);--hl-text:oklch(0.25 0.01 60);--hl-muted:oklch(0.52 0.012 60);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.hl h1,.hl h2,.hl h3,.hl-logo{font-family:Georgia,"Times New Roman",serif!important;font-weight:400!important;letter-spacing:-.01em;background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--hl-text)!important}
+.hl-nav{background:oklch(0.985 0.004 85/.92)!important;border-bottom:1px solid var(--hl-line)}
+.hl-hero::before,.hl-glow::after{display:none!important}
+.hl-hero-card,.hl-value,.hl-join,.hl-card{background:var(--hl-card)!important;border:1px solid var(--hl-line)!important;box-shadow:0 2px 12px oklch(0.3 0.02 60/.06)!important;color:var(--hl-text)}
+.hl-pill,.hl-ic{background:oklch(0.95 0.03 50)!important;border-color:var(--hl-line)!important}
+.hl-cta{background:var(--hl-pink)!important;color:oklch(1 0 0)!important;border:0!important;box-shadow:none!important}
+.hl-ghost{background:oklch(1 0 0)!important;color:var(--hl-text)!important;border:1px solid var(--hl-line)!important}
+.hl-tag,.hl-lock{background:oklch(1 0 0)!important;color:var(--hl-text)!important;border-color:var(--hl-line)!important}
+.hl p,.hl-sub,.hl-body{color:var(--hl-muted)}
