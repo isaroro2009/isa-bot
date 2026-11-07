@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { notebookAssist, saveNotebook } from "@/lib/notebook.functions";
+import { KdpPublisher } from "@/components/KdpPublisher";
 
 type Status = "draft" | "private" | "public";
 type Nb = { id: string; title: string; genre: string; content: string; status: Status; author_name: string; updated_at: string };
@@ -108,6 +109,7 @@ function Editor({ nb, onClose }: { nb: Nb; onClose: () => void }) {
       <div className="lib-md"><ReactMarkdown>{suggestion.text}</ReactMarkdown></div>
       <div className="nb-toolbar"><Button size="sm" onClick={apply}>{suggestion.action === "fix" ? "Reemplazar texto" : "Añadir al texto"}</Button><Button size="sm" variant="ghost" onClick={() => setSuggestion(null)}>Descartar</Button></div>
     </div>}
+    <KdpPublisher workId={nb.id} title={title} genre={genre} text={content} authorName={nb.author_name} />
     <fieldset className="nb-status-pick"><legend>¿Cómo guardarla?</legend>
       {(Object.keys(STATUS_LABEL) as Status[]).map((s) => <label key={s} className={status === s ? "on" : ""}><input type="radio" name="st" checked={status === s} onChange={() => setStatus(s)} />{STATUS_LABEL[s]}</label>)}
     </fieldset>

@@ -7881,6 +7881,13 @@ body {
 
 /* IsaBot (Claude-style) skin for dashboard and tools + guaranteed page scrolling. */
 html{overflow-x:clip!important;overflow-y:auto!important;height:auto!important;-webkit-overflow-scrolling:touch}
-body{overflow:visible!important;overflow-x:clip!important;height:auto!important;touch-action:manipulation;overscroll-behavior-y:auto!important;background:oklch(0.985 0.004 85)!important;animation:none!important;color:oklch(0.25 0.01 60)}
-.chat-container.haven-dashboard-active{background:oklch(0.985 0.004 85)!important;color:oklch(0.25 0.01 60);overflow:visible!important;touch-action:auto}
+body{overflow:visible!important;overflow-x:clip!important;height:auto!important;touch-action:manipulation;overscroll-behavior-y:auto!important;background:var(--haven-night)!important;animation:none!important;color:var(--haven-text)}
+.chat-container.haven-dashboard-active{background:var(--haven-night)!important;color:var(--haven-text);overflow:visible!important;touch-action:auto}
 main h1,main h2,.haven-dashboard-active h1,.haven-dashboard-active h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.01em}
+
+/* Dark mode for the IsaBot chat workspace (toggle adds html.dark). */
+html.dark .chat-container:not(.haven-dashboard-active){--cw-bg:oklch(0.19 0.03 320);--cw-side:oklch(0.22 0.035 320);--cw-line:oklch(0.34 0.04 320);--cw-ink:oklch(0.94 0.02 320);--cw-muted:oklch(0.74 0.04 320);--cw-accent:oklch(0.74 0.13 330)}
+html.dark .chat-container:not(.haven-dashboard-active) .user{background:oklch(0.28 0.045 320)!important}
+html.dark .cw-sidebar,html.dark .cw-open-btn{background:oklch(0.22 0.035 320);border-color:oklch(0.34 0.04 320);color:oklch(0.94 0.02 320)}
+html.dark .cw-item:hover,html.dark .cw-item.on,html.dark .cw-row:hover,html.dark .cw-row.on,html.dark .cw-icon:hover{background:oklch(0.28 0.045 320)}
+html.dark .cw-foot{border-color:oklch(0.34 0.04 320)}
