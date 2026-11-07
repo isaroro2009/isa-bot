@@ -25,6 +25,7 @@
 - Seasonal ideas and greeting requests are owner-scoped records, not paid orders; publish prizes and prices only after approval.
 - Certificate analysis uses a server-only streamed Responses call with strict verdict schema so failed evaluations never masquerade as successful validation.
 - Reject outdated optimized dependency requests in development so hot reloads cannot mix React hook and renderer module generations.
+- Install development-only module recovery before React bootstraps; reload at most once per minute for stale imports, rather than serving mismatched dependencies.
 
 - Skills are installable complements recorded per user; the catalog lives in code so adding one never needs a migration.
 - News ingestion caches English and Spanish descriptions; all news placements share one language-aware description selector to keep language switching consistent.

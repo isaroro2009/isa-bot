@@ -17,6 +17,7 @@ import appCss from "../styles.css?url";
 import "../mobile.css";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { registerIsabotSw } from "../lib/pwa-register";
+import { DEV_MODULE_RECOVERY_SCRIPT } from "../lib/dev-module-recovery";
 
 
 function NotFoundComponent() {
@@ -127,6 +128,7 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
+        {import.meta.env.DEV && <script dangerouslySetInnerHTML={{ __html: DEV_MODULE_RECOVERY_SCRIPT }} />}
         <HeadContent />
       </head>
       <body>
