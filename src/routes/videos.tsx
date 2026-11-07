@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { IsaVideo } from "@/components/IsaVideo";
 import { CollabButton } from "@/components/CollabButton";
+import { Button } from "@/components/ui/button";
+import { Clapperboard, Globe } from "lucide-react";
 import { listPublicVideos } from "@/lib/video-gallery.functions";
 import "@/apps.css";
 
@@ -26,7 +28,7 @@ type Vid = Awaited<ReturnType<typeof listPublicVideos>>[number];
 
 function VideosPage() {
   const list = useServerFn(listPublicVideos);
-  const [tab, setTab] = useState<"galeria" | "estudio">("galeria");
+  const [tab, setTab] = useState<"galeria" | "estudio">("estudio");
   const [sort, setSort] = useState<"votes" | "created_at">("votes");
   const [videos, setVideos] = useState<Vid[]>([]);
   const [uid, setUid] = useState<string | null>(null);
@@ -59,14 +61,14 @@ function VideosPage() {
   }
 
   return (
-    <main className="ag-page">
+    <main className="ag-page isavideo-page">
       <header className="ag-hero"><h1>🎬 IsaVideo</h1><p>Crea videos con IA, publícalos y descubre los de la comunidad.</p>
         <Link to="/" className="text-sm underline">← Volver a IsaHaven</Link></header>
       <div className="vg-tabs" role="tablist">
-        <button role="tab" aria-selected={tab === "galeria"} className={tab === "galeria" ? "ab-pub" : ""} onClick={() => setTab("galeria")}>🌍 Galería</button>
-        <button role="tab" aria-selected={tab === "estudio"} className={tab === "estudio" ? "ab-pub" : ""} onClick={() => setTab("estudio")}>🎥 Estudio</button>
+        <Button role="tab" aria-selected={tab === "galeria"} variant={tab === "galeria" ? "default" : "ghost"} onClick={() => setTab("galeria")}><Globe />Galería</Button>
+        <Button role="tab" aria-selected={tab === "estudio"} variant={tab === "estudio" ? "default" : "ghost"} onClick={() => setTab("estudio")}><Clapperboard />Estudio</Button>
       </div>
-      {tab === "estudio" ? (uid ? <div className="ev-card"><IsaVideo key={remix?.id ?? "new"} initialIdea={remix?.idea ?? ""} remixOf={remix?.id ?? null} /></div>
+      {tab === "estudio" ? (uid ? <IsaVideo key={remix?.id ?? "new"} initialIdea={remix?.idea ?? ""} remixOf={remix?.id ?? null} />
         : <p className="ag-empty"><Link to="/auth" className="underline">Inicia sesión</Link> para crear tus videos.</p>)
       : <>
         <div className="ag-filters"><select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}><option value="votes">Más votados</option><option value="created_at">Recientes</option></select></div>

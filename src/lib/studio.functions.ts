@@ -228,31 +228,6 @@ export const studioAiImage = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data }) => {
-    const key = process.env.LOVABLE_API_KEY;
-    if (!key) return { image: null as string | null, error: "La generación de imágenes no está disponible." };
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Lovable-API-Key": key },
-      body: JSON.stringify({
-        model: "google/gemini-3-pro-image",
-        modalities: ["image", "text"],
-        messages: [{ role: "user", content: data.prompt.slice(0, 1500) }],
-      }),
-    });
-    if (!res.ok) {
-      const body = await res.text();
-      const reason =
-        res.status === 429
-          ? "Demasiadas peticiones seguidas, intenta en un momento."
-          : res.status === 402
-            ? "Se agotaron los créditos de IA del proyecto."
-            : `Error ${res.status}: ${body.slice(0, 200)}`;
-      return { image: null as string | null, error: reason };
-    }
-    const json = (await res.json()) as {
-      choices?: Array<{ message?: { images?: Array<{ image_url?: { url?: string } }> } }>;
-    };
-    const url = json.choices?.[0]?.message?.images?.[0]?.image_url?.url ?? null;
-    if (!url) return { image: null as string | null, error: "La IA no devolvió imagen, intenta describirla distinto." };
-    return { image: url, error: null as string | null };
+    const { generateIsaImage } = await import("./image-generation.server");
+    return generateIsaImage(data.prompt);
   });

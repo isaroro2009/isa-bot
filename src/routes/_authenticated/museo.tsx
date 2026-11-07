@@ -8,6 +8,7 @@ import { uploadUserFile, signedFileUrl, removeUserFile, formatBytes } from "@/li
 import { DocumentViewer } from "@/components/DocumentViewer";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { CvEditor } from "@/components/CvEditor";
 
 export const Route = createFileRoute("/_authenticated/museo")({
   head: () => ({
@@ -138,7 +139,7 @@ function Museum() {
         </div>
       </div>
 
-      <div className="parent-wrap" style={{ maxWidth: 1080 }}><CvSection certs={certs.filter((c) => c.mine && c.valid)} /></div>
+      <div className="parent-wrap" style={{ maxWidth: 1080 }}><CvEditor certs={certs.filter((c) => c.mine && c.valid)} /></div>
       {open && (
         <Dialog open onOpenChange={() => setOpen(null)}>
           <DialogContent className="document-dialog">
@@ -156,53 +157,6 @@ function Museum() {
           </DialogContent>
         </Dialog>
       )}
-    </div>
-  );
-}
-
-type CvData = { name: string; headline: string; contact: string; summary: string; experience: string; skills: string; fileName?: string; fileData?: string; filePath?: string; fileSize?: number };
-const CV_KEY = "isahaven_cv";
-
-function CvSection({ certs }: { certs: Cert[] }) {
-  const [cv, setCv] = useState<CvData>({ name: "", headline: "", contact: "", summary: "", experience: "", skills: "" });
-  useEffect(() => { try { const r = localStorage.getItem(CV_KEY); if (r) setCv(JSON.parse(r)); } catch { /* */ } }, []);
-  const save = (next: CvData) => { setCv(next); try { localStorage.setItem(CV_KEY, JSON.stringify(next)); } catch { toast.error("Archivo muy grande para guardar"); } };
-  const field = (k: keyof CvData) => ({ value: (cv[k] as string) ?? "", onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => save({ ...cv, [k]: e.target.value.slice(0, 3000) }) });
-  const [uploading, setUploading] = useState(false);
-  const attach = async (f: File | null) => {
-    if (!f) return;
-    setUploading(true);
-    try {
-      const filePath = await uploadUserFile(f, "cv");
-      if (cv.filePath) await removeUserFile(cv.filePath).catch(() => undefined);
-      save({ ...cv, fileName: f.name, fileData: undefined, filePath, fileSize: f.size });
-      toast.success("CV anexado 📎");
-    } catch (err) { toast.error(err instanceof Error ? err.message : "No se pudo anexar"); }
-    finally { setUploading(false); }
-  };
-  const openCv = async () => { if (cv.filePath) window.open(await signedFileUrl(cv.filePath, cv.fileName), "_blank", "noopener,noreferrer"); };
-  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  const exportPdf = () => {
-    const w = window.open("", "_blank"); if (!w) return;
-    w.document.write(`<html><head><title>CV ${esc(cv.name)}</title><style>body{font-family:Georgia,serif;max-width:760px;margin:40px auto;color:#222}h1{margin:0}h2{border-bottom:2px solid #7c3aed;color:#7c3aed;font-size:16px;margin-top:24px}p{white-space:pre-wrap}</style></head><body><h1>${esc(cv.name)}</h1><div>${esc(cv.headline)}</div><small>${esc(cv.contact)}</small><h2>Perfil</h2><p>${esc(cv.summary)}</p><h2>Experiencia</h2><p>${esc(cv.experience)}</p><h2>Habilidades</h2><p>${esc(cv.skills)}</p>${certs.length ? `<h2>Certificados (IsaMuseum)</h2><ul>${certs.map((c) => `<li>${esc(c.title)}${c.issuer ? " — " + esc(c.issuer) : ""}</li>`).join("")}</ul>` : ""}</body></html>`);
-    w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
-  };
-  return (
-    <div className="parent-card" style={{ display: "grid", gap: 10, marginTop: 18 }}>
-      <h3 style={{ margin: 0 }}>📄 Mi Hoja de Vida</h3>
-      <p className="parent-note">Créala aquí (tus certificados validados se agregan solos) o anexa tu propio archivo.</p>
-      <input className="parent-input haven-input" placeholder="Nombre completo" {...field("name")} />
-      <input className="parent-input haven-input" placeholder="Titular (ej. Diseñadora UX)" {...field("headline")} />
-      <input className="parent-input haven-input" placeholder="Correo · teléfono · ciudad" {...field("contact")} />
-      <textarea className="parent-input haven-input" rows={3} placeholder="Perfil profesional" {...field("summary")} />
-      <textarea className="parent-input haven-input" rows={4} placeholder="Experiencia" {...field("experience")} />
-      <textarea className="parent-input haven-input" rows={2} placeholder="Habilidades" {...field("skills")} />
-      <div className="parent-modes">
-        <button type="button" className="guide-btn" onClick={exportPdf}>⬇️ Descargar CV en PDF</button>
-        <label className="guide-btn ghost" style={{ cursor: "pointer" }}>{uploading ? "Subiendo…" : "📎 Anexar mi CV (cualquier formato)"}<input type="file" hidden disabled={uploading} onChange={(e) => { void attach(e.target.files?.[0] ?? null); e.target.value = ""; }} /></label>
-        {cv.filePath && <button type="button" className="guide-btn ghost" onClick={() => void openCv()}>📂 {cv.fileName}{cv.fileSize ? ` · ${formatBytes(cv.fileSize)}` : ""}</button>}
-        {!cv.filePath && cv.fileData && <a className="guide-btn ghost" href={cv.fileData} download={cv.fileName}>📂 {cv.fileName}</a>}
-      </div>
     </div>
   );
 }

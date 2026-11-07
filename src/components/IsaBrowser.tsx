@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, ChevronDown, ExternalLink, Globe, MousePointer2,
 import ReactMarkdown from "react-markdown";
 import { Button } from "@/components/ui/button";
 import mascot from "@/assets/isabot-mascot-current.png.asset.json";
+import browserArt from "@/assets/tools/browser.jpg";
 import { browseAgentStep } from "@/lib/browseAgent.functions";
 import { readWeb, searchExtras, searchWeb, type SearchExtras, type SearchHit, type WebPage } from "@/lib/browse.functions";
 
@@ -177,7 +178,7 @@ export function IsaBrowser({ onClose }: { onClose: () => void }) {
       <div className="isa-browser-body cx-body" data-agent="content">
         {loading && <div className="cx-loading" role="status"><span /> Cargando…</div>}
 
-        {!loading && view.kind === "home" && <div className="cx-home"><Logo />{searchBox(true)}
+        {!loading && view.kind === "home" && <div className="cx-home"><img src={browserArt} alt="IsaBot explorando la web" className="cx-home-art" /><h2 className="cx-home-title">IsaBrowser</h2>{searchBox(true)}
           <div className="cx-shortcuts">{["Noticias de hoy", "Clima", "Recetas fáciles", "Wikipedia"].map((s) => <button key={s} onClick={() => void submit(s === "Wikipedia" ? "es.wikipedia.org" : s)}>{s}</button>)}</div>
         </div>}
 

@@ -893,17 +893,15 @@ export const Route = createFileRoute("/api/chat")({
             { role: "user", content: lastUserContent },
           ];
 
-          // 🎨 Imagen: motor gratuito Pollinations (sin API key, sin créditos).
+          // Imagen verificada, con el mismo modelo que IsaStudio y KDP.
           if (wantsImage) {
             const prompt = (mensaje ?? "").replace(/^[^:]{0,40}:/, "").trim() || "arte kawaii";
-            const seed = Math.floor(Math.random() * 1_000_000);
-            const imageUrl =
-              "https://image.pollinations.ai/prompt/" +
-              encodeURIComponent(`${prompt}, high quality, detailed illustration`) +
-              `?width=1024&height=1024&nologo=true&seed=${seed}`;
+            const { generateIsaImage } = await import("@/lib/image-generation.server");
+            const result = await generateIsaImage(prompt, imagenIn || undefined);
+            if (!result.image) return Response.json({ respuesta: result.error }, { status: result.status });
             return Response.json({
               tipo: "imagen",
-              respuesta: imageUrl,
+              respuesta: result.image,
               texto: "¡Listo! Aquí está tu imagen 🎨✨",
             });
           }

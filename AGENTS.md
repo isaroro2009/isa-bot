@@ -34,3 +34,5 @@
 - Library book chat uses scoped reading-chat theme tokens and a multiline composer; presentation must not change book conversation storage or AI behavior.
 - KDP publishing (review, illustrations, print PDF) lives inside each Smart Notebook work, and the PDF is built in the browser with standard fonts, so stories are never duplicated into a separate tool.
 - Page, landing and chat surfaces read the shared haven theme tokens so the light/dark toggle changes every screen at once.
+- Chat, Studio and KDP share the server-only image service and existing model protocol so success requires a returned image, not an unverified external URL.
+- CV improvement returns a reviewable proposal before applying it; drafts are account-scoped, originals remain private uploads and PDF extraction runs in the browser.

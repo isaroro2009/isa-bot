@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Clapperboard, Globe, LoaderCircle, Download, X } from "lucide-react";
+import { Clapperboard, Globe, LoaderCircle, Download, X, Film, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { analyzeVideoWebsite, startVideo, checkVideo } from "@/lib/video.functions";
 import { publishVideo } from "@/lib/video-gallery.functions";
 import { toast } from "sonner";
 import type { VideoWebsite } from "@/lib/video-website";
-import studioArt from "@/assets/tools/studio.jpg";
+import studioArt from "@/assets/tools/video.jpg";
 
 const styles = [
   { id: "motion3d", label: "Motion 3D Tech" }, { id: "cinematic", label: "Cine" }, { id: "commercial", label: "Comercial" },
@@ -72,13 +72,15 @@ export function IsaVideo({ onClose, initialIdea = "", remixOf = null }: { onClos
   }
 
   return (
-    <section aria-label="IsaVideo en IsaBot" className="min-w-0 w-full bg-background text-foreground">
+    <section aria-label="IsaVideo en IsaBot" className="isavideo-studio min-w-0 w-full bg-background text-foreground">
       <header className="flex items-center gap-3 border-b p-4">
         <img src={studioArt} alt="Estudio creativo de IsaHaven" className="size-12 rounded-md object-cover" />
         <div className="min-w-0 flex-1"><h2 className="text-xl font-bold">IsaVideo</h2><span className="text-sm text-muted-foreground">IsaBot · Dirección creativa</span></div>
         {onClose && <Button variant="ghost" size="icon" onClick={onClose} title="Volver al chat" aria-label="Volver al chat"><X /></Button>}
       </header>
-      <div className="space-y-5 p-4 sm:p-6">
+      <div className="iv-workspace">
+      <div className="iv-direction space-y-5 p-4 sm:p-6">
+        <h3 className="iv-section-heading"><Film size={18} /> Dirección del video</h3>
         <div className="space-y-2">
           <label htmlFor="isavideo-url" className="text-sm font-medium">URL de tu página</label>
           <div className="flex flex-wrap gap-2">
@@ -98,11 +100,16 @@ export function IsaVideo({ onClose, initialIdea = "", remixOf = null }: { onClos
         <Button className="min-h-11 w-full sm:w-auto" disabled={!!busy || pending || (!url.trim() && idea.trim().length < 5)} onClick={() => void create()}>{busy === "create" ? <LoaderCircle className="animate-spin" /> : <Clapperboard />}{busy === "create" ? "IsaBot está dirigiendo…" : "Crear video"}</Button>
         <p className="text-xs text-muted-foreground">Cada video consume créditos de IA. La creación puede tardar varios minutos.</p>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      </div>
+      <div className="iv-preview">
+        <h3 className="iv-section-heading"><Play size={18} /> Tus creaciones</h3>
+        {!clips.length && <figure className="iv-empty"><img src={studioArt} alt="IsaBot dirigiendo su estudio de video" /><figcaption><h3>Tu próxima historia empieza aquí</h3><span>{styles.find((s) => s.id === style)?.label} · {aspect} · {duration} s</span></figcaption></figure>}
         {clips.map((clip) => <article key={clip.jobId} className="border-t pt-4">
           <h3 className="font-semibold">{clip.title}</h3>
           {clip.status === "completed" && clip.url ? <><video src={clip.url} controls playsInline className="mt-3 max-h-96 w-full rounded-md" /><Button asChild variant="link" className="mt-2"><a href={clip.url} download={`${clip.title}.mp4`}><Download />Descargar MP4</a></Button>{!clip.published && <Button variant="outline" className="mt-2" onClick={() => void share(clip)}>🌍 Publicar en la galería</Button>}{clip.published && <span className="ml-2 text-sm text-primary">✓ Publicado</span>}</> : clip.status === "failed" ? <p role="alert" className="mt-3 text-sm text-destructive">{clip.error}</p> : <p aria-live="polite" className="mt-3 flex items-center gap-2 text-sm"><LoaderCircle className="size-4 animate-spin" />Creando tu video… {clip.progress > 0 && `${Math.round(clip.progress)}%`}</p>}
           <details className="mt-3 text-xs text-muted-foreground"><summary>Guion de dirección</summary><p className="mt-2 break-words">{clip.prompt}</p></details>
         </article>)}
+      </div>
       </div>
     </section>
   );

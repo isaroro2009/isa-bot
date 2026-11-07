@@ -1,5 +1,10 @@
 # Pendientes de IsaHaven
 
+## Reparaciones de imágenes y herramientas
+- [x] Unificar generación de imágenes conservando el modelo actual; solicitud autenticada real e imagen renderizada comprobadas.
+- [x] Añadir ilustraciones propias a IsaVideo Studio e IsaBrowser y completar el diseño interno de IsaVideo; celular, computador y modo oscuro comprobados.
+- [x] Conectar mejora de CV, propuesta con aprobación y PDF descargable; revisión real de campos y PDF importado, aplicación y guardado comprobados.
+
 ## Mascota de bienvenida
 - [x] Añadir mascota bajo la bienvenida, mirada que sigue el cursor, vestuario y dibujo libre con guardado local por cuenta; editor aislado verificado en navegador.
 - [ ] Verificar la mascota desde el chat con sesión real: no hay una cuenta asociada al correo de la solicitante; requiere iniciar sesión en la vista previa.
