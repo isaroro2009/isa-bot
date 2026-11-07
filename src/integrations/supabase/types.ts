@@ -1418,6 +1418,107 @@ export type Database = {
         }
         Relationships: []
       }
+      notebook_artwork: {
+        Row: {
+          created_at: string
+          id: string
+          include_in_pdf: boolean
+          prompt: string
+          storage_path: string
+          thread_id: string | null
+          user_id: string
+          work_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          include_in_pdf?: boolean
+          prompt: string
+          storage_path: string
+          thread_id?: string | null
+          user_id?: string
+          work_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          include_in_pdf?: boolean
+          prompt?: string
+          storage_path?: string
+          thread_id?: string | null
+          user_id?: string
+          work_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notebook_artwork_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "notebook_chat_threads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notebook_artwork_work_id_fkey"
+            columns: ["work_id"]
+            isOneToOne: false
+            referencedRelation: "notebooks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notebook_chat_threads: {
+        Row: {
+          busy: boolean
+          created_at: string
+          genre: string
+          id: string
+          manuscript: string
+          manuscript_title: string
+          messages: Json
+          review: Json | null
+          title: string
+          updated_at: string
+          user_id: string
+          work_id: string
+        }
+        Insert: {
+          busy?: boolean
+          created_at?: string
+          genre?: string
+          id?: string
+          manuscript: string
+          manuscript_title: string
+          messages?: Json
+          review?: Json | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+          work_id: string
+        }
+        Update: {
+          busy?: boolean
+          created_at?: string
+          genre?: string
+          id?: string
+          manuscript?: string
+          manuscript_title?: string
+          messages?: Json
+          review?: Json | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+          work_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notebook_chat_threads_work_id_fkey"
+            columns: ["work_id"]
+            isOneToOne: false
+            referencedRelation: "notebooks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notebooks: {
         Row: {
           author_name: string

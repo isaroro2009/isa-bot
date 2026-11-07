@@ -1,5 +1,10 @@
 # Pendientes de IsaHaven
 
+## Chat editorial por obra
+- [x] Añadir varios chats privados por obra con conversaciones guardadas y dirección propia.
+- [x] Conversar sobre la opinión editorial y crear imágenes desde IsaBot para incluirlas en el PDF.
+- [x] Verificar dos chats, restauración separada, imagen privada visible en chat y galería, PDF con imagen y presentación en celular y computador; pruebas superadas.
+
 ## Reparaciones de imágenes y herramientas
 - [x] Unificar generación de imágenes conservando el modelo actual; solicitud autenticada real e imagen renderizada comprobadas.
 - [x] Añadir ilustraciones propias a IsaVideo Studio e IsaBrowser y completar el diseño interno de IsaVideo; celular, computador y modo oscuro comprobados.

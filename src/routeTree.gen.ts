@@ -37,6 +37,7 @@ import { Route as AuthenticatedProyectosRouteImport } from './routes/_authentica
 import { Route as AuthenticatedRecompensasRouteImport } from './routes/_authenticated/recompensas'
 import { Route as ApiAgentRouteImport } from './routes/api/agent'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as ApiEditorialChatRouteImport } from './routes/api/editorial-chat'
 import { Route as ApiOrchestratorRouteImport } from './routes/api/orchestrator'
 import { Route as ICodeRouteImport } from './routes/i.$code'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
@@ -49,6 +50,7 @@ import { Route as ApiPublicWhatsappRouteImport } from './routes/api/public/whats
 import { Route as ApiVoiceSpeakRouteImport } from './routes/api/voice/speak'
 import { Route as ApiVoiceTranscribeRouteImport } from './routes/api/voice/transcribe'
 import { Route as ApiVoiceVisionRouteImport } from './routes/api/voice/vision'
+import { Route as AuthenticatedBibliotecaChatThreadIdRouteImport } from './routes/_authenticated/biblioteca.chat.$threadId'
 import { Route as AuthenticatedESlugIndexRouteImport } from './routes/_authenticated/e.$slug.index'
 import { Route as AuthenticatedESlugAdminRouteImport } from './routes/_authenticated/e.$slug.admin'
 import { Route as AuthenticatedESlugJoinRouteImport } from './routes/_authenticated/e.$slug.join'
@@ -208,6 +210,11 @@ const ApiChatRoute = ApiChatRouteImport.update({
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiEditorialChatRoute = ApiEditorialChatRouteImport.update({
+  id: '/api/editorial-chat',
+  path: '/api/editorial-chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiOrchestratorRoute = ApiOrchestratorRouteImport.update({
   id: '/api/orchestrator',
   path: '/api/orchestrator',
@@ -270,6 +277,12 @@ const ApiVoiceVisionRoute = ApiVoiceVisionRouteImport.update({
   path: '/api/voice/vision',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedBibliotecaChatThreadIdRoute =
+  AuthenticatedBibliotecaChatThreadIdRouteImport.update({
+    id: '/biblioteca/chat/$threadId',
+    path: '/biblioteca/chat/$threadId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedESlugIndexRoute = AuthenticatedESlugIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -389,6 +402,7 @@ export interface FileRoutesByFullPath {
   '/recompensas': typeof AuthenticatedRecompensasRoute
   '/api/agent': typeof ApiAgentRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/editorial-chat': typeof ApiEditorialChatRoute
   '/api/orchestrator': typeof ApiOrchestratorRoute
   '/i/$code': typeof ICodeRoute
   '/u/$username': typeof UUsernameRoute
@@ -401,6 +415,7 @@ export interface FileRoutesByFullPath {
   '/api/voice/transcribe': typeof ApiVoiceTranscribeRoute
   '/api/voice/vision': typeof ApiVoiceVisionRoute
   '/studio/': typeof AuthenticatedStudioIndexRoute
+  '/biblioteca/chat/$threadId': typeof AuthenticatedBibliotecaChatThreadIdRoute
   '/e/$slug/admin': typeof AuthenticatedESlugAdminRoute
   '/e/$slug/join': typeof AuthenticatedESlugJoinRoute
   '/api/public/hooks/birthday-greetings': typeof ApiPublicHooksBirthdayGreetingsRoute
@@ -446,6 +461,7 @@ export interface FileRoutesByTo {
   '/recompensas': typeof AuthenticatedRecompensasRoute
   '/api/agent': typeof ApiAgentRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/editorial-chat': typeof ApiEditorialChatRoute
   '/api/orchestrator': typeof ApiOrchestratorRoute
   '/i/$code': typeof ICodeRoute
   '/u/$username': typeof UUsernameRoute
@@ -457,6 +473,7 @@ export interface FileRoutesByTo {
   '/api/voice/transcribe': typeof ApiVoiceTranscribeRoute
   '/api/voice/vision': typeof ApiVoiceVisionRoute
   '/studio': typeof AuthenticatedStudioIndexRoute
+  '/biblioteca/chat/$threadId': typeof AuthenticatedBibliotecaChatThreadIdRoute
   '/e/$slug/admin': typeof AuthenticatedESlugAdminRoute
   '/e/$slug/join': typeof AuthenticatedESlugJoinRoute
   '/api/public/hooks/birthday-greetings': typeof ApiPublicHooksBirthdayGreetingsRoute
@@ -504,6 +521,7 @@ export interface FileRoutesById {
   '/_authenticated/recompensas': typeof AuthenticatedRecompensasRoute
   '/api/agent': typeof ApiAgentRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/editorial-chat': typeof ApiEditorialChatRoute
   '/api/orchestrator': typeof ApiOrchestratorRoute
   '/i/$code': typeof ICodeRoute
   '/u/$username': typeof UUsernameRoute
@@ -516,6 +534,7 @@ export interface FileRoutesById {
   '/api/voice/transcribe': typeof ApiVoiceTranscribeRoute
   '/api/voice/vision': typeof ApiVoiceVisionRoute
   '/_authenticated/studio/': typeof AuthenticatedStudioIndexRoute
+  '/_authenticated/biblioteca/chat/$threadId': typeof AuthenticatedBibliotecaChatThreadIdRoute
   '/_authenticated/e/$slug/admin': typeof AuthenticatedESlugAdminRoute
   '/_authenticated/e/$slug/join': typeof AuthenticatedESlugJoinRoute
   '/api/public/hooks/birthday-greetings': typeof ApiPublicHooksBirthdayGreetingsRoute
@@ -563,6 +582,7 @@ export interface FileRouteTypes {
     | '/recompensas'
     | '/api/agent'
     | '/api/chat'
+    | '/api/editorial-chat'
     | '/api/orchestrator'
     | '/i/$code'
     | '/u/$username'
@@ -575,6 +595,7 @@ export interface FileRouteTypes {
     | '/api/voice/transcribe'
     | '/api/voice/vision'
     | '/studio/'
+    | '/biblioteca/chat/$threadId'
     | '/e/$slug/admin'
     | '/e/$slug/join'
     | '/api/public/hooks/birthday-greetings'
@@ -620,6 +641,7 @@ export interface FileRouteTypes {
     | '/recompensas'
     | '/api/agent'
     | '/api/chat'
+    | '/api/editorial-chat'
     | '/api/orchestrator'
     | '/i/$code'
     | '/u/$username'
@@ -631,6 +653,7 @@ export interface FileRouteTypes {
     | '/api/voice/transcribe'
     | '/api/voice/vision'
     | '/studio'
+    | '/biblioteca/chat/$threadId'
     | '/e/$slug/admin'
     | '/e/$slug/join'
     | '/api/public/hooks/birthday-greetings'
@@ -677,6 +700,7 @@ export interface FileRouteTypes {
     | '/_authenticated/recompensas'
     | '/api/agent'
     | '/api/chat'
+    | '/api/editorial-chat'
     | '/api/orchestrator'
     | '/i/$code'
     | '/u/$username'
@@ -689,6 +713,7 @@ export interface FileRouteTypes {
     | '/api/voice/transcribe'
     | '/api/voice/vision'
     | '/_authenticated/studio/'
+    | '/_authenticated/biblioteca/chat/$threadId'
     | '/_authenticated/e/$slug/admin'
     | '/_authenticated/e/$slug/join'
     | '/api/public/hooks/birthday-greetings'
@@ -724,6 +749,7 @@ export interface RootRouteChildren {
   VideosRoute: typeof VideosRoute
   ApiAgentRoute: typeof ApiAgentRoute
   ApiChatRoute: typeof ApiChatRoute
+  ApiEditorialChatRoute: typeof ApiEditorialChatRoute
   ApiOrchestratorRoute: typeof ApiOrchestratorRoute
   ICodeRoute: typeof ICodeRoute
   UUsernameRoute: typeof UUsernameRoute
@@ -945,6 +971,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/editorial-chat': {
+      id: '/api/editorial-chat'
+      path: '/api/editorial-chat'
+      fullPath: '/api/editorial-chat'
+      preLoaderRoute: typeof ApiEditorialChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/orchestrator': {
       id: '/api/orchestrator'
       path: '/api/orchestrator'
@@ -1028,6 +1061,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/voice/vision'
       preLoaderRoute: typeof ApiVoiceVisionRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/biblioteca/chat/$threadId': {
+      id: '/_authenticated/biblioteca/chat/$threadId'
+      path: '/biblioteca/chat/$threadId'
+      fullPath: '/biblioteca/chat/$threadId'
+      preLoaderRoute: typeof AuthenticatedBibliotecaChatThreadIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/e/$slug/': {
       id: '/_authenticated/e/$slug/'
@@ -1179,6 +1219,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedOnboardingOrgRoute: typeof AuthenticatedOnboardingOrgRoute
   AuthenticatedStudioIdRoute: typeof AuthenticatedStudioIdRoute
   AuthenticatedStudioIndexRoute: typeof AuthenticatedStudioIndexRoute
+  AuthenticatedBibliotecaChatThreadIdRoute: typeof AuthenticatedBibliotecaChatThreadIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -1198,6 +1239,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedOnboardingOrgRoute: AuthenticatedOnboardingOrgRoute,
   AuthenticatedStudioIdRoute: AuthenticatedStudioIdRoute,
   AuthenticatedStudioIndexRoute: AuthenticatedStudioIndexRoute,
+  AuthenticatedBibliotecaChatThreadIdRoute:
+    AuthenticatedBibliotecaChatThreadIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -1220,6 +1263,7 @@ const rootRouteChildren: RootRouteChildren = {
   VideosRoute: VideosRoute,
   ApiAgentRoute: ApiAgentRoute,
   ApiChatRoute: ApiChatRoute,
+  ApiEditorialChatRoute: ApiEditorialChatRoute,
   ApiOrchestratorRoute: ApiOrchestratorRoute,
   ICodeRoute: ICodeRoute,
   UUsernameRoute: UUsernameRoute,
