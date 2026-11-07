@@ -813,6 +813,7 @@ export type Database = {
           created_at: string
           description: string
           id: string
+          is_published: boolean
           prompt: string
           remix_of: string | null
           storage_path: string
@@ -826,6 +827,7 @@ export type Database = {
           created_at?: string
           description?: string
           id?: string
+          is_published?: boolean
           prompt?: string
           remix_of?: string | null
           storage_path: string
@@ -839,6 +841,7 @@ export type Database = {
           created_at?: string
           description?: string
           id?: string
+          is_published?: boolean
           prompt?: string
           remix_of?: string | null
           storage_path?: string

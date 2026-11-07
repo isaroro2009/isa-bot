@@ -120,6 +120,13 @@
       "when": 1794093118183,
       "tag": "0016_notebook_editorial_chats",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1794093983019,
+      "tag": "0017_restrict_video_gallery_visibility",
+      "breakpoints": true
     }
   ]
 }
