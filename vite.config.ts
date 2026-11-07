@@ -26,6 +26,21 @@ export default defineConfig({
     // dependency changes. The renderer and hooks must share one module instance.
     optimizeDeps: {
       ignoreOutdatedRequests: false,
+      // Prepare the lazy editorial surface in the initial optimization batch.
+      // Discovering these one route at a time invalidates URLs in open previews.
+      include: [
+        "@ai-sdk/react",
+        "ai",
+        "@streamdown/cjk",
+        "@streamdown/code",
+        "@streamdown/math",
+        "@streamdown/mermaid",
+        "streamdown",
+        "use-stick-to-bottom",
+        "motion/react",
+        "nanoid",
+        "shiki",
+      ],
     },
     resolve: {
       alias: [

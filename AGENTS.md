@@ -26,6 +26,7 @@
 - Certificate analysis uses a server-only streamed Responses call with strict verdict schema so failed evaluations never masquerade as successful validation.
 - Reject outdated optimized dependency requests in development so hot reloads cannot mix React hook and renderer module generations.
 - Install development-only module recovery before React bootstraps; reload at most once per minute for stale imports, rather than serving mismatched dependencies.
+- Pre-optimize the editorial chat's lazy UI dependencies together in development so visiting its route cannot repeatedly invalidate open preview module URLs.
 
 - Skills are installable complements recorded per user; the catalog lives in code so adding one never needs a migration.
 - News ingestion caches English and Spanish descriptions; all news placements share one language-aware description selector to keep language switching consistent.
