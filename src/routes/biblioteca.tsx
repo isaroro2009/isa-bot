@@ -1,3 +1,4 @@
+import { BookStudio } from "@/components/BookStudio";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -74,6 +75,8 @@ function Library() {
       </section>
 
       <SmartNotebook signedIn={signedIn} />
+
+      <BookStudio signedIn={signedIn} />
 
       <section aria-labelledby="store" className="library-store">
         <div className="library-section-head"><h2 id="store">Tienda · Mis libros en Amazon KDP</h2><Button asChild variant="outline"><a href={KDP_AUTHOR_URL} target="_blank" rel="noopener noreferrer"><ShoppingCart /> Ver todos en Amazon</a></Button></div>

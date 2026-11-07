@@ -144,3 +144,37 @@ export const generateCustomTheme = createServerFn({ method: "POST" })
     );
     return GeneratedTheme.parse(parseJsonObject(raw));
   });
+const ManuscriptInput = z.object({
+  title: z.string().trim().min(1).max(160),
+  genre: z.string().trim().max(60),
+  text: z.string().trim().min(200).max(60000),
+});
+
+const ManuscriptReview = z.object({
+  sellScore: z.number().min(0).max(10),
+  writingScore: z.number().min(0).max(10),
+  spellingScore: z.number().min(0).max(10),
+  verdict: z.string().min(1).max(900),
+  strengths: z.array(z.string().max(300)).max(6),
+  improvements: z.array(z.string().max(300)).max(8),
+  spelling: z.array(z.object({ wrong: z.string().max(120), right: z.string().max(120) })).max(25),
+  illustrationPrompts: z.array(z.string().max(400)).max(6),
+});
+
+export type ManuscriptReview = z.infer<typeof ManuscriptReview>;
+
+export const reviewManuscript = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => ManuscriptInput.parse(input))
+  .handler(async ({ data }): Promise<ManuscriptReview> => {
+    const raw = await streamResponse(
+      `Eres una editora profesional y experta en Amazon KDP. Evalúa con honestidad este manuscrito en español ` +
+      `titulado "${data.title}" (género: ${data.genre || "no indicado"}). ` +
+      `Devuelve únicamente JSON válido con esta forma: {"sellScore":0-10,"writingScore":0-10,"spellingScore":0-10,` +
+      `"verdict":"opinión breve sobre si podría venderse en Amazon y por qué","strengths":["..."],"improvements":["..."],` +
+      `"spelling":[{"wrong":"palabra o frase con error","right":"corrección"}],` +
+      `"illustrationPrompts":["descripción visual en español de una escena clave para ilustrar"]}. ` +
+      `Incluye hasta 25 errores reales de ortografía o gramática (lista vacía si no hay) y entre 3 y 6 escenas para ilustrar.\n\nMANUSCRITO:\n${data.text}`,
+    );
+    return ManuscriptReview.parse(parseJsonObject(raw));
+  });
