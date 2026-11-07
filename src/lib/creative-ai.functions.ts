@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { ManuscriptReviewSchema, type ManuscriptReview } from "./manuscript-review";
 
 const CourseInput = z.object({ topic: z.string().trim().min(5).max(500) });
 const ThemeInput = z.object({ description: z.string().trim().min(3).max(160) });
@@ -150,18 +151,7 @@ const ManuscriptInput = z.object({
   text: z.string().trim().min(200).max(60000),
 });
 
-const ManuscriptReview = z.object({
-  sellScore: z.number().min(0).max(10),
-  writingScore: z.number().min(0).max(10),
-  spellingScore: z.number().min(0).max(10),
-  verdict: z.string().min(1).max(900),
-  strengths: z.array(z.string().max(300)).max(6),
-  improvements: z.array(z.string().max(300)).max(8),
-  spelling: z.array(z.object({ wrong: z.string().max(120), right: z.string().max(120) })).max(25),
-  illustrationPrompts: z.array(z.string().max(400)).max(6),
-});
-
-export type ManuscriptReview = z.infer<typeof ManuscriptReview>;
+export type { ManuscriptReview } from "./manuscript-review";
 
 export const reviewManuscript = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -176,5 +166,10 @@ export const reviewManuscript = createServerFn({ method: "POST" })
       `"illustrationPrompts":["descripción visual en español de una escena clave para ilustrar"]}. ` +
       `Incluye hasta 25 errores reales de ortografía o gramática (lista vacía si no hay) y entre 3 y 6 escenas para ilustrar.\n\nMANUSCRITO:\n${data.text}`,
     );
-    return ManuscriptReview.parse(parseJsonObject(raw));
+    // Gateway errors above retain their safe message; only format errors are translated.
+    try {
+      return ManuscriptReviewSchema.parse(parseJsonObject(raw));
+    } catch {
+      throw new Error("IsaBot no pudo interpretar la revisión del libro. Tu historia no se ha modificado; puedes pedir una nueva revisión.");
+    }
   });
