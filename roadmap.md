@@ -1,5 +1,10 @@
 # Pendientes de IsaHaven
 
+## Studio de Escritura Creativa
+- [x] Añadir herramienta independiente con acceso a las obras existentes y conservar las direcciones anteriores.
+- [x] Aplicar texto desde IsaBot al documento guardado con protección frente a cambios simultáneos; capítulo añadido y segundo chat comprobados.
+- [x] Generar y descargar el PDF final dentro del chat; documento y archivo recuperados al recargar, páginas revisadas sin recortes ni superposiciones, celular sin desbordamiento y ocho pruebas superadas.
+
 ## Chat editorial por obra
 - [x] Añadir varios chats privados por obra con conversaciones guardadas y dirección propia.
 - [x] Conversar sobre la opinión editorial y crear imágenes desde IsaBot para incluirlas en el PDF.

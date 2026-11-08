@@ -73,6 +73,7 @@ const TOOL_ART: Record<string, string> = {
   "IsaBot Skills y Navegador": artSkills, "IsaSpace": artSpace, "IsaMuseum": artMuseum,
   "Tienda de Recompensas": artRewards, "Portal de Padres": artParents,
   "IsaVideo Studio": artVideo, "IsaBrowser autónomo": artBrowser,
+  "Studio de Escritura Creativa": artNotes,
 };
 import { IsaHavenVisualTour, TourRestartButton } from "@/components/IsaHavenVisualTour";
 import "../isabot.css";
@@ -2740,6 +2741,7 @@ ${rows}
       items: [
         { title: "Proyectos con IsaBot", description: "Espacios con instrucciones y memoria propia, estilo Claude y Codex.", icon: "🗂️", art: "notes", open: () => { window.location.href = "/proyectos"; } },
         { title: "IsaVideo Studio", description: "Tu web convertida en video con la dirección de IsaBot.", icon: "🎬", art: "studio", open: () => { if (needAuth()) return; window.open("/videos", "isavideo", "noopener"); } },
+        { title: "Studio de Escritura Creativa", description: "Tus historias, ilustraciones y PDF final junto a IsaBot.", icon: "✍️", art: "notes", open: () => openApp("/escritura", "isahaven-escritura") },
         { title: "IsaStudio", description: "Tu Canva galáctico: posts, slides, pósters y documentos con IA.", icon: "🎨", art: "palette", open: () => openApp("/studio", "isahaven-studio") },
         { title: "Herramientas Recomendadas", description: "Las apps que IsaBot recomienda para estudiar, crear y emprender.", icon: "🛠️", art: "palette", open: () => { window.location.href = "/herramientas"; } },
         { title: "Outlines para Procreate", description: "Bocetos listos para llevar a tu lienzo.", icon: "✦", art: "outline", premium: true, open: () => tryOpenPremium("outlines") },

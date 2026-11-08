@@ -45,6 +45,13 @@ export const loadEditorialChat = createServerFn({ method: "POST" })
       .eq("user_id", context.userId)
       .single();
     if (error || !thread) throw new Error("Este chat no está disponible en tu cuenta.");
+    const { data: work, error: workError } = await context.supabase
+      .from("notebooks")
+      .select("content, title, genre")
+      .eq("id", thread.work_id)
+      .eq("user_id", context.userId)
+      .single();
+    if (workError || !work) throw new Error("No se pudo abrir el documento de esta obra.");
     const { data: threads, error: listError } = await context.supabase
       .from("notebook_chat_threads")
       .select("id, title")
@@ -52,7 +59,79 @@ export const loadEditorialChat = createServerFn({ method: "POST" })
       .eq("user_id", context.userId)
       .order("created_at");
     if (listError) throw new Error("No se pudieron abrir tus conversaciones.");
-    return { threadJson: JSON.stringify(thread), threads: threads ?? [] };
+    return {
+      threadJson: JSON.stringify({
+        ...thread,
+        manuscript: work.content,
+        manuscript_title: work.title,
+        genre: work.genre,
+      }),
+      threads: threads ?? [],
+    };
+  });
+
+export const listWritingWorks = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("notebooks")
+      .select("id, title, genre, content, updated_at")
+      .eq("user_id", context.userId)
+      .order("updated_at", { ascending: false });
+    if (error) throw new Error("No se pudieron abrir tus obras.");
+    return data ?? [];
+  });
+
+export const createWritingWork = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("notebooks")
+      .insert({
+        user_id: context.userId,
+        title: "Mi nueva obra",
+        genre: "historia",
+        content: "",
+        status: "draft",
+      })
+      .select("id")
+      .single();
+    if (error || !data) throw new Error("No se pudo crear la obra.");
+    return data.id;
+  });
+
+export const saveWritingDocument = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z
+      .object({
+        workId: z.string().uuid(),
+        text: z.string().max(200000),
+        previous: z.string(),
+        title: z.string().trim().min(1).max(200),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { data: row, error } = await context.supabase
+      .from("notebooks")
+      .update({
+        content: data.text,
+        title: data.title,
+        status: "draft",
+        published_at: null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", data.workId)
+      .eq("user_id", context.userId)
+      .eq("content", data.previous)
+      .select("id")
+      .maybeSingle();
+    if (error || !row)
+      throw new Error(
+        "El documento cambió en otro lugar. Conserva tu texto y vuelve a abrir la obra antes de guardar.",
+      );
+    return { saved: true };
   });
 
 export const listEditorialChats = createServerFn({ method: "POST" })

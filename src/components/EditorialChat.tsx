@@ -28,13 +28,20 @@ import { Shimmer } from "@/components/ai-elements/shimmer";
 import { Button } from "@/components/ui/button";
 import mascot from "@/assets/isabot-mascot-current.png.asset.json";
 import type { EditorialThread } from "@/lib/editorial-chat";
+import { ChatBookPdf, type ChatPdfSnapshot } from "./ChatBookPdf";
 
-export function EditorialChat({ thread }: { thread: EditorialThread }) {
+export function EditorialChat({
+  thread,
+  beforeSend,
+}: {
+  thread: EditorialThread;
+  beforeSend?: () => Promise<void>;
+}) {
   const [input, setInput] = useState("");
   const textarea = useRef<HTMLTextAreaElement>(null);
   const client = useQueryClient();
   const listArt = useServerFn(listBookArtwork);
-  const { data: artwork = [] } = useQuery({
+  const { data: artwork = [], isSuccess: artReady } = useQuery({
     queryKey: ["book-artwork", thread.work_id],
     queryFn: () => listArt({ data: { workId: thread.work_id } }),
   });
@@ -50,13 +57,14 @@ export function EditorialChat({ thread }: { thread: EditorialThread }) {
       }),
     [thread.id],
   );
-  const { messages, sendMessage, status, error } = useChat<UIMessage>({
+  const { messages, sendMessage, status, error, stop } = useChat<UIMessage>({
     id: thread.id,
     messages: thread.messages,
     transport,
     onFinish: () => {
       void client.invalidateQueries({ queryKey: ["book-artwork", thread.work_id] });
       void client.invalidateQueries({ queryKey: ["editorial-thread", thread.id] });
+      void client.invalidateQueries({ queryKey: ["writing-works"] });
     },
   });
   const busy = status === "submitted" || status === "streaming";
@@ -87,12 +95,18 @@ export function EditorialChat({ thread }: { thread: EditorialThread }) {
                 {[
                   "Explícame tu opinión y qué debería mejorar primero.",
                   "Crea una ilustración de la primera escena del libro.",
+                  "Escribe un primer capítulo y añádelo directamente a mi documento.",
                 ].map((s) => (
                   <Button
                     key={s}
                     variant="outline"
-                    onClick={() => {
-                      void sendMessage({ text: s });
+                    onClick={async () => {
+                      try {
+                        await beforeSend?.();
+                        await sendMessage({ text: s });
+                      } catch {
+                        return;
+                      }
                       textarea.current?.focus();
                     }}
                     disabled={busy}
@@ -119,9 +133,16 @@ export function EditorialChat({ thread }: { thread: EditorialThread }) {
                   if (isToolUIPart(part)) {
                     const output =
                       part.state === "output-available"
-                        ? (part.output as { artworkId?: string })
+                        ? (part.output as { artworkId?: string; saved?: boolean; kind?: string })
                         : null;
                     const image = artwork.find((a) => a.id === output?.artworkId);
+                    const name = part.type === "dynamic-tool" ? part.toolName : part.type.slice(5);
+                    const label =
+                      name === "editarDocumento"
+                        ? "Actualizar documento"
+                        : name === "generarPdf"
+                          ? "Generar PDF final"
+                          : "Crear imagen para el libro";
                     return (
                       <div key={index}>
                         <Tool defaultOpen={false}>
@@ -130,27 +151,37 @@ export function EditorialChat({ thread }: { thread: EditorialThread }) {
                               type={part.type}
                               toolName={part.toolName}
                               state={part.state}
-                              title="Crear imagen para el libro"
+                              title={label}
                             />
                           ) : (
-                            <ToolHeader
-                              type={part.type}
-                              state={part.state}
-                              title="Crear imagen para el libro"
-                            />
+                            <ToolHeader type={part.type} state={part.state} title={label} />
                           )}
                           <ToolContent>
                             <ToolInput input={part.input} />
                             <ToolOutput
                               output={
                                 part.state === "output-available"
-                                  ? "Imagen guardada en las imágenes del libro."
+                                  ? name === "editarDocumento"
+                                    ? "Texto guardado en tu documento."
+                                    : name === "generarPdf"
+                                      ? "Documento preparado para generar el PDF."
+                                      : "Imagen guardada en las imágenes del libro."
                                   : undefined
                               }
                               errorText={part.state === "output-error" ? part.errorText : undefined}
                             />
                           </ToolContent>
                         </Tool>
+                        {name === "editarDocumento" && output?.saved && (
+                          <p className="chat-document-saved">✓ Texto guardado en tu documento</p>
+                        )}
+                        {output?.kind === "book-pdf" && (
+                          <ChatBookPdf
+                            snapshot={part.output as ChatPdfSnapshot}
+                            artwork={artwork}
+                            ready={artReady}
+                          />
+                        )}
                         {image && (
                           <img
                             className="editorial-chat-image"
@@ -179,6 +210,7 @@ export function EditorialChat({ thread }: { thread: EditorialThread }) {
         className="editorial-composer"
         onSubmit={async ({ text }) => {
           if (busy || !text.trim()) return;
+          await beforeSend?.();
           setInput("");
           textarea.current?.focus();
           await sendMessage({ text });
@@ -190,13 +222,14 @@ export function EditorialChat({ thread }: { thread: EditorialThread }) {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           maxLength={12000}
-          placeholder="Habla sobre la revisión o pide una imagen…"
+          placeholder="Escribe, añade un capítulo al documento o pide el PDF final…"
           aria-label="Mensaje editorial"
         />
         <PromptInputFooter className="justify-end">
           <PromptInputSubmit
             status={status}
-            disabled={busy || !input.trim()}
+            disabled={!busy && !input.trim()}
+            onStop={() => void stop()}
             aria-label="Enviar mensaje editorial"
           />
         </PromptInputFooter>

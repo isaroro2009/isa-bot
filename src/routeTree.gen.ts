@@ -28,6 +28,7 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedBienvenidaRouteImport } from './routes/_authenticated/bienvenida'
 import { Route as AuthenticatedColaboracionesRouteImport } from './routes/_authenticated/colaboraciones'
 import { Route as AuthenticatedConstructorRouteImport } from './routes/_authenticated/constructor'
+import { Route as AuthenticatedEscrituraRouteImport } from './routes/_authenticated/escritura'
 import { Route as AuthenticatedIsaspaceRouteImport } from './routes/_authenticated/isaspace'
 import { Route as AuthenticatedMuseoRouteImport } from './routes/_authenticated/museo'
 import { Route as AuthenticatedOficinaRouteImport } from './routes/_authenticated/oficina'
@@ -54,6 +55,7 @@ import { Route as AuthenticatedBibliotecaChatThreadIdRouteImport } from './route
 import { Route as AuthenticatedESlugIndexRouteImport } from './routes/_authenticated/e.$slug.index'
 import { Route as AuthenticatedESlugAdminRouteImport } from './routes/_authenticated/e.$slug.admin'
 import { Route as AuthenticatedESlugJoinRouteImport } from './routes/_authenticated/e.$slug.join'
+import { Route as AuthenticatedEscrituraChatThreadIdRouteImport } from './routes/_authenticated/escritura_.chat.$threadId'
 import { Route as ApiPublicHooksBirthdayGreetingsRouteImport } from './routes/api/public/hooks/birthday-greetings'
 import { Route as ApiPublicHooksDailyMorningPulseRouteImport } from './routes/api/public/hooks/daily-morning-pulse'
 import { Route as ApiPublicHooksDueRemindersRouteImport } from './routes/api/public/hooks/due-reminders'
@@ -164,6 +166,11 @@ const AuthenticatedConstructorRoute =
     path: '/constructor',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedEscrituraRoute = AuthenticatedEscrituraRouteImport.update({
+  id: '/escritura',
+  path: '/escritura',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedIsaspaceRoute = AuthenticatedIsaspaceRouteImport.update({
   id: '/isaspace',
   path: '/isaspace',
@@ -298,6 +305,12 @@ const AuthenticatedESlugJoinRoute = AuthenticatedESlugJoinRouteImport.update({
   path: '/join',
   getParentRoute: () => AuthenticatedESlugRouteRoute,
 } as any)
+const AuthenticatedEscrituraChatThreadIdRoute =
+  AuthenticatedEscrituraChatThreadIdRouteImport.update({
+    id: '/escritura_/chat/$threadId',
+    path: '/escritura/chat/$threadId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiPublicHooksBirthdayGreetingsRoute =
   ApiPublicHooksBirthdayGreetingsRouteImport.update({
     id: '/api/public/hooks/birthday-greetings',
@@ -393,6 +406,7 @@ export interface FileRoutesByFullPath {
   '/bienvenida': typeof AuthenticatedBienvenidaRoute
   '/colaboraciones': typeof AuthenticatedColaboracionesRoute
   '/constructor': typeof AuthenticatedConstructorRoute
+  '/escritura': typeof AuthenticatedEscrituraRoute
   '/isaspace': typeof AuthenticatedIsaspaceRoute
   '/museo': typeof AuthenticatedMuseoRoute
   '/oficina': typeof AuthenticatedOficinaRoute
@@ -418,6 +432,7 @@ export interface FileRoutesByFullPath {
   '/biblioteca/chat/$threadId': typeof AuthenticatedBibliotecaChatThreadIdRoute
   '/e/$slug/admin': typeof AuthenticatedESlugAdminRoute
   '/e/$slug/join': typeof AuthenticatedESlugJoinRoute
+  '/escritura/chat/$threadId': typeof AuthenticatedEscrituraChatThreadIdRoute
   '/api/public/hooks/birthday-greetings': typeof ApiPublicHooksBirthdayGreetingsRoute
   '/api/public/hooks/daily-morning-pulse': typeof ApiPublicHooksDailyMorningPulseRoute
   '/api/public/hooks/due-reminders': typeof ApiPublicHooksDueRemindersRoute
@@ -452,6 +467,7 @@ export interface FileRoutesByTo {
   '/bienvenida': typeof AuthenticatedBienvenidaRoute
   '/colaboraciones': typeof AuthenticatedColaboracionesRoute
   '/constructor': typeof AuthenticatedConstructorRoute
+  '/escritura': typeof AuthenticatedEscrituraRoute
   '/isaspace': typeof AuthenticatedIsaspaceRoute
   '/museo': typeof AuthenticatedMuseoRoute
   '/oficina': typeof AuthenticatedOficinaRoute
@@ -476,6 +492,7 @@ export interface FileRoutesByTo {
   '/biblioteca/chat/$threadId': typeof AuthenticatedBibliotecaChatThreadIdRoute
   '/e/$slug/admin': typeof AuthenticatedESlugAdminRoute
   '/e/$slug/join': typeof AuthenticatedESlugJoinRoute
+  '/escritura/chat/$threadId': typeof AuthenticatedEscrituraChatThreadIdRoute
   '/api/public/hooks/birthday-greetings': typeof ApiPublicHooksBirthdayGreetingsRoute
   '/api/public/hooks/daily-morning-pulse': typeof ApiPublicHooksDailyMorningPulseRoute
   '/api/public/hooks/due-reminders': typeof ApiPublicHooksDueRemindersRoute
@@ -512,6 +529,7 @@ export interface FileRoutesById {
   '/_authenticated/bienvenida': typeof AuthenticatedBienvenidaRoute
   '/_authenticated/colaboraciones': typeof AuthenticatedColaboracionesRoute
   '/_authenticated/constructor': typeof AuthenticatedConstructorRoute
+  '/_authenticated/escritura': typeof AuthenticatedEscrituraRoute
   '/_authenticated/isaspace': typeof AuthenticatedIsaspaceRoute
   '/_authenticated/museo': typeof AuthenticatedMuseoRoute
   '/_authenticated/oficina': typeof AuthenticatedOficinaRoute
@@ -537,6 +555,7 @@ export interface FileRoutesById {
   '/_authenticated/biblioteca/chat/$threadId': typeof AuthenticatedBibliotecaChatThreadIdRoute
   '/_authenticated/e/$slug/admin': typeof AuthenticatedESlugAdminRoute
   '/_authenticated/e/$slug/join': typeof AuthenticatedESlugJoinRoute
+  '/_authenticated/escritura_/chat/$threadId': typeof AuthenticatedEscrituraChatThreadIdRoute
   '/api/public/hooks/birthday-greetings': typeof ApiPublicHooksBirthdayGreetingsRoute
   '/api/public/hooks/daily-morning-pulse': typeof ApiPublicHooksDailyMorningPulseRoute
   '/api/public/hooks/due-reminders': typeof ApiPublicHooksDueRemindersRoute
@@ -573,6 +592,7 @@ export interface FileRouteTypes {
     | '/bienvenida'
     | '/colaboraciones'
     | '/constructor'
+    | '/escritura'
     | '/isaspace'
     | '/museo'
     | '/oficina'
@@ -598,6 +618,7 @@ export interface FileRouteTypes {
     | '/biblioteca/chat/$threadId'
     | '/e/$slug/admin'
     | '/e/$slug/join'
+    | '/escritura/chat/$threadId'
     | '/api/public/hooks/birthday-greetings'
     | '/api/public/hooks/daily-morning-pulse'
     | '/api/public/hooks/due-reminders'
@@ -632,6 +653,7 @@ export interface FileRouteTypes {
     | '/bienvenida'
     | '/colaboraciones'
     | '/constructor'
+    | '/escritura'
     | '/isaspace'
     | '/museo'
     | '/oficina'
@@ -656,6 +678,7 @@ export interface FileRouteTypes {
     | '/biblioteca/chat/$threadId'
     | '/e/$slug/admin'
     | '/e/$slug/join'
+    | '/escritura/chat/$threadId'
     | '/api/public/hooks/birthday-greetings'
     | '/api/public/hooks/daily-morning-pulse'
     | '/api/public/hooks/due-reminders'
@@ -691,6 +714,7 @@ export interface FileRouteTypes {
     | '/_authenticated/bienvenida'
     | '/_authenticated/colaboraciones'
     | '/_authenticated/constructor'
+    | '/_authenticated/escritura'
     | '/_authenticated/isaspace'
     | '/_authenticated/museo'
     | '/_authenticated/oficina'
@@ -716,6 +740,7 @@ export interface FileRouteTypes {
     | '/_authenticated/biblioteca/chat/$threadId'
     | '/_authenticated/e/$slug/admin'
     | '/_authenticated/e/$slug/join'
+    | '/_authenticated/escritura_/chat/$threadId'
     | '/api/public/hooks/birthday-greetings'
     | '/api/public/hooks/daily-morning-pulse'
     | '/api/public/hooks/due-reminders'
@@ -908,6 +933,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedConstructorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/escritura': {
+      id: '/_authenticated/escritura'
+      path: '/escritura'
+      fullPath: '/escritura'
+      preLoaderRoute: typeof AuthenticatedEscrituraRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/isaspace': {
       id: '/_authenticated/isaspace'
       path: '/isaspace'
@@ -1090,6 +1122,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedESlugJoinRouteImport
       parentRoute: typeof AuthenticatedESlugRouteRoute
     }
+    '/_authenticated/escritura_/chat/$threadId': {
+      id: '/_authenticated/escritura_/chat/$threadId'
+      path: '/escritura/chat/$threadId'
+      fullPath: '/escritura/chat/$threadId'
+      preLoaderRoute: typeof AuthenticatedEscrituraChatThreadIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/public/hooks/birthday-greetings': {
       id: '/api/public/hooks/birthday-greetings'
       path: '/api/public/hooks/birthday-greetings'
@@ -1208,6 +1247,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBienvenidaRoute: typeof AuthenticatedBienvenidaRoute
   AuthenticatedColaboracionesRoute: typeof AuthenticatedColaboracionesRoute
   AuthenticatedConstructorRoute: typeof AuthenticatedConstructorRoute
+  AuthenticatedEscrituraRoute: typeof AuthenticatedEscrituraRoute
   AuthenticatedIsaspaceRoute: typeof AuthenticatedIsaspaceRoute
   AuthenticatedMuseoRoute: typeof AuthenticatedMuseoRoute
   AuthenticatedOficinaRoute: typeof AuthenticatedOficinaRoute
@@ -1220,6 +1260,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedStudioIdRoute: typeof AuthenticatedStudioIdRoute
   AuthenticatedStudioIndexRoute: typeof AuthenticatedStudioIndexRoute
   AuthenticatedBibliotecaChatThreadIdRoute: typeof AuthenticatedBibliotecaChatThreadIdRoute
+  AuthenticatedEscrituraChatThreadIdRoute: typeof AuthenticatedEscrituraChatThreadIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -1228,6 +1269,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBienvenidaRoute: AuthenticatedBienvenidaRoute,
   AuthenticatedColaboracionesRoute: AuthenticatedColaboracionesRoute,
   AuthenticatedConstructorRoute: AuthenticatedConstructorRoute,
+  AuthenticatedEscrituraRoute: AuthenticatedEscrituraRoute,
   AuthenticatedIsaspaceRoute: AuthenticatedIsaspaceRoute,
   AuthenticatedMuseoRoute: AuthenticatedMuseoRoute,
   AuthenticatedOficinaRoute: AuthenticatedOficinaRoute,
@@ -1241,6 +1283,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedStudioIndexRoute: AuthenticatedStudioIndexRoute,
   AuthenticatedBibliotecaChatThreadIdRoute:
     AuthenticatedBibliotecaChatThreadIdRoute,
+  AuthenticatedEscrituraChatThreadIdRoute:
+    AuthenticatedEscrituraChatThreadIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

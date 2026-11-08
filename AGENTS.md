@@ -37,7 +37,7 @@
 - Library book chat uses scoped reading-chat theme tokens and a multiline composer; presentation must not change book conversation storage or AI behavior.
 - KDP publishing (review, illustrations, print PDF) lives inside each Smart Notebook work, and the PDF is built in the browser with standard fonts, so stories are never duplicated into a separate tool.
 - Manuscript reviews use a shared, testable shape validator without editorial length ceilings so complete feedback survives; malformed output gets a readable error without altering the manuscript.
-- Editorial chats are owner-scoped threads on dedicated authenticated URLs, store AI SDK UI messages and manuscript/review snapshots, and reuse the shared image service with private book artwork selected for PDF export; the notebook itself is never changed by chatting.
+- Creative Writing Studio reuses owner-scoped notebooks and editorial threads; explicit chat edit tools update the canonical draft with compare-and-swap protection, all threads read that document, and PDF tool snapshots render downloadable browser-built files inside chat without duplicating works or exposing private assets.
 - Page, landing and chat surfaces read the shared haven theme tokens so the light/dark toggle changes every screen at once.
 - Chat, Studio and KDP share the server-only image service and existing model protocol so success requires a returned image, not an unverified external URL.
 - CV improvement returns a reviewable proposal before applying it; drafts are account-scoped, originals remain private uploads and PDF extraction runs in the browser.

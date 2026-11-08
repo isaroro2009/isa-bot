@@ -17,6 +17,7 @@ import {
   withLovableAiGatewayRunIdHeader,
 } from "./ai/run-id.server.ts";
 import type { Database } from "@/integrations/supabase/types";
+import { applyDocumentEdit, DocumentEdit } from "./writing-document";
 
 export async function handleEditorialChat(request: Request) {
   const origin = request.headers.get("origin");
@@ -74,6 +75,16 @@ export async function handleEditorialChat(request: Request) {
     .single();
   if (error || !row) return new Response("Este chat no pertenece a tu cuenta.", { status: 404 });
   const thread = row as unknown as EditorialThread;
+  const { data: work, error: workError } = await db
+    .from("notebooks")
+    .select("content, title, genre, author_name")
+    .eq("id", thread.work_id)
+    .eq("user_id", userId)
+    .single();
+  if (workError || !work) return new Response("No se pudo abrir tu documento.", { status: 404 });
+  thread.manuscript = work.content;
+  thread.manuscript_title = work.title;
+  thread.genre = work.genre;
   const messages = [...thread.messages, incoming];
   const { error: saveError } = await db
     .from("notebook_chat_threads")
@@ -132,6 +143,59 @@ export async function handleEditorialChat(request: Request) {
       },
     },
     tools: {
+      editarDocumento: tool({
+        description:
+          "Guardar texto directamente en el documento únicamente cuando la autora lo pide. append añade, replaceFragment sustituye un fragmento exacto, replace reemplaza todo por petición explícita.",
+        inputSchema: DocumentEdit,
+        execute: async (edit) => {
+          const previous = thread.manuscript;
+          const content = applyDocumentEdit(previous, edit);
+          const { data: changed, error: editError } = await db
+            .from("notebooks")
+            .update({
+              content,
+              status: "draft",
+              published_at: null,
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", thread.work_id)
+            .eq("user_id", userId)
+            .eq("content", previous)
+            .select("id")
+            .maybeSingle();
+          if (editError || !changed)
+            throw new Error(
+              "El documento cambió en otro lugar. No se sobrescribió; vuelve a abrirlo.",
+            );
+          thread.manuscript = content;
+          return { saved: true, mode: edit.mode, characters: content.length };
+        },
+      }),
+      generarPdf: tool({
+        description:
+          "Preparar el PDF final descargable dentro del chat con el documento actualizado y las ilustraciones seleccionadas. Interior sin sangrado; no es la cubierta.",
+        inputSchema: z.object({ trim: z.enum(["6x9", "8.5x8.5"]), author: z.string().nullable() }),
+        execute: async ({ trim, author }) => {
+          if (!thread.manuscript.trim())
+            throw new Error("El documento está vacío. Primero escribe o añade tu historia.");
+          const { data: art, error: artError } = await db
+            .from("notebook_artwork")
+            .select("id")
+            .eq("work_id", thread.work_id)
+            .eq("user_id", userId)
+            .eq("include_in_pdf", true)
+            .order("created_at");
+          if (artError) throw new Error("No se pudieron cargar las ilustraciones para el PDF.");
+          return {
+            kind: "book-pdf",
+            title: thread.manuscript_title,
+            text: thread.manuscript,
+            trim,
+            author: author ?? work.author_name,
+            artworkIds: (art ?? []).map((a) => a.id),
+          };
+        },
+      }),
       crearImagen: tool({
         description:
           "Crear y guardar una imagen para la maquetación del libro. Una imagen por petición.",
