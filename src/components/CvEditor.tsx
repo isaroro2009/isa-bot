@@ -78,15 +78,42 @@ export function CvEditor({ certs }: { certs: { title: string; issuer: string | n
   async function download() {
     setBusy("pdf"); setError("");
     try {
-      const { jsPDF } = await import("jspdf"); const doc = new jsPDF(); let y = 24;
-      function write(text: string, size = 11) {
-        doc.setFontSize(size);
-        for (const line of doc.splitTextToSize(text, 168) as string[]) { if (y > 275) { doc.addPage(); y = 24; } doc.text(line, 21, y); y += size * .5 + 2; }
-        y += 5;
+      const { jsPDF } = await import("jspdf"); const doc = new jsPDF({ unit: "mm", format: "a4" });
+      const L = 20, W = 170, BOTTOM = 280; let y = 0;
+      const accent: [number, number, number] = [120, 60, 110];
+      const ensure = (h: number) => { if (y + h > BOTTOM) { doc.addPage(); y = 20; } };
+      // Header band
+      doc.setFillColor(...accent); doc.rect(0, 0, 210, 38, "F");
+      doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(22);
+      doc.text((cv.name.trim() || "Hoja de vida").slice(0, 60), L, 17);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(12);
+      if (cv.headline.trim()) doc.text(doc.splitTextToSize(cv.headline.trim(), W)[0], L, 25);
+      doc.setFontSize(9.5);
+      if (cv.contact.trim()) doc.text(doc.splitTextToSize(cv.contact.trim(), W)[0], L, 32);
+      doc.setTextColor(30, 30, 30); y = 50;
+      function section(title: string) {
+        ensure(14); doc.setFont("helvetica", "bold"); doc.setFontSize(12.5); doc.setTextColor(...accent);
+        doc.text(title.toUpperCase(), L, y); y += 2; doc.setDrawColor(...accent); doc.setLineWidth(0.4); doc.line(L, y, L + W, y);
+        y += 6; doc.setTextColor(30, 30, 30);
       }
-      write(cv.name || "Hoja de vida", 22); write(cv.headline, 13); write(cv.contact, 10);
-      for (const [title, text] of [["Perfil profesional", cv.summary], ["Experiencia", cv.experience], ["Habilidades", cv.skills]]) { if (text.trim()) { write(title, 14); write(text); } }
-      if (certs.length) { write("Certificados", 14); for (const c of certs) write(`${c.title}${c.issuer ? ` — ${c.issuer}` : ""}`); }
+      function para(text: string) {
+        doc.setFont("helvetica", "normal"); doc.setFontSize(10.5);
+        for (const raw of text.split(/\n+/).map((s) => s.trim()).filter(Boolean)) {
+          const bullet = /^[-•*·]\s*/.test(raw); const t = raw.replace(/^[-•*·]\s*/, "");
+          const lines = doc.splitTextToSize(t, bullet ? W - 5 : W) as string[];
+          for (let i = 0; i < lines.length; i++) {
+            ensure(5.5);
+            if (bullet && i === 0) doc.text("•", L + 1, y);
+            doc.text(lines[i], bullet ? L + 5 : L, y); y += 5;
+          }
+          y += 1.5;
+        }
+        y += 4;
+      }
+      for (const [title, text] of [["Perfil profesional", cv.summary], ["Experiencia", cv.experience], ["Habilidades", cv.skills]] as const) { if (text.trim()) { section(title); para(text); } }
+      if (certs.length) { section("Certificados"); para(certs.map((c) => `- ${c.title}${c.issuer ? ` — ${c.issuer}` : ""}`).join("\n")); }
+      const pages = doc.getNumberOfPages();
+      for (let p = 1; p <= pages; p++) { doc.setPage(p); doc.setFontSize(8); doc.setTextColor(140, 140, 140); doc.text(`${cv.name.trim() || "CV"} · ${p}/${pages}`, 105, 290, { align: "center" }); }
       const url = URL.createObjectURL(doc.output("blob")); setPdf(url);
       const a = document.createElement("a"); a.href = url; a.download = "mi-cv.pdf"; a.click();
     } catch { setError("No pude crear el PDF; tu CV sigue guardado."); }
