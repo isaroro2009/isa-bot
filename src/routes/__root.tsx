@@ -12,6 +12,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
 import { FloatingIsaBot } from "@/components/FloatingIsaBot";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { LanguageToggle } from "@/components/LanguageToggle";
+import { AutoTranslate } from "@/components/AutoTranslate";
 
 import appCss from "../styles.css?url";
 import "../mobile.css";
@@ -163,6 +165,10 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <ThemeToggle />
+      <div className="haven-lang-float" translate="no">
+        <LanguageToggle compact />
+      </div>
+      <AutoTranslate />
       <FloatingIsaBot />
       <Toaster position="top-center" richColors closeButton />
     </QueryClientProvider>
