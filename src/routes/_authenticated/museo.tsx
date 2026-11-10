@@ -8,7 +8,7 @@ import { uploadUserFile, signedFileUrl, removeUserFile, formatBytes } from "@/li
 import { DocumentViewer } from "@/components/DocumentViewer";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { CvEditor } from "@/components/CvEditor";
+import { CvChat } from "@/components/CvChat";
 
 export const Route = createFileRoute("/_authenticated/museo")({
   head: () => ({
@@ -139,7 +139,7 @@ function Museum() {
         </div>
       </div>
 
-      <div className="parent-wrap" style={{ maxWidth: 1080 }}><CvEditor certs={certs.filter((c) => c.mine && c.valid)} /></div>
+      <div className="parent-wrap" style={{ maxWidth: 1080 }}><CvChat /></div>
       {open && (
         <Dialog open onOpenChange={() => setOpen(null)}>
           <DialogContent className="document-dialog">
