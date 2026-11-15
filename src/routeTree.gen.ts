@@ -40,6 +40,7 @@ import { Route as ApiAgentRouteImport } from './routes/api/agent'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiEditorialChatRouteImport } from './routes/api/editorial-chat'
 import { Route as ApiOrchestratorRouteImport } from './routes/api/orchestrator'
+import { Route as AppsIdRouteImport } from './routes/apps_.$id'
 import { Route as ICodeRouteImport } from './routes/i.$code'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
 import { Route as AuthenticatedESlugRouteRouteImport } from './routes/_authenticated/e.$slug.route'
@@ -225,6 +226,11 @@ const ApiEditorialChatRoute = ApiEditorialChatRouteImport.update({
 const ApiOrchestratorRoute = ApiOrchestratorRouteImport.update({
   id: '/api/orchestrator',
   path: '/api/orchestrator',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppsIdRoute = AppsIdRouteImport.update({
+  id: '/apps_/$id',
+  path: '/apps/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ICodeRoute = ICodeRouteImport.update({
@@ -418,6 +424,7 @@ export interface FileRoutesByFullPath {
   '/api/chat': typeof ApiChatRoute
   '/api/editorial-chat': typeof ApiEditorialChatRoute
   '/api/orchestrator': typeof ApiOrchestratorRoute
+  '/apps/$id': typeof AppsIdRoute
   '/i/$code': typeof ICodeRoute
   '/u/$username': typeof UUsernameRoute
   '/e/$slug': typeof AuthenticatedESlugRouteRouteWithChildren
@@ -479,6 +486,7 @@ export interface FileRoutesByTo {
   '/api/chat': typeof ApiChatRoute
   '/api/editorial-chat': typeof ApiEditorialChatRoute
   '/api/orchestrator': typeof ApiOrchestratorRoute
+  '/apps/$id': typeof AppsIdRoute
   '/i/$code': typeof ICodeRoute
   '/u/$username': typeof UUsernameRoute
   '/onboarding/org': typeof AuthenticatedOnboardingOrgRoute
@@ -541,6 +549,7 @@ export interface FileRoutesById {
   '/api/chat': typeof ApiChatRoute
   '/api/editorial-chat': typeof ApiEditorialChatRoute
   '/api/orchestrator': typeof ApiOrchestratorRoute
+  '/apps_/$id': typeof AppsIdRoute
   '/i/$code': typeof ICodeRoute
   '/u/$username': typeof UUsernameRoute
   '/_authenticated/e/$slug': typeof AuthenticatedESlugRouteRouteWithChildren
@@ -604,6 +613,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/editorial-chat'
     | '/api/orchestrator'
+    | '/apps/$id'
     | '/i/$code'
     | '/u/$username'
     | '/e/$slug'
@@ -665,6 +675,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/editorial-chat'
     | '/api/orchestrator'
+    | '/apps/$id'
     | '/i/$code'
     | '/u/$username'
     | '/onboarding/org'
@@ -726,6 +737,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/editorial-chat'
     | '/api/orchestrator'
+    | '/apps_/$id'
     | '/i/$code'
     | '/u/$username'
     | '/_authenticated/e/$slug'
@@ -776,6 +788,7 @@ export interface RootRouteChildren {
   ApiChatRoute: typeof ApiChatRoute
   ApiEditorialChatRoute: typeof ApiEditorialChatRoute
   ApiOrchestratorRoute: typeof ApiOrchestratorRoute
+  AppsIdRoute: typeof AppsIdRoute
   ICodeRoute: typeof ICodeRoute
   UUsernameRoute: typeof UUsernameRoute
   ApiPublicUnsubscribeRoute: typeof ApiPublicUnsubscribeRoute
@@ -1015,6 +1028,13 @@ declare module '@tanstack/react-router' {
       path: '/api/orchestrator'
       fullPath: '/api/orchestrator'
       preLoaderRoute: typeof ApiOrchestratorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/apps_/$id': {
+      id: '/apps_/$id'
+      path: '/apps/$id'
+      fullPath: '/apps/$id'
+      preLoaderRoute: typeof AppsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/i/$code': {
@@ -1309,6 +1329,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiChatRoute: ApiChatRoute,
   ApiEditorialChatRoute: ApiEditorialChatRoute,
   ApiOrchestratorRoute: ApiOrchestratorRoute,
+  AppsIdRoute: AppsIdRoute,
   ICodeRoute: ICodeRoute,
   UUsernameRoute: UUsernameRoute,
   ApiPublicUnsubscribeRoute: ApiPublicUnsubscribeRoute,

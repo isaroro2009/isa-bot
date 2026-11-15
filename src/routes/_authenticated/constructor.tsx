@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { buildApp, publishApp } from "@/lib/apps.functions";
 import "@/apps.css";
+import { shareAppLink } from "@/lib/share-app";
 
 export const Route = createFileRoute("/_authenticated/constructor")({
   head: () => ({ meta: [
@@ -29,6 +30,7 @@ function Builder() {
   const [appId, setAppId] = useState<string | null>(null); const [pub, setPub] = useState(false);
   const [title, setTitle] = useState(""); const [desc, setDesc] = useState(""); const [cat, setCat] = useState<(typeof CATS)[number]>("Herramientas");
 
+  const [shareId, setShareId] = useState<string | null>(null);
   const [remixOf, setRemixOf] = useState<string | null>(null);
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("remix");
@@ -60,7 +62,7 @@ function Builder() {
         if (error) throw error; id = data.id; setAppId(id);
       }
       await publish({ data: { id, title, description: desc, category: cat, code } });
-      setPub(false); toast.success("¡Tu app está publicada en la galería!");
+      setPub(false); setShareId(id); toast.success("¡Tu app está publicada! Ya tiene su enlace para compartir.");
     } catch (e) { toast.error((e as Error).message); }
   }
 
@@ -82,6 +84,7 @@ function Builder() {
           {(Object.keys(SIZES) as (keyof typeof SIZES)[]).map((s) => <button key={s} className={size === s ? "on" : ""} onClick={() => setSize(s)}>{s}</button>)}
           <button disabled={!code} onClick={() => { const b = new Blob([code], { type: "text/html" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "isa-app.html"; a.click(); }}>Descargar</button>
           <button className="ab-pub" disabled={!code} onClick={() => setPub(true)}>Publicar</button>
+          {shareId && <button onClick={() => void shareAppLink(shareId, title)}>🔗 Compartir enlace</button>}
         </div>
         {!code ? <div className="ab-empty">Aquí verás tu app en vivo 🚀</div> : tab === "preview"
           ? <div className="ab-frame-wrap"><iframe title="Vista previa" sandbox="allow-scripts" srcDoc={code} style={{ width: SIZES[size] }} /></div>

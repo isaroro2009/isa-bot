@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import "@/apps.css";
 import { CollabButton } from "@/components/CollabButton";
+import { shareAppLink } from "@/lib/share-app";
 
 export const Route = createFileRoute("/apps")({
   head: () => ({ meta: [
@@ -60,10 +61,10 @@ function Gallery() {
             <footer><small>{a.category} · {a.author_name || "Creador"}</small>
               <button className={mine.has(a.id) ? "on" : ""} onClick={() => void vote(a)}>❤️ {a.votes}</button></footer>
             {a.remix_of && <small className="ag-remix">🔀 Remix de otra creación</small>}
-            <div className="ag-actions"><a className="ab-pub" href={`/constructor?remix=${a.id}`}>🔀 Remix</a><CollabButton itemType="app" itemId={a.id} itemTitle={a.title} ownerId={a.user_id} /></div>
+            <div className="ag-actions"><button onClick={() => void shareAppLink(a.id, a.title)}>🔗 Compartir</button><a className="ab-pub" href={`/constructor?remix=${a.id}`}>🔀 Remix</a><CollabButton itemType="app" itemId={a.id} itemTitle={a.title} ownerId={a.user_id} /></div>
           </article>))}</div>}
       {open && <div className="ab-modal" onClick={() => setOpen(null)}><div className="ag-player" onClick={(e) => e.stopPropagation()}>
-        <div className="ab-row"><strong>{open.title}</strong><button onClick={() => setOpen(null)}>Cerrar</button></div>
+        <div className="ab-row"><strong>{open.title}</strong><button onClick={() => void shareAppLink(open.id, open.title)}>🔗 Compartir</button><button onClick={() => setOpen(null)}>Cerrar</button></div>
         <iframe title={open.title} sandbox="allow-scripts" srcDoc={open.code} />
       </div></div>}
     </main>
