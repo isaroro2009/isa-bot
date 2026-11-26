@@ -1,5 +1,10 @@
 # Pendientes de IsaHaven
 
+## IsaBot y Rhema
+- [x] Corregir el espacio de escritura de IsaBot y comprobarlo con sesión en celular, tablet y computador; envío y respuesta reales verificados.
+- [x] Añadir acceso independiente a Rhema Learning Hub al catálogo; enlace público confirmado y apertura comprobada.
+- [x] Nombrar la tarjeta educativa IsaClass; presentación y apertura del enlace de Rhema comprobadas.
+
 ## Studio de Escritura Creativa
 - [x] Añadir herramienta independiente con acceso a las obras existentes y conservar las direcciones anteriores.
 - [x] Aplicar texto desde IsaBot al documento guardado con protección frente a cambios simultáneos; capítulo añadido y segundo chat comprobados.

@@ -7891,3 +7891,37 @@ html.dark .chat-container:not(.haven-dashboard-active) .user{background:oklch(0.
 html.dark .cw-sidebar,html.dark .cw-open-btn{background:oklch(0.22 0.035 320);border-color:oklch(0.34 0.04 320);color:oklch(0.94 0.02 320)}
 html.dark .cw-item:hover,html.dark .cw-item.on,html.dark .cw-row:hover,html.dark .cw-row.on,html.dark .cw-icon:hover{background:oklch(0.28 0.045 320)}
 html.dark .cw-foot{border-color:oklch(0.34 0.04 320)}
+
+/* Keep the conversation and composer in separate, bounded layout tracks. */
+.chat-container.isa-chat-workspace{--cw-bg:var(--haven-night);--cw-side:var(--haven-night-soft);--cw-line:var(--haven-line);--cw-ink:var(--haven-text);--cw-muted:var(--haven-muted);--cw-accent:var(--haven-purple);height:100dvh;min-height:0;overflow:hidden!important}
+.chat-container.isa-chat-workspace>.header{position:relative!important;inset:auto!important;left:auto!important;width:100%!important;max-width:none;flex:none;min-height:60px;height:auto;margin:0;transform:none;padding:10px 16px 10px 56px!important;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;background:var(--cw-bg)!important;opacity:1!important;pointer-events:auto!important}
+.chat-container.isa-chat-workspace .header .logo{display:block!important;font-size:18px;color:var(--cw-ink);margin-right:auto}
+.chat-container.isa-chat-workspace .header .logo::after{content:none}
+.chat-container.isa-chat-workspace .header .isa-chat-nav{color:var(--cw-muted);font-size:12px}
+.chat-container.isa-chat-workspace>.main{flex:1;min-width:0;min-height:0;padding:0!important;background:var(--cw-bg)!important;overflow:hidden}
+.chat-container.isa-chat-workspace .messages{min-width:0;width:100%;overflow-y:auto;overscroll-behavior:contain;padding:20px 20px 28px!important;scrollbar-color:var(--cw-line) transparent}
+.chat-container.isa-chat-workspace>.footer{position:relative!important;inset:auto!important;transform:none!important;flex:none;min-width:0;width:100%;padding:8px 16px calc(72px + env(safe-area-inset-bottom,0px))!important;backdrop-filter:none;background:var(--cw-bg)!important}
+.chat-container.isa-chat-workspace .cw-composer-top{border-radius:8px 8px 0 0;flex-wrap:wrap;font-size:12px;gap:6px;padding:8px 12px}
+.chat-container:not(.haven-dashboard-active) .input-area{display:flex!important;flex-direction:column;align-items:stretch;min-width:0;width:100%;border-radius:0 0 8px 8px!important;background:var(--haven-surface)!important;box-shadow:var(--haven-shadow)!important}
+.chat-container .input-area>textarea{display:block;flex:none;width:100%;min-width:0;min-height:76px;max-height:160px;padding:4px;resize:vertical;border:0;border-radius:0;outline:none;background:transparent;color:var(--haven-text);font:inherit;font-size:16px;line-height:1.5;box-shadow:none}
+.chat-container .input-area:focus-within{border-color:var(--haven-purple)!important}
+.isa-composer-controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.chat-container .isa-composer-controls .isa-mode-switch{border-radius:8px;border-color:var(--haven-line);height:34px;align-items:center}
+.chat-container .isa-composer-controls .isa-mode-switch button{min-width:0;width:auto;min-height:28px;height:28px;border-radius:6px;padding:4px 7px;font-size:11px;line-height:1;white-space:nowrap;color:var(--haven-muted);background:transparent}
+.chat-container .isa-composer-controls .isa-mode-switch button.on{background:var(--haven-purple);color:var(--primary-foreground)}
+.chat-container .isa-composer-controls .junta-toggle{font-size:12px!important;min-height:32px;height:32px;width:auto!important;color:var(--haven-muted)!important}
+.chat-container .isa-composer-controls .junta-toggle.on{background:var(--haven-night-soft)!important;color:var(--haven-purple-deep)!important;border-color:var(--haven-purple)!important}
+.chat-container .isa-composer-controls .attach-btn,.chat-container .isa-composer-controls .mic-btn{display:grid!important;flex:none;min-height:32px;height:32px;width:32px;padding:0;place-items:center}
+.chat-container .isa-composer-controls .isa-composer-send{flex:none;margin-left:auto;width:36px;height:36px;min-height:36px;padding:0;border-radius:6px;background:var(--haven-purple)!important;color:var(--primary-foreground)!important}
+.chat-container.isa-chat-workspace .cw-hello{min-height:0;padding:28px 0}
+.chat-container.isa-chat-workspace .cw-hello h2{font-size:32px;letter-spacing:0}
+.chat-container.isa-chat-workspace .user{background:var(--haven-night-soft)!important;overflow-wrap:anywhere;white-space:pre-wrap}
+.chat-container.isa-chat-workspace .bot .md-body,.chat-container.isa-chat-workspace .bot .md-body :is(p,span,li,strong,em,h1,h2,h3,h4){color:var(--haven-text)!important}
+.chat-container.isa-chat-workspace .bot .md-body a{color:var(--haven-purple)!important}
+.chat-container.isa-chat-workspace .header-settings-btn{background:var(--haven-surface);color:var(--haven-text);border-color:var(--haven-line)}
+body:has(.isa-chat-workspace) .floating-isabot{display:none}
+.isa-chat-workspace>.cw-open-btn{z-index:1201;background:var(--haven-surface);color:var(--haven-text);border-color:var(--haven-line)}
+@media(min-width:900px){body:has(.cw-sidebar.open) .chat-container.isa-chat-workspace{padding-left:272px!important}body:has(.cw-sidebar.open) .chat-container.isa-chat-workspace:not(.haven-dashboard-active)>.header{left:auto!important;right:auto!important;width:100%!important;padding-left:24px!important}}
+html:has(.isa-chat-workspace){overflow:hidden!important;height:100%!important}
+body:has(.isa-chat-workspace){overflow:hidden!important;height:100%!important}
+@media(max-width:520px){.chat-container.isa-chat-workspace>.header .ibc-hud,.chat-container.isa-chat-workspace>.header .lang-toggle{display:none!important}.chat-container.isa-chat-workspace>.footer{padding-left:12px!important;padding-right:12px!important}.chat-container.isa-chat-workspace .messages{padding:16px!important}.chat-container.isa-chat-workspace .cw-hello h2{font-size:26px}.chat-container .isa-composer-controls .junta-toggle{font-size:14px!important;width:32px!important;min-width:32px;padding:0!important}.isa-composer-controls .isa-control-label{display:none}}

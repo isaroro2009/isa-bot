@@ -74,6 +74,7 @@ const TOOL_ART: Record<string, string> = {
   "Tienda de Recompensas": artRewards, "Portal de Padres": artParents,
   "IsaVideo Studio": artVideo, "IsaBrowser autónomo": artBrowser,
   "Studio de Escritura Creativa": artNotes,
+  "IsaClass": artLibrary,
 };
 import { IsaHavenVisualTour, TourRestartButton } from "@/components/IsaHavenVisualTour";
 import "../isabot.css";
@@ -922,12 +923,8 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "IsaHaven — El mundo de Isa" },
       { property: "og:description", content: "Tu mundo de estudio, creatividad, productividad y recompensas junto a IsaBot." },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://isarorostudio.com/og-image.jpg" },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
       { property: "og:url", content: "https://isarorostudio.com/" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "https://isarorostudio.com/og-image.jpg" },
     ],
     links: [
       {
@@ -1405,7 +1402,7 @@ function IsaBot() {
   const [pomoCycles, setPomoCycles] = useState(0);
 
   const messagesRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   // 🎨 Sinestesia: carga el vibe guardado y lo aplica al documento + al modelo
   useEffect(() => {
@@ -2740,6 +2737,7 @@ ${rows}
       eyebrow: "IDEAS QUE TOMAN FORMA",
       items: [
         { title: "Proyectos con IsaBot", description: "Espacios con instrucciones y memoria propia, estilo Claude y Codex.", icon: "🗂️", art: "notes", open: () => { window.location.href = "/proyectos"; } },
+        { title: "IsaClass", description: "Tu aula conectada: cursos, tareas, cuadernos y comunicación con profesores.", icon: "📚", art: "museum", open: () => { window.open("https://rhema-rhetoric-learning-hub.lovable.app", "_blank", "noopener,noreferrer"); } },
         { title: "IsaVideo Studio", description: "Tu web convertida en video con la dirección de IsaBot.", icon: "🎬", art: "studio", open: () => { if (needAuth()) return; window.open("/videos", "isavideo", "noopener"); } },
         { title: "Studio de Escritura Creativa", description: "Tus historias, ilustraciones y PDF final junto a IsaBot.", icon: "✍️", art: "notes", open: () => openApp("/escritura", "isahaven-escritura") },
         { title: "IsaStudio", description: "Tu Canva galáctico: posts, slides, pósters y documentos con IA.", icon: "🎨", art: "palette", open: () => openApp("/studio", "isahaven-studio") },
@@ -2795,7 +2793,7 @@ ${rows}
   // Sin sesión: la primera pantalla es la bienvenida con Iniciar sesión / Crear cuenta.
 
   return (
-    <div className={`chat-container ${dedicatedTool ? "tool-workspace-mode" : ""} ${showDashboard ? "haven-dashboard-active" : ""} ${browserOpen && !showDashboard && !dedicatedTool ? "isa-browser-split" : ""}`} data-tool={dedicatedTool ?? undefined}>
+    <div className={`chat-container ${dedicatedTool ? "tool-workspace-mode" : ""} ${showDashboard ? "haven-dashboard-active" : !dedicatedTool ? "isa-chat-workspace" : ""} ${browserOpen && !showDashboard && !dedicatedTool ? "isa-browser-split" : ""}`} data-tool={dedicatedTool ?? undefined}>
       {!showDashboard && !sidebarOpen && (
         <button type="button" className="cw-open-btn" aria-label="Abrir barra lateral" onClick={() => setSidebarOpen(true)}>☰</button>
       )}
@@ -3082,6 +3080,17 @@ ${rows}
           )}
         </div>
         <div className="input-area">
+          <textarea
+            ref={inputRef}
+            rows={3}
+            aria-label="Mensaje para IsaBot"
+            placeholder={recordingVoice ? homeCopy.recording : homeCopy.askPlaceholder}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (!sending) void sendMessage(); } }}
+            disabled={recordingVoice || sending}
+          />
+          <div className="isa-composer-controls">
           <label htmlFor="fileInput" className="attach-btn" title="Adjuntar foto">📎</label>
           <div className="isa-mode-switch" role="radiogroup" aria-label="Modo de IsaBot">
             {([
@@ -3107,7 +3116,7 @@ ${rows}
             aria-pressed={modoJunta}
             title={modoJunta ? "Modo Junta: tres sabios deliberan antes de responder" : "Modo Normal (JEV convoca la Junta si detecta un dilema)"}
           >
-            {modoJunta ? "🏛️ Junta" : "⚡ Normal"}
+            <span aria-hidden="true">{modoJunta ? "🏛️" : "⚡"}</span><span className="isa-control-label">{modoJunta ? "Junta" : "Normal"}</span>
           </button>
           <button
             type="button"
@@ -3116,7 +3125,7 @@ ${rows}
             aria-pressed={mascotOn}
             title={mascotOn ? "Ocultar la mascota de IsaBot" : "Mostrar la mascota de IsaBot"}
           >
-            {mascotOn ? "🤖 Mascota" : "🙈 Mascota"}
+            <span aria-hidden="true">{mascotOn ? "🤖" : "🙈"}</span><span className="isa-control-label">Mascota</span>
           </button>
 
           <input
@@ -3130,16 +3139,6 @@ ${rows}
               e.target.value = "";
             }}
           />
-          <input
-            ref={inputRef}
-            type="text"
-            placeholder={recordingVoice ? homeCopy.recording : homeCopy.askPlaceholder}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (!sending) void sendMessage(); } }}
-            disabled={recordingVoice || sending}
-            className="flex-1 w-full"
-          />
           <button
             className={`mic-btn ${recordingVoice ? "recording" : ""}`}
             aria-label="Nota de voz (mantén presionado)"
@@ -3152,7 +3151,8 @@ ${rows}
           >
             🎙️
           </button>
-          <button onClick={() => void sendMessage()} aria-label="Enviar" disabled={sending}>{sending ? "⏳" : "➤"}</button>
+          <Button type="button" size="icon" className="isa-composer-send" onClick={() => void sendMessage()} aria-label="Enviar" disabled={sending || (!input.trim() && !attachedImage)}>{sending ? "⏳" : "➤"}</Button>
+          </div>
         </div>
         <div className="legal-line">
           <button type="button" className="legal-link" onClick={() => setPrivacyOpen(true)}>

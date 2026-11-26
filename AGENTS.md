@@ -39,5 +39,7 @@
 - Manuscript reviews use a shared, testable shape validator without editorial length ceilings so complete feedback survives; malformed output gets a readable error without altering the manuscript.
 - Creative Writing Studio reuses owner-scoped notebooks and editorial threads; explicit chat edit tools update the canonical draft with compare-and-swap protection, all threads read that document, and PDF tool snapshots render downloadable browser-built files inside chat without duplicating works or exposing private assets.
 - Page, landing and chat surfaces read the shared haven theme tokens so the light/dark toggle changes every screen at once.
+- The main IsaBot composer keeps a full-width multiline field above its controls, with bounded conversation scrolling, so controls cannot consume the writing space on small screens.
+- External workspace projects appear as independent catalog entries opening their confirmed public URL; never copy their asset pointers or merge their accounts into this app.
 - Chat, Studio and KDP share the server-only image service and existing model protocol so success requires a returned image, not an unverified external URL.
 - CV improvement returns a reviewable proposal before applying it; drafts are account-scoped, originals remain private uploads and PDF extraction runs in the browser.
