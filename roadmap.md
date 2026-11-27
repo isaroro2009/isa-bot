@@ -80,3 +80,4 @@
 - [ ] IsaVideo de 1 minuto con voz (varias escenas + narración) y selector de modelos
 - [x] IsaBot estilo Claude: barra lateral, Proyectos, creación de Skills, saludo y herramientas retiradas del panel
 - [ ] Panel de artefactos al lado del chat y pasos del agente en vivo
+- [x] Presentación: usar versiones distintas de IsaBot en cada diapositiva
