@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Moon, Sun } from "lucide-react";
 
 export function ThemeToggle() {
   const [dark, setDark] = useState(false);
@@ -15,7 +16,7 @@ export function ThemeToggle() {
   };
   return (
     <button type="button" className="haven-theme-toggle" onClick={flip} aria-label={dark ? "Modo claro" : "Modo oscuro"}>
-      {dark ? "☀️" : "🌙"}
+      {dark ? <Sun size={18} strokeWidth={1.75} /> : <Moon size={18} strokeWidth={1.75} />}
     </button>
   );
 }

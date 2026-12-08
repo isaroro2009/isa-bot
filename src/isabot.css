@@ -7986,3 +7986,25 @@ main h1,main h2,.haven-dashboard-active h1,.haven-dashboard-active h2,.cw-hello 
 .haven-balance-chip small{font-size:.66rem;font-weight:500;text-transform:none;letter-spacing:0}
 .haven-balance-chip b{font-size:.85rem;font-weight:600}
 .haven-header-icon{border-radius:8px!important}
+
+/* Acceso (/auth, /reset-password): misma línea editorial */
+.auth-page{background:var(--haven-night)!important;color:var(--haven-text)!important;font-family:var(--font-sans)}
+.auth-page::before,.auth-page::after{content:none!important}
+.auth-card{background:var(--haven-surface)!important;border:1px solid var(--haven-line)!important;border-radius:12px!important;box-shadow:0 1px 2px oklch(0.2 0.01 60/.05)!important;backdrop-filter:none!important;color:var(--haven-text)!important}
+.auth-header svg{color:var(--haven-purple)!important;width:28px;height:28px}
+.auth-title{font-family:var(--font-display)!important;font-weight:400!important;font-size:30px!important;letter-spacing:-.02em;color:var(--haven-text)!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+.auth-sub{color:var(--haven-muted)!important}
+.auth-method-tabs{gap:4px!important;padding:3px;border:1px solid var(--haven-line);border-radius:8px;background:var(--haven-night-soft)}
+.auth-method-tabs button{border:0!important;border-radius:6px!important;background:transparent!important;color:var(--haven-muted)!important;box-shadow:none!important;font-weight:500}
+.auth-method-tabs button[aria-pressed=true]{background:var(--haven-surface)!important;color:var(--haven-text)!important;box-shadow:0 1px 2px oklch(0.2 0.01 60/.08)!important}
+.auth-input{background:var(--haven-surface)!important;border:1px solid var(--haven-line)!important;border-radius:8px!important;color:var(--haven-text)!important;box-shadow:none!important}
+.auth-input:focus{border-color:color-mix(in oklab,var(--haven-purple) 60%,var(--haven-line))!important;outline:none}
+.auth-submit-btn{background:var(--haven-purple)!important;color:var(--haven-surface)!important;border-radius:8px!important;box-shadow:none!important;background-image:none!important}
+.auth-submit-btn:hover{background:var(--haven-purple-deep)!important}
+.auth-back a{color:var(--haven-muted)!important}
+
+/* Interruptores de idioma y tema */
+.lang-toggle{background:var(--haven-surface)!important;border:1px solid var(--haven-line)!important;border-radius:8px!important;padding:2px!important;gap:2px!important;box-shadow:none!important}
+.lang-toggle-btn{border-radius:6px!important;color:var(--haven-muted)!important;background:transparent!important;font-size:12px!important;font-weight:600!important;letter-spacing:.04em;padding:4px 8px!important;min-height:0}
+.lang-toggle-btn.active{background:var(--haven-night-soft)!important;color:var(--haven-text)!important}
+.haven-theme-toggle{display:grid;place-items:center;border-radius:8px!important;color:var(--haven-text)!important;box-shadow:none!important}

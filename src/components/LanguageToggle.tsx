@@ -1,7 +1,7 @@
 import { useI18n, type Lang } from "@/lib/i18n";
 
 export function LanguageToggle({
-  compact = false,
+  compact: _compact = false,
   lang: controlledLang,
   onChange,
 }: {
@@ -27,8 +27,7 @@ export function LanguageToggle({
             changeLang(code);
           }}
         >
-          {code === "es" ? "🇪🇸" : "🇺🇸"}
-          {!compact && <span>{code.toUpperCase()}</span>}
+          <span>{code.toUpperCase()}</span>
         </button>
       ))}
     </div>
