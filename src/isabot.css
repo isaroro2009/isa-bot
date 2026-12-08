@@ -7925,3 +7925,64 @@ body:has(.isa-chat-workspace) .floating-isabot{display:none}
 html:has(.isa-chat-workspace){overflow:hidden!important;height:100%!important}
 body:has(.isa-chat-workspace){overflow:hidden!important;height:100%!important}
 @media(max-width:520px){.chat-container.isa-chat-workspace>.header .ibc-hud,.chat-container.isa-chat-workspace>.header .lang-toggle{display:none!important}.chat-container.isa-chat-workspace>.footer{padding-left:12px!important;padding-right:12px!important}.chat-container.isa-chat-workspace .messages{padding:16px!important}.chat-container.isa-chat-workspace .cw-hello h2{font-size:26px}.chat-container .isa-composer-controls .junta-toggle{font-size:14px!important;width:32px!important;min-width:32px;padding:0!important}.isa-composer-controls .isa-control-label{display:none}}
+
+/* ═══════════ IsaroroStudio · capa final (rediseño dic. 2026) ═══════════
+   Papel cálido, tinta y un solo color de marca. Todo lee los tokens --haven-*
+   para que claro/oscuro cambie a la vez. Va al final para ganar la cascada. */
+.chat-container,.cw-sidebar,.cw-dialog{font-family:var(--font-sans)}
+.chat-container.haven-dashboard-active{background:var(--haven-night)!important;color-scheme:normal}
+html.dark .chat-container.haven-dashboard-active{color-scheme:dark}
+main h1,main h2,.haven-dashboard-active h1,.haven-dashboard-active h2,.cw-hello h2,.cw-brand{font-family:var(--font-display)!important;font-weight:400;letter-spacing:-.02em}
+
+/* Barra lateral de chats */
+.cw-sidebar{background:var(--haven-night-soft);border-right:1px solid var(--haven-line);color:var(--haven-text)}
+.cw-brand{font-size:22px!important;font-weight:500!important}
+.cw-icon,.cw-row-act,.cw-scroll h4,.cw-empty{color:var(--haven-muted)}
+.cw-item{color:var(--haven-text);border-radius:6px}
+.cw-item svg{color:var(--haven-muted);flex:none}
+.cw-item:hover,.cw-item.on,.cw-row:hover,.cw-row.on,.cw-icon:hover{background:color-mix(in oklab,var(--haven-text) 7%,transparent)!important}
+.cw-row{border-radius:6px}
+.cw-scroll h4{font-size:12px;font-weight:600;letter-spacing:.02em}
+.cw-pro{color:var(--haven-purple)!important}.cw-pro svg{color:var(--haven-purple)}
+.cw-search{background:var(--haven-surface);border-color:var(--haven-line);color:var(--haven-text);border-radius:6px}
+.cw-foot{border-top:1px solid var(--haven-line)!important}
+.cw-open-btn{background:var(--haven-surface)!important;color:var(--haven-text)!important;border:1px solid var(--haven-line)!important;border-radius:6px}
+.cw-overlay{background:oklch(0.2 0.01 300/.3)}
+
+/* Conversación */
+.chat-container.isa-chat-workspace .messages{max-width:760px;margin:0 auto}
+.chat-container .cw-hello{gap:10px}
+.chat-container .cw-hello h2{font-size:clamp(30px,4vw,40px)!important;color:var(--haven-text)!important}
+.cw-hello-sub{margin:0 0 10px;color:var(--haven-muted);font-size:16px}
+.cw-chips{gap:6px}
+.cw-chips button{background:var(--haven-surface)!important;border:1px solid var(--haven-line)!important;color:var(--haven-text)!important;border-radius:6px!important;padding:7px 12px!important;font-size:14px!important;font-weight:500}
+.cw-chips button:hover{border-color:var(--haven-muted)!important;background:var(--haven-night-soft)!important}
+.chat-container:not(.haven-dashboard-active) .user{background:var(--haven-night-soft)!important;color:var(--haven-text)!important;border-radius:12px 12px 4px 12px!important;border:1px solid var(--haven-line)!important;line-height:1.55}
+.chat-container:not(.haven-dashboard-active) .bot{font-size:16px;line-height:1.7;color:var(--haven-text)!important}
+.chat-container:not(.haven-dashboard-active) .bot-avatar{width:24px!important;height:24px!important;opacity:1;margin-top:4px}
+.chat-container .bot .md-body :is(h1,h2,h3){font-family:var(--font-display);font-weight:500;letter-spacing:-.01em}
+.chat-container .bot .md-body code{background:var(--haven-night-soft);border:1px solid var(--haven-line);border-radius:4px;padding:1px 5px;font-size:.9em}
+.chat-container .bot .md-body pre{background:var(--haven-night-soft)!important;border:1px solid var(--haven-line);border-radius:8px}
+.chat-container .bot .md-body blockquote{border-left:2px solid var(--haven-line);color:var(--haven-muted);margin-left:0;padding-left:14px}
+
+/* Compositor */
+.chat-container .cw-composer-top{background:var(--haven-night-soft)!important;border-color:var(--haven-line)!important;color:var(--haven-muted)!important;border-radius:10px 10px 0 0!important}
+.chat-container .cw-composer-top button{color:var(--haven-text)}
+.chat-container:not(.haven-dashboard-active) .input-area{background:var(--haven-surface)!important;border:1px solid var(--haven-line)!important;border-radius:0 0 10px 10px!important;box-shadow:0 1px 2px oklch(0.2 0.01 60/.04)!important}
+.chat-container .input-area:focus-within{border-color:color-mix(in oklab,var(--haven-purple) 60%,var(--haven-line))!important}
+.chat-container .input-area>textarea::placeholder{color:var(--haven-muted)}
+.chat-container .isa-composer-controls .junta-toggle,.chat-container .isa-composer-controls .attach-btn,.chat-container .isa-composer-controls .mic-btn{border-radius:6px!important;border-color:var(--haven-line)!important;background:transparent!important}
+.chat-container .isa-composer-controls .isa-mode-switch{border-radius:6px}
+.chat-container .isa-composer-controls .isa-composer-send{border-radius:8px;background:var(--haven-purple)!important;color:var(--haven-surface)!important}
+.chat-container .isa-composer-controls .isa-composer-send:hover{background:var(--haven-purple-deep)!important}
+.isa-credit-pill{background:var(--haven-night-soft);color:var(--haven-muted);border:1px solid var(--haven-line);font-weight:600}
+.isa-mode-switch{border-color:var(--haven-line)!important}
+.isa-mode-switch button.on{background:var(--haven-purple)!important;color:var(--haven-surface)!important}
+.offline-banner{background:var(--haven-night-soft)!important;color:var(--haven-text)!important;border-bottom:1px solid var(--haven-line)!important;font-size:14px}
+
+/* Cabecera de la portada: saldo IBC y botones */
+.haven-balance-chip{min-height:40px;padding:4px 10px;border-radius:8px;background:transparent;gap:8px}
+.haven-balance-chip > span:first-child{font-size:1rem}
+.haven-balance-chip small{font-size:.66rem;font-weight:500;text-transform:none;letter-spacing:0}
+.haven-balance-chip b{font-size:.85rem;font-weight:600}
+.haven-header-icon{border-radius:8px!important}

@@ -28,6 +28,7 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedBienvenidaRouteImport } from './routes/_authenticated/bienvenida'
 import { Route as AuthenticatedColaboracionesRouteImport } from './routes/_authenticated/colaboraciones'
 import { Route as AuthenticatedConstructorRouteImport } from './routes/_authenticated/constructor'
+import { Route as AuthenticatedMaquinaVideojuegosRouteImport } from './routes/_authenticated/maquina-videojuegos'
 import { Route as AuthenticatedEscrituraRouteImport } from './routes/_authenticated/escritura'
 import { Route as AuthenticatedIsaspaceRouteImport } from './routes/_authenticated/isaspace'
 import { Route as AuthenticatedMuseoRouteImport } from './routes/_authenticated/museo'
@@ -165,6 +166,12 @@ const AuthenticatedConstructorRoute =
   AuthenticatedConstructorRouteImport.update({
     id: '/constructor',
     path: '/constructor',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMaquinaVideojuegosRoute =
+  AuthenticatedMaquinaVideojuegosRouteImport.update({
+    id: '/maquina-videojuegos',
+    path: '/maquina-videojuegos',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedEscrituraRoute = AuthenticatedEscrituraRouteImport.update({
@@ -412,6 +419,7 @@ export interface FileRoutesByFullPath {
   '/bienvenida': typeof AuthenticatedBienvenidaRoute
   '/colaboraciones': typeof AuthenticatedColaboracionesRoute
   '/constructor': typeof AuthenticatedConstructorRoute
+  '/maquina-videojuegos': typeof AuthenticatedMaquinaVideojuegosRoute
   '/escritura': typeof AuthenticatedEscrituraRoute
   '/isaspace': typeof AuthenticatedIsaspaceRoute
   '/museo': typeof AuthenticatedMuseoRoute
@@ -474,6 +482,7 @@ export interface FileRoutesByTo {
   '/bienvenida': typeof AuthenticatedBienvenidaRoute
   '/colaboraciones': typeof AuthenticatedColaboracionesRoute
   '/constructor': typeof AuthenticatedConstructorRoute
+  '/maquina-videojuegos': typeof AuthenticatedMaquinaVideojuegosRoute
   '/escritura': typeof AuthenticatedEscrituraRoute
   '/isaspace': typeof AuthenticatedIsaspaceRoute
   '/museo': typeof AuthenticatedMuseoRoute
@@ -537,6 +546,7 @@ export interface FileRoutesById {
   '/_authenticated/bienvenida': typeof AuthenticatedBienvenidaRoute
   '/_authenticated/colaboraciones': typeof AuthenticatedColaboracionesRoute
   '/_authenticated/constructor': typeof AuthenticatedConstructorRoute
+  '/_authenticated/maquina-videojuegos': typeof AuthenticatedMaquinaVideojuegosRoute
   '/_authenticated/escritura': typeof AuthenticatedEscrituraRoute
   '/_authenticated/isaspace': typeof AuthenticatedIsaspaceRoute
   '/_authenticated/museo': typeof AuthenticatedMuseoRoute
@@ -601,6 +611,7 @@ export interface FileRouteTypes {
     | '/bienvenida'
     | '/colaboraciones'
     | '/constructor'
+    | '/maquina-videojuegos'
     | '/escritura'
     | '/isaspace'
     | '/museo'
@@ -663,6 +674,7 @@ export interface FileRouteTypes {
     | '/bienvenida'
     | '/colaboraciones'
     | '/constructor'
+    | '/maquina-videojuegos'
     | '/escritura'
     | '/isaspace'
     | '/museo'
@@ -725,6 +737,7 @@ export interface FileRouteTypes {
     | '/_authenticated/bienvenida'
     | '/_authenticated/colaboraciones'
     | '/_authenticated/constructor'
+    | '/_authenticated/maquina-videojuegos'
     | '/_authenticated/escritura'
     | '/_authenticated/isaspace'
     | '/_authenticated/museo'
@@ -944,6 +957,13 @@ declare module '@tanstack/react-router' {
       path: '/constructor'
       fullPath: '/constructor'
       preLoaderRoute: typeof AuthenticatedConstructorRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/maquina-videojuegos': {
+      id: '/_authenticated/maquina-videojuegos'
+      path: '/maquina-videojuegos'
+      fullPath: '/maquina-videojuegos'
+      preLoaderRoute: typeof AuthenticatedMaquinaVideojuegosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/escritura': {
@@ -1267,6 +1287,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBienvenidaRoute: typeof AuthenticatedBienvenidaRoute
   AuthenticatedColaboracionesRoute: typeof AuthenticatedColaboracionesRoute
   AuthenticatedConstructorRoute: typeof AuthenticatedConstructorRoute
+  AuthenticatedMaquinaVideojuegosRoute: typeof AuthenticatedMaquinaVideojuegosRoute
   AuthenticatedEscrituraRoute: typeof AuthenticatedEscrituraRoute
   AuthenticatedIsaspaceRoute: typeof AuthenticatedIsaspaceRoute
   AuthenticatedMuseoRoute: typeof AuthenticatedMuseoRoute
@@ -1289,6 +1310,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBienvenidaRoute: AuthenticatedBienvenidaRoute,
   AuthenticatedColaboracionesRoute: AuthenticatedColaboracionesRoute,
   AuthenticatedConstructorRoute: AuthenticatedConstructorRoute,
+  AuthenticatedMaquinaVideojuegosRoute: AuthenticatedMaquinaVideojuegosRoute,
   AuthenticatedEscrituraRoute: AuthenticatedEscrituraRoute,
   AuthenticatedIsaspaceRoute: AuthenticatedIsaspaceRoute,
   AuthenticatedMuseoRoute: AuthenticatedMuseoRoute,

@@ -1,15 +1,29 @@
 import type { ReactNode } from "react";
-import { Link } from '@tanstack/react-router';
-import { Lightbulb, Target, ShieldCheck, Heart, Bot, Wand2, Sparkles, ExternalLink, MessageCircle, ArrowRight } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ArrowRight, ArrowUpRight, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import logo from "@/assets/isahaven-logo.png";
-import planet from "@/assets/landing-planet-banner.jpg";
-import nebula from "@/assets/landing-nebula-strip.jpg";
+import { useI18n, type Lang } from "@/lib/i18n";
 import "@/haven-landing.css";
 
 export type LandingTool = { key: string; title: string; description: string; icon: ReactNode; open: () => void; art?: string };
 
-export type LandingRow = { title: string; eyebrow: string; items: Array<{ title: string; description: string; img?: string; locked?: boolean; open: () => void }> };
+type LandingItem = {
+  title: string;
+  description: string;
+  /** Texto en inglés opcional; si falta se muestra el español. */
+  en?: { title?: string; description?: string };
+  img?: string;
+  locked?: boolean;
+  isNew?: boolean;
+  open: () => void;
+};
+
+export type LandingRow = {
+  title: string;
+  eyebrow: string;
+  en?: { title?: string; eyebrow?: string };
+  items: LandingItem[];
+};
 
 type Props = {
   mascotUrl: string;
@@ -21,99 +35,223 @@ type Props = {
   actions?: ReactNode;
 };
 
+const COPY = {
+  es: {
+    talk: "Hablar con IsaBot",
+    plan: "Planear mi día",
+    portfolio: "Portafolio",
+    byline: "Hecho por Isabella Rodríguez Roque",
+    h1a: "Un lugar ",
+    h1em: "tranquilo",
+    h1b: " para estudiar, crear y organizar tu día.",
+    lead: "Hice IsaHaven porque quería una sola herramienta para mis tareas, mis escritos y mis proyectos. Aquí está todo eso, y IsaBot te acompaña cuando lo necesitas.",
+    facts: (spaces: number, tools: number) => [`${spaces} espacios`, `${tools} herramientas`, "Español e inglés"],
+    caption: "IsaBot, el asistente de la casa.",
+    ecoEyebrow: "Qué hay adentro",
+    ecoTitle: "Herramientas para el día a día",
+    ecoSub: "Empieza por la que necesites hoy. Todo queda guardado en tu cuenta, y puedes ir de una a otra sin perder el hilo.",
+    open: "Abrir",
+    pro: "PRO",
+    newTag: "Nuevo",
+    valuesEyebrow: "Cómo lo pienso",
+    valuesTitle: "Cuatro ideas detrás de cada herramienta",
+    values: [
+      { t: "Creatividad", d: "Las herramientas te ayudan a empezar. Las ideas siguen siendo tuyas." },
+      { t: "Enfoque", d: "Menos ruido y menos pestañas: una cosa a la vez, con pausas de verdad." },
+      { t: "IA responsable", d: "IsaBot te explica y te acompaña; las decisiones las tomas tú." },
+      { t: "Comunidad", d: "Un espacio moderado y amable para mostrar lo que haces y aprender de otros." },
+    ],
+    spaceEyebrow: "Comunidad",
+    spaceTitle: "IsaSpace",
+    spaceBody: "Es donde la comunidad comparte lo que crea: dibujos, escritos, proyectos y metas cumplidas. Si haces algo en IsaHaven, ahí lo puedes mostrar.",
+    spaceCta: "Entrar a IsaSpace",
+    footLine: "Un lugar para estudiar, crear y organizar tu día.",
+    footExplore: "Explora",
+    footAbout: "Isabella",
+    footLegal: "Legal",
+    nav: [["Inicio", "hl-inicio"], ["Herramientas", "hl-ecosistema"], ["Ideas", "hl-valores"], ["Comunidad", "hl-comunidad"]] as Array<[string, string]>,
+    portfolioLong: "Portafolio y libros",
+    studio: "IsaroroStudio",
+    privacy: "Privacidad",
+    terms: "Términos",
+    rights: "Hecho por Isabella Rodríguez Roque en IsaroroStudio.",
+  },
+  en: {
+    talk: "Talk to IsaBot",
+    plan: "Plan my day",
+    portfolio: "Portfolio",
+    byline: "Made by Isabella Rodríguez Roque",
+    h1a: "A ",
+    h1em: "quiet",
+    h1b: " place to study, create and plan your day.",
+    lead: "I built IsaHaven because I wanted one tool for my homework, my writing and my projects. It's all here, and IsaBot helps out whenever you need it.",
+    facts: (spaces: number, tools: number) => [`${spaces} spaces`, `${tools} tools`, "Spanish and English"],
+    caption: "IsaBot, the house assistant.",
+    ecoEyebrow: "What's inside",
+    ecoTitle: "Tools for everyday work",
+    ecoSub: "Start with whatever you need today. Everything is saved to your account, so you can move between tools without losing your place.",
+    open: "Open",
+    pro: "PRO",
+    newTag: "New",
+    valuesEyebrow: "How I think about it",
+    valuesTitle: "Four ideas behind every tool",
+    values: [
+      { t: "Creativity", d: "Tools help you get started. The ideas are still yours." },
+      { t: "Focus", d: "Less noise, fewer tabs: one thing at a time, with real breaks." },
+      { t: "Responsible AI", d: "IsaBot explains and helps; you make the decisions." },
+      { t: "Community", d: "A moderated, friendly space to show your work and learn from others." },
+    ],
+    spaceEyebrow: "Community",
+    spaceTitle: "IsaSpace",
+    spaceBody: "This is where the community shares what it makes: drawings, stories, projects and goals reached. If you make something in IsaHaven, you can show it there.",
+    spaceCta: "Go to IsaSpace",
+    footLine: "A place to study, create and plan your day.",
+    footExplore: "Explore",
+    footAbout: "Isabella",
+    footLegal: "Legal",
+    nav: [["Home", "hl-inicio"], ["Tools", "hl-ecosistema"], ["Ideas", "hl-valores"], ["Community", "hl-comunidad"]] as Array<[string, string]>,
+    portfolioLong: "Portfolio and books",
+    studio: "IsaroroStudio",
+    privacy: "Privacy",
+    terms: "Terms",
+    rights: "Made by Isabella Rodríguez Roque at IsaroroStudio.",
+  },
+} satisfies Record<Lang, unknown>;
+
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+const pad = (n: number) => String(n).padStart(2, "0");
 
 export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], extra, actions }: Props) {
-  const values = [
-    { t: "Creatividad", d: "Fomentamos la expresión libre y audaz a través de herramientas expresivas e intuitivas.", i: <Lightbulb /> },
-    { t: "Enfoque", d: "Te ayudamos a estructurar tus rutinas para mantener la claridad y alcanzar tus objetivos.", i: <Target /> },
-    { t: "IA Responsable", d: "Inteligencia artificial ética pensada para potenciar tus capacidades naturales y proteger tu proceso.", i: <ShieldCheck /> },
-    { t: "Comunidad", d: "Un entorno seguro e inclusivo donde colaborar, aprender y celebrar logros colectivos.", i: <Heart /> },
-  ];
-  const nav = [["Inicio", "hl-inicio"], ["Ecosistema", "hl-ecosistema"], ["Valores", "hl-valores"], ["Comunidad", "hl-comunidad"]] as const;
+  const { lang } = useI18n();
+  const c = COPY[lang];
+  const en = lang === "en";
+  const toolCount = rows.reduce((n, r) => n + r.items.length, 0);
 
   return (
     <div className="hl">
       <header className="hl-nav">
-        <img src={logo} alt="IsaHaven" className="hl-logo" width={900} height={310} />
+        <button type="button" className="hl-brand" onClick={() => scrollTo("hl-inicio")} aria-label="IsaHaven">
+          <span className="hl-wordmark">IsaHaven</span>
+          <span className="hl-wordmark-by">IsaroroStudio</span>
+        </button>
         <div className="hl-nav-right">
           {actions}
-          <Button asChild variant="ghost" className="hl-ghost"><Link to="/portafolio">Portafolio</Link></Button>
-          <Button className="hl-cta" onClick={onTalk}><MessageCircle /> <span className="hl-cta-label">Hablar con IsaBot</span></Button>
+          <Button asChild variant="ghost" className="hl-ghost hl-nav-link"><Link to="/portafolio">{c.portfolio}</Link></Button>
+          <Button className="hl-cta" onClick={onTalk}><MessageCircle /> <span className="hl-cta-label">{c.talk}</span></Button>
         </div>
       </header>
 
       <section id="hl-inicio" className="hl-hero" data-htour="hero">
         <div className="hl-hero-copy">
-          <span className="hl-pill"><Wand2 /> Ecosistema Digital con IA</span>
-          <h1>Isa<span>Haven</span></h1>
-          <p className="hl-lead">Tu universo todo en uno para estudiar, crear, leer y organizarte con ayuda de la IA.</p>
-          <p className="hl-body">Diseñado para estudiantes, creadores y mentes curiosas. Transforma tu rutina diaria, gestiona tus proyectos con memoria personalizada y desata tu creatividad en un espacio mágico y colaborativo.</p>
+          <p className="hl-byline">{c.byline}</p>
+          <h1>{c.h1a}<em>{c.h1em}</em>{c.h1b}</h1>
+          <p className="hl-lead">{c.lead}</p>
           <div className="hl-actions">
-            <Button data-htour="chat" className="hl-cta" onClick={onTalk}><MessageCircle /> Hablar con IsaBot</Button>
-            <Button variant="outline" className="hl-ghost" onClick={onPlan}>Planear mi día <ArrowRight /></Button>
+            <Button data-htour="chat" className="hl-cta" onClick={onTalk}><MessageCircle /> {c.talk}</Button>
+            <Button variant="ghost" className="hl-text-btn" onClick={onPlan}>{c.plan} <ArrowRight /></Button>
           </div>
+          <ul className="hl-facts" aria-label="IsaHaven">
+            {c.facts(rows.length, toolCount).map((f) => <li key={f}>{f}</li>)}
+          </ul>
         </div>
-        <div className="hl-hero-card">
-          <span className="hl-tag hl-tag-top"><Bot /> IsaBot Asistente</span>
-          <img src={mascotUrl} alt="IsaBot saludando" />
-          <span className="hl-tag hl-tag-bottom">Kawaii Astro-Pop</span>
-        </div>
+        <figure className="hl-figure">
+          <img src={mascotUrl} alt={en ? "IsaBot waving" : "IsaBot saludando"} width={360} height={430} />
+          <figcaption>{c.caption}</figcaption>
+        </figure>
       </section>
 
-      <div className="hl-banner"><img src={planet} alt="" width={1920} height={640} /><Sparkles className="hl-spark" /></div>
-
-      <section id="hl-ecosistema" className="hl-section hl-glow" data-htour="row-0">
-        <span className="hl-eyebrow">Ecosistema digital</span>
-        <h2>Herramientas creadas para inspirarte</h2>
-        <p className="hl-sub">Explora todas las soluciones que IsaHaven tiene preparadas para impulsar tus estudios, proyectos y organización diaria.</p>
-        {rows.map((row) => (
-          <div key={row.title} className="hl-group">
-            <h3 className="hl-group-title"><span>{row.eyebrow}</span>{row.title}</h3>
-            <div className="hl-grid">
-              {row.items.map((c) => (
-                <button type="button" key={c.title} className="hl-card hl-card-img" onClick={c.open}>
-                  {c.img && <img src={c.img} alt="" loading="lazy" width={992} height={672} className="hl-card-art" />}
-                  {c.locked && <span className="hl-lock">PRO</span>}
-                  <strong>{c.title}</strong>
-                  <small>{c.description}</small>
-                  <i className="hl-open">Abrir <ArrowRight /></i>
-                </button>
-              ))}
+      <section id="hl-ecosistema" className="hl-section">
+        <div className="hl-section-head">
+          <p className="hl-eyebrow">{c.ecoEyebrow}</p>
+          <h2>{c.ecoTitle}</h2>
+          <p className="hl-sub">{c.ecoSub}</p>
+        </div>
+        {rows.map((row, i) => {
+          const title = (en && row.en?.title) || row.title;
+          const eyebrow = (en && row.en?.eyebrow) || row.eyebrow;
+          return (
+            <div key={row.title} className="hl-group" data-htour={`row-${i}`}>
+              <div className="hl-group-head">
+                <span className="hl-num">{pad(i + 1)}</span>
+                <h3>{title}</h3>
+                <p>{eyebrow}</p>
+              </div>
+              <ul className="hl-list">
+                {row.items.map((item) => {
+                  const it = (en && item.en?.title) || item.title;
+                  const id = (en && item.en?.description) || item.description;
+                  return (
+                    <li key={item.title}>
+                      <button type="button" className="hl-row" onClick={item.open}>
+                        <span className="hl-row-main">
+                          <strong>
+                            {it}
+                            {item.isNew && <span className="hl-badge hl-badge-new">{c.newTag}</span>}
+                            {item.locked && <span className="hl-badge">{c.pro}</span>}
+                          </strong>
+                          <small>{id}</small>
+                        </span>
+                        <span className="hl-row-open">{c.open} <ArrowUpRight /></span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
-          </div>
-        ))}
-        {extra}
+          );
+        })}
+        {extra && <div className="hl-extra">{extra}</div>}
       </section>
 
-      <section id="hl-valores" className="hl-section hl-bordered">
-        <span className="hl-eyebrow">Nuestra filosofía</span>
-        <h2>Valores que impulsan a IsaHaven</h2>
-        <p className="hl-sub">Principios fundamentales diseñados para guiar cada una de nuestras herramientas y espacios.</p>
-        <div className="hl-values">
-          {values.map((v) => <div key={v.t} className="hl-value"><span>{v.i}</span><strong>{v.t}</strong><small>{v.d}</small></div>)}
+      <section id="hl-valores" className="hl-section hl-values-wrap">
+        <div className="hl-section-head">
+          <p className="hl-eyebrow">{c.valuesEyebrow}</p>
+          <h2>{c.valuesTitle}</h2>
         </div>
+        <ol className="hl-values">
+          {c.values.map((v, i) => (
+            <li key={v.t} className="hl-value">
+              <span className="hl-num">{pad(i + 1)}</span>
+              <strong>{v.t}</strong>
+              <p>{v.d}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section id="hl-comunidad" className="hl-section">
         <div className="hl-join">
           <div>
-            <h2>Forma parte de <span>IsaSpace</span></h2>
-            <p>Únete a nuestra comunidad creativa. Comparte tus publicaciones creadas en IsaStudio, celebra tus metas diarias y conecta con otros estudiantes y creadores de todo el mundo.</p>
-            <Button className="hl-cta" onClick={onSpace}>Entrar a IsaSpace <ArrowRight /></Button>
+            <p className="hl-eyebrow">{c.spaceEyebrow}</p>
+            <h2>{c.spaceTitle}</h2>
           </div>
-          <div className="hl-duo"><img src={mascotUrl} alt="" /><img src={mascotUrl} alt="" /></div>
+          <div>
+            <p>{c.spaceBody}</p>
+            <Button className="hl-cta" onClick={onSpace}>{c.spaceCta} <ArrowRight /></Button>
+          </div>
         </div>
-        <div className="hl-strip"><img src={nebula} alt="" loading="lazy" width={1920} height={512} /></div>
       </section>
 
       <footer className="hl-foot">
-        <div><img src={logo} alt="IsaHaven" className="hl-logo" width={900} height={310} /><p>Tu universo todo en uno para estudiar, crear, leer y organizarte con ayuda de la IA.</p></div>
-        <nav>{nav.map(([l, id]) => <button key={id} type="button" onClick={() => scrollTo(id)}>{l}</button>)}</nav>
-        <Link to="/portafolio">Portafolio y libros de Isabella</Link>
-        <Link to="/privacidad">Privacidad</Link><Link to="/terminos">Términos</Link>
-        <a href="https://isarorostudio.com" target="_blank" rel="noopener">Visita IsaroroStudio <ExternalLink /></a>
-        <small className="hl-copy">IsaHaven — Todos los derechos reservados.</small>
+        <div className="hl-foot-brand">
+          <span className="hl-wordmark">IsaHaven</span>
+          <p>{c.footLine}</p>
+        </div>
+        <div className="hl-foot-col">
+          <h4>{c.footExplore}</h4>
+          {c.nav.map(([l, id]) => <button key={id} type="button" onClick={() => scrollTo(id)}>{l}</button>)}
+        </div>
+        <div className="hl-foot-col">
+          <h4>{c.footAbout}</h4>
+          <Link to="/portafolio">{c.portfolioLong}</Link>
+          <a href="https://isarorostudio.com" target="_blank" rel="noopener">{c.studio}</a>
+        </div>
+        <div className="hl-foot-col">
+          <h4>{c.footLegal}</h4>
+          <Link to="/privacidad">{c.privacy}</Link>
+          <Link to="/terminos">{c.terms}</Link>
+        </div>
+        <small className="hl-copy">© {new Date().getFullYear()} IsaHaven · {c.rights}</small>
       </footer>
     </div>
   );

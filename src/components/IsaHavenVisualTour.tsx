@@ -1,15 +1,16 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import "./isahaven-tour.css";
+import { useI18n } from "@/lib/i18n";
 
-type Step = { selector: string; emoji: string; title: string; body: string };
+type Step = { selector: string; title: { es: string; en: string }; body: { es: string; en: string } };
 
 const STEPS: Step[] = [
-  { selector: '[data-htour="hero"]', emoji: "👋", title: "¡Bienvenid@ a IsaHaven!", body: "Soy IsaBot. IsaHaven es tu universo todo en uno para estudiar, crear, leer y organizarte con ayuda de la IA." },
-  { selector: '[data-htour="chat"]', emoji: "💬", title: "Habla conmigo", body: "Pregúntame lo que quieras. Para decisiones difíciles activo la Junta de Sabios: varias IAs deliberan antes de responderte." },
-  { selector: '[data-htour="row-0"]', emoji: "🚀", title: "Planea tu día", body: "Convierte tus metas en un plan claro, organiza tareas y entra en foco con el Pomodoro." },
-  { selector: '[data-htour="row-1"]', emoji: "🎨", title: "Estudio y creatividad", body: "IsaStudio es tu Canva galáctico: posts, slides y documentos. Aquí también vive tu Biblioteca Virtual." },
-  { selector: '[data-htour="row-2"]', emoji: "🤖", title: "Agentes con IA", body: "Mi agente autónomo crea PDFs completos y mi navegador busca y abre páginas por ti." },
-  { selector: '[data-htour="row-3"]', emoji: "🪙", title: "Comunidad y recompensas", body: "Gana IsaBot Coins al avanzar, canjéalas por premios, comparte en IsaSpace y desbloquea todo con PRO." },
+  { selector: '[data-htour="hero"]', title: { es: "Bienvenida a IsaHaven", en: "Welcome to IsaHaven" }, body: { es: "Aquí puedes estudiar, escribir, crear y organizar tu día. Te muestro rápido dónde está cada cosa.", en: "Here you can study, write, create and plan your day. Let me quickly show you where everything is." } },
+  { selector: '[data-htour="chat"]', title: { es: "Habla con IsaBot", en: "Talk to IsaBot" }, body: { es: "Pregúntale lo que necesites. Para decisiones difíciles puedes activar la Junta de Sabios, que compara varias respuestas antes de contestarte.", en: "Ask anything you need. For hard decisions, turn on the Council, which compares several answers before replying." } },
+  { selector: '[data-htour="row-0"]', title: { es: "Tu día", en: "Your day" }, body: { es: "Arma un plan para hoy, ordena tus tareas y trabaja por bloques con el Pomodoro.", en: "Make a plan for today, sort your tasks and work in focused blocks with the Pomodoro." } },
+  { selector: '[data-htour="row-1"]', title: { es: "Estudiar y crear", en: "Study and create" }, body: { es: "Escritura, diseño, biblioteca y la nueva Máquina de creación de videojuegos.", en: "Writing, design, your library and the new Game Making Machine." } },
+  { selector: '[data-htour="row-2"]', title: { es: "Investigar con IA", en: "Research with AI" }, body: { es: "El agente de PDF arma documentos completos e IsaBrowser busca y lee páginas por ti.", en: "The PDF agent builds full documents and IsaBrowser searches and reads pages for you." } },
+  { selector: '[data-htour="row-3"]', title: { es: "Comunidad y recompensas", en: "Community and rewards" }, body: { es: "Gana IsaBot Coins al avanzar, cámbialas por premios y comparte lo que haces en IsaSpace.", en: "Earn IsaBot Coins as you go, trade them for prizes and share your work on IsaSpace." } },
 ];
 
 const KEY = "isahaven_visual_tour_v1";
@@ -17,6 +18,8 @@ export const TOUR_RESTART_EVENT = "isahaven-tour-start";
 export const WIDGET_OPEN_EVENT = "isabot-widget-open";
 
 export function IsaHavenVisualTour() {
+  const { lang } = useI18n();
+  const en = lang === "en";
   const [open, setOpen] = useState(false);
   const [i, setI] = useState(0);
   const [rect, setRect] = useState<DOMRect | null>(null);
@@ -65,39 +68,39 @@ export function IsaHavenVisualTour() {
   }
 
   return (
-    <div className="hvt" role="dialog" aria-label="Recorrido por IsaHaven">
+    <div className="hvt" role="dialog" aria-label={en ? "IsaHaven tour" : "Recorrido por IsaHaven"}>
       {rect ? (
         <div className="hvt-spot" style={{ top: rect.top - 8, left: rect.left - 8, width: rect.width + 16, height: rect.height + 16 }} />
       ) : (
         <div className="hvt-mask" />
       )}
       <div className="hvt-card" style={style} key={i}>
-        <div className="hvt-bot" aria-hidden="true">🤖</div>
-        <span className="hvt-progress">Paso {i + 1} de {STEPS.length}</span>
-        <h4>{step.emoji} {step.title}</h4>
-        <p>{step.body}</p>
+        <span className="hvt-progress">{en ? `Step ${i + 1} of ${STEPS.length}` : `Paso ${i + 1} de ${STEPS.length}`}</span>
+        <h4>{step.title[lang]}</h4>
+        <p>{step.body[lang]}</p>
         <div className="hvt-dots">{STEPS.map((_, k) => <span key={k} className={k === i ? "on" : ""} />)}</div>
         <div className="hvt-actions">
-          <button type="button" className="ghost" onClick={() => finish(false)}>Saltar</button>
+          <button type="button" className="ghost" onClick={() => finish(false)}>{en ? "Skip" : "Saltar"}</button>
           <div>
-            {i > 0 && <button type="button" className="ghost" onClick={() => setI(i - 1)}>Anterior</button>}
+            {i > 0 && <button type="button" className="ghost" onClick={() => setI(i - 1)}>{en ? "Back" : "Anterior"}</button>}
             {last ? (
-              <button type="button" className="main" onClick={() => finish(true)}>Hablar con IsaBot</button>
+              <button type="button" className="main" onClick={() => finish(true)}>{en ? "Talk to IsaBot" : "Hablar con IsaBot"}</button>
             ) : (
-              <button type="button" className="main" onClick={() => setI(i + 1)}>Siguiente</button>
+              <button type="button" className="main" onClick={() => setI(i + 1)}>{en ? "Next" : "Siguiente"}</button>
             )}
           </div>
         </div>
-        {!last && <button type="button" className="hvt-talk" onClick={() => finish(true)}>Quiero hablar ya →</button>}
+        {!last && <button type="button" className="hvt-talk" onClick={() => finish(true)}>{en ? "Skip to the chat" : "Ir directo al chat"}</button>}
       </div>
     </div>
   );
 }
 
 export function TourRestartButton() {
+  const { lang } = useI18n();
   return (
     <button type="button" className="hvt-restart" onClick={() => window.dispatchEvent(new Event(TOUR_RESTART_EVENT))}>
-      ✨ ¿Cómo funciona IsaHaven?
+      {lang === "en" ? "How does IsaHaven work?" : "¿Cómo funciona IsaHaven?"}
     </button>
   );
 }

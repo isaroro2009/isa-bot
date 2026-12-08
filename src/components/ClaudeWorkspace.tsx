@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { FolderClosed, FolderPlus, Home, LogOut, MessageSquare, PanelLeftClose, Pin, Plus, Search, Shield, Trash2, Wand2, Crown, UserRound } from "lucide-react";
+import { AppWindow, Clapperboard, FolderClosed, FolderPlus, Gamepad2, Handshake, Home, LayoutGrid, LogOut, MessageSquare, PanelLeftClose, Pin, Plus, Search, Shield, Trash2, Trophy, Wand2, Crown, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -67,11 +67,12 @@ export function ClaudeSidebar(p: SidebarProps) {
       {searching && <input autoFocus className="cw-search" placeholder="Buscar chats…" value={q} onChange={(e) => setQ(e.target.value)} />}
       <button type="button" className="cw-item" onClick={p.onOpenProjects}><FolderClosed size={16} /> Proyectos</button>
       <button type="button" className="cw-item" onClick={p.onOpenSkills}><Wand2 size={16} /> Skills</button>
-      <a className="cw-item" href="/constructor"><Plus size={16} /> Crear app</a>
-      <a className="cw-item" href="/apps"><Home size={16} /> Galería de apps</a>
-      <a className="cw-item" href="/videos"><span aria-hidden="true">🎬</span> IsaVideo</a>
-      <a className="cw-item" href="/colaboraciones"><span aria-hidden="true">🤝</span> Colaboraciones</a>
-      <a className="cw-item" href="/retos"><span aria-hidden="true">🏆</span> Retos</a>
+      <a className="cw-item" href="/maquina-videojuegos"><Gamepad2 size={16} /> Máquina de videojuegos</a>
+      <a className="cw-item" href="/constructor"><AppWindow size={16} /> Crear app</a>
+      <a className="cw-item" href="/apps"><LayoutGrid size={16} /> Galería de apps</a>
+      <a className="cw-item" href="/videos"><Clapperboard size={16} /> IsaVideo</a>
+      <a className="cw-item" href="/colaboraciones"><Handshake size={16} /> Colaboraciones</a>
+      <a className="cw-item" href="/retos"><Trophy size={16} /> Retos</a>
       <button type="button" className="cw-item" onClick={p.onHome}><Home size={16} /> IsaHaven</button>
     </nav>
     <div className="cw-scroll">
