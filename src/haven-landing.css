@@ -163,6 +163,30 @@
   .hl-foot { grid-template-columns: 1fr; }
 }
 
+/* ── Tarjetas con imagen ── */
+.hl-group { grid-template-columns: 1fr; gap: 24px; }
+.hl-group-head { position: static; grid-template-columns: auto 1fr; column-gap: 16px; row-gap: 4px; align-items: baseline; }
+.hl-group-head .hl-num { grid-row: span 2; font-size: 18px; }
+.hl-group-head p { max-width: 60ch; }
+.hl-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 24px; }
+.hl-tool { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 14px; padding: 0; background: transparent; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.hl-tool:focus-visible { outline: 2px solid var(--hl-accent); outline-offset: 4px; border-radius: 10px; }
+.hl-tool-art { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 8px; border: 1px solid var(--hl-line); background: var(--hl-soft); }
+.hl-tool-art img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s ease; }
+.hl-tool:hover .hl-tool-art img { transform: scale(1.03); }
+.hl-tool-art-empty { display: grid; place-items: center; height: 100%; font-family: var(--hl-display); font-size: 56px; color: var(--hl-muted); }
+.hl-tool-tags { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; }
+.hl-tool-tags .hl-badge { background: var(--hl-card); border-color: var(--hl-line); }
+.hl-tool-tags .hl-badge-new { color: var(--hl-warm); }
+.hl-tool-body { display: grid; gap: 4px; }
+.hl-tool-body strong { font-size: 17px; font-weight: 600; line-height: 1.3; }
+.hl-tool-body small { font-size: 15px; line-height: 1.5; color: var(--hl-muted); }
+.hl-tool-open { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 14px; font-weight: 500; color: var(--hl-muted); transition: color .15s ease; }
+.hl-tool:hover .hl-tool-open { color: var(--hl-accent); }
+.hl-tool:hover strong { text-decoration: underline; text-decoration-color: var(--hl-line); text-underline-offset: 4px; }
+@media (max-width: 960px) { .hl-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; } }
+@media (max-width: 560px) { .hl-cards { grid-template-columns: 1fr; } }
+
 /* Integración con el resto de la app */
 .haven-landing-main { padding: 0 !important; }
 body.haven-home .floating-isabot { display: none !important; }

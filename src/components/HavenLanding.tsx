@@ -176,22 +176,29 @@ export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], ex
                 <h3>{title}</h3>
                 <p>{eyebrow}</p>
               </div>
-              <ul className="hl-list">
+              <ul className="hl-cards">
                 {row.items.map((item) => {
                   const it = (en && item.en?.title) || item.title;
                   const id = (en && item.en?.description) || item.description;
                   return (
                     <li key={item.title}>
-                      <button type="button" className="hl-row" onClick={item.open}>
-                        <span className="hl-row-main">
-                          <strong>
-                            {it}
-                            {item.isNew && <span className="hl-badge hl-badge-new">{c.newTag}</span>}
-                            {item.locked && <span className="hl-badge">{c.pro}</span>}
-                          </strong>
-                          <small>{id}</small>
+                      <button type="button" className="hl-tool" onClick={item.open}>
+                        <span className="hl-tool-art">
+                          {item.img
+                            ? <img src={item.img} alt="" loading="lazy" width={640} height={400} />
+                            : <span className="hl-tool-art-empty" aria-hidden="true">{it.charAt(0)}</span>}
+                          {(item.isNew || item.locked) && (
+                            <span className="hl-tool-tags">
+                              {item.isNew && <span className="hl-badge hl-badge-new">{c.newTag}</span>}
+                              {item.locked && <span className="hl-badge">{c.pro}</span>}
+                            </span>
+                          )}
                         </span>
-                        <span className="hl-row-open">{c.open} <ArrowUpRight /></span>
+                        <span className="hl-tool-body">
+                          <strong>{it}</strong>
+                          <small>{id}</small>
+                          <span className="hl-tool-open">{c.open} <ArrowUpRight /></span>
+                        </span>
                       </button>
                     </li>
                   );

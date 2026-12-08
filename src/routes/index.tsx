@@ -64,6 +64,7 @@ import artRewards from "@/assets/tools/rewards.jpg";
 import artParents from "@/assets/tools/parents.jpg";
 import artVideo from "@/assets/tools/video.jpg";
 import artBrowser from "@/assets/tools/browser.jpg";
+import artGames from "@/assets/tools/games.jpg";
 
 const TOOL_ART: Record<string, string> = {
   "Mi Día con IsaBot": artMyday, "Gestor de Tareas": artTasks, "Pomodoro 25/5": artFocus,
@@ -75,6 +76,7 @@ const TOOL_ART: Record<string, string> = {
   "IsaVideo Studio": artVideo, "IsaBrowser autónomo": artBrowser,
   "Studio de Escritura Creativa": artNotes,
   "IsaClass": artLibrary,
+  "Máquina de creación de videojuegos": artGames,
 };
 import { IsaHavenVisualTour, TourRestartButton } from "@/components/IsaHavenVisualTour";
 import "../isabot.css";
