@@ -8008,3 +8008,4 @@ main h1,main h2,.haven-dashboard-active h1,.haven-dashboard-active h2,.cw-hello 
 .lang-toggle-btn{border-radius:6px!important;color:var(--haven-muted)!important;background:transparent!important;font-size:12px!important;font-weight:600!important;letter-spacing:.04em;padding:4px 8px!important;min-height:0}
 .lang-toggle-btn.active{background:var(--haven-night-soft)!important;color:var(--haven-text)!important}
 .haven-theme-toggle{display:grid;place-items:center;border-radius:8px!important;color:var(--haven-text)!important;box-shadow:none!important}
+.auth-input::placeholder{color:var(--haven-muted)!important;opacity:1}
