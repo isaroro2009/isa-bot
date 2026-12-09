@@ -11,8 +11,8 @@
   "lang": "es",
   "dir": "ltr",
   "categories": ["productivity", "education", "utilities"],
-  "background_color": "#f6ecff",
-  "theme_color": "#FADADD",
+  "background_color": "#FAF7F2",
+  "theme_color": "#FAF7F2",
   "icons": [
     {
       "src": "/icons/isabot-icon-192.png",
