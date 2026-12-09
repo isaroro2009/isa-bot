@@ -26,8 +26,17 @@ function costLabel(b: BrainDef, isPremium: boolean): string {
 }
 
 /** Mascota + nombre del modelo, para mostrar junto a una respuesta. */
+function Notice({ text }: { text: string }) {
+  return (
+    <p className="mp-notice">
+      {text}
+      {text.includes("Plan Pro") && <> <a className="mp-notice-link" href="/pro">Ver el Plan Pro</a></>}
+    </p>
+  );
+}
+
 export function ModelBadge({ id, notice }: { id?: string; notice?: string }) {
-  if (!id || !BRAIN_BY_ID[id]) return notice ? <p className="mp-notice">{notice}</p> : null;
+  if (!id || !BRAIN_BY_ID[id]) return notice ? <Notice text={notice} /> : null;
   const b = BRAIN_BY_ID[id]!;
   return (
     <div className="mp-badge-wrap">
@@ -35,7 +44,7 @@ export function ModelBadge({ id, notice }: { id?: string; notice?: string }) {
         <img src={MODEL_MASCOTS[b.mascot]} alt="" width={28} height={28} />
         <span><b>{b.mascotName}</b> · {b.name} de {b.company}</span>
       </span>
-      {notice && <p className="mp-notice">{notice}</p>}
+      {notice && <Notice text={notice} />}
     </div>
   );
 }

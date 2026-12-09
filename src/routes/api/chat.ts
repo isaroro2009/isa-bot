@@ -984,11 +984,14 @@ export const Route = createFileRoute("/api/chat")({
               .eq("metadata->>brain", brain.id)
               .gte("created_at", since.toISOString());
             if ((count ?? 0) >= limit) {
+              const proExtra = !isPremium && brain.dailyLimit.premium > limit
+                ? ` Con el Plan Pro tienes hasta ${brain.dailyLimit.premium} mensajes al día con ${brain.name}.`
+                : "";
               const fb = freeFallbackFor(brain);
               if (!fb) {
-                return Response.json({ respuesta: `Llegaste al límite de hoy de ${brain.name} (${limit} mensajes). Mañana vuelve a estar disponible.`, modelo: brain.id });
+                return Response.json({ respuesta: `Llegaste al límite de hoy de ${brain.name} (${limit} mensajes). Mañana vuelve a estar disponible.${proExtra}`, modelo: brain.id });
               }
-              modeloAviso = `Llegaste al límite de hoy de ${brain.name} (${limit} mensajes), así que te respondió ${fb.name} de ${fb.company}. Mañana vuelve a estar disponible.`;
+              modeloAviso = `Llegaste al límite de hoy de ${brain.name} (${limit} mensajes), así que te respondió ${fb.name} de ${fb.company}. Mañana vuelve a estar disponible.${proExtra}`;
               brain = fb;
             } else {
               void supaAuthed
