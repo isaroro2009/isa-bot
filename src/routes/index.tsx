@@ -80,7 +80,7 @@ const TOOL_ART: Record<string, string> = {
   "IsaClass": artLibrary,
   "Máquina de creación de videojuegos": artGames,
 };
-import { IsaHavenVisualTour, TourRestartButton } from "@/components/IsaHavenVisualTour";
+import { IsaHavenVisualTour, TourRestartButton, TOUR_RESTART_EVENT } from "@/components/IsaHavenVisualTour";
 import "../isabot.css";
 import isahavenLogo from "@/assets/isahaven-logo.png";
 
@@ -2945,6 +2945,7 @@ ${rows}
               mascotUrl={isabotMascot.url}
               signedIn={!!authUser}
               isPremium={isPremium}
+              onTour={() => window.dispatchEvent(new Event(TOUR_RESTART_EVENT))}
               actions={
                 <nav aria-label="Accesos de cuenta" className="hl-actions-nav">
                   <Button variant="ghost" size="icon" className="haven-header-icon" title="Mis chats" aria-label="Mis chats" onClick={() => { if (needAuth()) return; setSidebarOpen(true); }}>
@@ -2982,7 +2983,7 @@ ${rows}
               }))}
               extra={<TourRestartButton />}
             />
-            <IsaHavenVisualTour />
+            <IsaHavenVisualTour autoStart={!!authUser} />
           </main>
         )}
 

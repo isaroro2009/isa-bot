@@ -37,6 +37,7 @@ type Props = {
   actions?: ReactNode;
   signedIn?: boolean;
   isPremium?: boolean;
+  onTour?: () => void;
 };
 
 const COPY = {
@@ -153,7 +154,7 @@ const COPY = {
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 const pad = (n: number) => String(n).padStart(2, "0");
 
-export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], extra, actions, signedIn = false, isPremium = false }: Props) {
+export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], extra, actions, signedIn = false, isPremium = false, onTour }: Props) {
   const { lang } = useI18n();
   const c = COPY[lang];
   const en = lang === "en";
@@ -188,7 +189,7 @@ export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], ex
             ) : (
               <>
                 <Button asChild className="hl-cta hl-cta-lg"><Link to="/auth">{c.signup} <ArrowRight /></Link></Button>
-                <Button data-htour="chat" variant="ghost" className="hl-text-btn" onClick={onTalk}>{c.talkFirst}</Button>
+                <Button data-htour="chat" variant="ghost" className="hl-text-btn" onClick={onTour ?? onTalk}>{c.talkFirst}</Button>
               </>
             )}
           </div>

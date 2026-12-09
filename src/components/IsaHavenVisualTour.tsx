@@ -17,7 +17,8 @@ const KEY = "isahaven_visual_tour_v1";
 export const TOUR_RESTART_EVENT = "isahaven-tour-start";
 export const WIDGET_OPEN_EVENT = "isabot-widget-open";
 
-export function IsaHavenVisualTour() {
+/** `autoStart`: abrir solo la primera vez y solo si la persona ya tiene sesión (a los visitantes no se les tapa el registro). */
+export function IsaHavenVisualTour({ autoStart = true }: { autoStart?: boolean }) {
   const { lang } = useI18n();
   const en = lang === "en";
   const [open, setOpen] = useState(false);
@@ -28,9 +29,9 @@ export function IsaHavenVisualTour() {
     const start = () => { setI(0); setOpen(true); };
     window.addEventListener(TOUR_RESTART_EVENT, start);
     let t: number | undefined;
-    if (!window.localStorage.getItem(KEY)) t = window.setTimeout(start, 700);
+    if (autoStart && !window.localStorage.getItem(KEY)) t = window.setTimeout(start, 900);
     return () => { window.removeEventListener(TOUR_RESTART_EVENT, start); if (t) clearTimeout(t); };
-  }, []);
+  }, [autoStart]);
 
   useEffect(() => {
     if (!open) return;
@@ -61,7 +62,9 @@ export function IsaHavenVisualTour() {
   const vw = window.innerWidth, vh = window.innerHeight;
   const cardW = Math.min(340, vw - 24);
   let style: React.CSSProperties = { top: "50%", left: "50%", transform: "translate(-50%,-50%)", width: cardW };
-  if (rect) {
+  if (vw < 640) {
+    style = { left: 12, right: 12, bottom: 12, width: "auto" };
+  } else if (rect) {
     const below = rect.bottom + 230 < vh;
     const top = below ? rect.bottom + 14 : Math.max(12, rect.top - 230);
     style = { top: Math.min(top, vh - 240), left: Math.max(12, Math.min(vw - cardW - 12, rect.left + rect.width / 2 - cardW / 2)), width: cardW };

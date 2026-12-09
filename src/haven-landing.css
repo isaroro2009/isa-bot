@@ -215,3 +215,15 @@ body.haven-home .floating-isabot { display: none !important; }
 .hl-pro-list li { position: relative; padding-left: 22px; font-size: 16px; }
 .hl-pro-list li::before { content: ""; position: absolute; left: 2px; top: .55em; width: 8px; height: 8px; border-radius: 2px; background: var(--hl-accent); }
 @media (max-width: 860px) { .hl-pro { grid-template-columns: 1fr; } }
+
+/* Celular: datos sin separadores y mascota más pequeña */
+@media (max-width: 640px) {
+  .hl-facts { gap: 6px 14px; }
+  .hl-facts li + li::before { content: none; }
+  .hl-facts li { padding: 3px 9px; border: 1px solid var(--hl-line); border-radius: 999px; font-size: 13px; }
+  .hl-figure { flex-direction: row; display: flex; align-items: center; gap: 14px; padding: 12px 14px; max-width: none; }
+  .hl-figure img { width: 84px; }
+  .hl-figure figcaption { text-align: left; }
+  .hl-hero { padding-top: 36px; gap: 28px; }
+  .hl .hl-actions > * { flex: 1 1 100%; }
+}
