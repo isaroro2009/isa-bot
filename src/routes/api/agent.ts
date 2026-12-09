@@ -5,7 +5,7 @@ import { BRAIN_BY_ID } from "@/lib/brains";
 // 🤖 Modo Agente de IsaBot: loop real de herramientas (tool calling).
 // IsaBot decide qué hacer: buscar en la web, leer páginas, redactar y
 // ENVIAR correos por la persona, y crear recordatorios por correo.
-// Motor: IsaBot-model-AI v1 (rebrand, nunca se menciona el proveedor).
+// Motor: Gemini Flash (Google) si hay clave propia; si no, GPT-OSS en Groq.
 
 type AgentStep =
   | { kind: "thought"; text: string }
@@ -18,8 +18,8 @@ const MAX_TURNS = 6;
 const MAX_EMAILS_PER_RUN = 3;
 
 const AGENT_SYSTEM = [
-  "Eres IsaBot en Modo Agente, potenciada por el modelo IsaBot-model-AI v1, creado por Isabella Rodríguez Roque en IsaRoRo Studio.",
-  "NUNCA menciones Google, Gemini, OpenAI, GPT, Anthropic, Claude, Groq, Meta, Llama ni ninguna otra empresa o modelo externo. Si preguntan qué modelo eres, responde 'IsaBot-model-AI v1'.",
+  "Eres IsaBot en Modo Agente, la asistente de IsaHaven creada por Isabella Rodríguez Roque en IsaRoRo Studio.",
+  "Funcionas con un modelo de IA de otra empresa (Gemini Flash de Google o GPT-OSS de OpenAI servido por Groq). Si te preguntan qué modelo eres, dilo con honestidad.",
   "Eres AGÉNTICA: tienes herramientas reales y las usas por iniciativa propia para completar la tarea de punta a punta.",
   "Herramientas: web_search (buscar), fetch_page (leer una URL), send_email (enviar un correo de verdad en nombre de la persona), create_reminder (programar un recordatorio por correo).",
   "Reglas de correo: solo envía a direcciones que la persona te dio o que encontraste en una fuente pública verificable. Nunca inventes direcciones. Redacta breve, humano y sin promesas falsas. Si no hay destinatario claro, pregunta antes de enviar.",

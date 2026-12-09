@@ -8009,3 +8009,11 @@ main h1,main h2,.haven-dashboard-active h1,.haven-dashboard-active h2,.cw-hello 
 .lang-toggle-btn.active{background:var(--haven-night-soft)!important;color:var(--haven-text)!important}
 .haven-theme-toggle{display:grid;place-items:center;border-radius:8px!important;color:var(--haven-text)!important;box-shadow:none!important}
 .auth-input::placeholder{color:var(--haven-muted)!important;opacity:1}
+
+/* Modelos de IA con mascota */
+.brain-mascot{width:40px;height:40px;object-fit:contain;display:block;margin:0 auto 4px}
+.chat-container .cw-composer-top .mp{margin-left:auto}
+.chat-container .bot-avatar:has(.mp-avatar){background:transparent!important;border:0!important;box-shadow:none!important;width:32px!important;height:32px!important}
+.chat-tool-field .mp{width:100%}
+.chat-tool-field .mp-trigger{width:100%;justify-content:flex-start}
+.chat-tool-field .mp-pop{bottom:auto;top:calc(100% + 6px)}

@@ -1,4 +1,4 @@
-// Marca del "modelo propio" de IsaBot.
-// Por dentro corremos sobre Lovable AI; hacia afuera todo se llama IsaBot-model-AI.
-export const ISABOT_MODEL_LABEL = "IsaBot-model-AI v1";
-export const ISABOT_MODEL_TAGLINE = "Modelo propio por IsaRoRo Studio";
+// Textos sobre los modelos de IA de IsaBot.
+// IsaBot funciona con modelos reales de distintas empresas y siempre dice cuál usa.
+export const ISABOT_MODEL_LABEL = "Gemini Flash (Google) o GPT-OSS (OpenAI, en Groq)";
+export const ISABOT_MODEL_TAGLINE = "Asistente de IsaRoRo Studio con modelos de Google, OpenAI y Anthropic";

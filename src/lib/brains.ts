@@ -1,12 +1,22 @@
-// 🧠 Catálogo único de cerebros de IsaBot.
-// Hacia afuera todo se llama con nombres propios de IsaRoRo Studio.
-// Provider "groq" = motor propio 24/7 · "lovable" = gateway de IA de Lovable.
+// Catálogo único de modelos de IA de IsaBot.
+// Regla: cada opción es UN modelo real y se llama por su nombre real. Si ese
+// modelo no puede responder, IsaBot lo dice y muestra qué modelo respondió.
+// Las mascotas (src/assets/models/*.png) ayudan a reconocer cada modelo.
 
-export type BrainProvider = "groq" | "lovable" | "openrouter" | "local";
+export type BrainProvider = "auto" | "google" | "groq" | "openrouter" | "local" | "lovable";
+
+export type MascotKey = "isabot" | "lua" | "kibo" | "zep" | "rumbo" | "arcilla" | "don-orbita" | "eco";
 
 export type BrainDef = {
   id: string;
+  /** Nombre real del modelo, tal como lo llama su empresa. */
   name: string;
+  /** Empresa que creó el modelo. */
+  company: string;
+  /** Dónde corre (servicio que lo sirve). */
+  host: string;
+  mascot: MascotKey;
+  mascotName: string;
   emoji: string;
   hint: string;
   premium: boolean;
@@ -14,132 +24,180 @@ export type BrainDef = {
   engine: string;
   vendor: string;
   use: string;
+  /** Costo aproximado para IsaHaven por mensaje. */
+  cost: "gratis" | "muy bajo" | "medio";
+  /** Mensajes por persona al día (solo modelos de pago). */
+  dailyLimit?: { free: number; premium: number };
+  /** Tope de palabras de salida para controlar el costo. */
+  maxTokens?: number;
 };
 
 export const BRAINS: BrainDef[] = [
   {
-    id: "isa-v1",
-    name: "IsaBot-model-AI v1",
-    emoji: "💜",
-    hint: "Equilibrado, el de siempre",
+    id: "auto",
+    name: "Automático",
+    company: "IsaBot",
+    host: "Elige entre los modelos gratuitos",
+    mascot: "isabot",
+    mascotName: "IsaBot",
+    emoji: "🤖",
+    hint: "IsaBot elige el modelo gratuito que mejor encaja con tu mensaje",
+    premium: false,
+    provider: "auto",
+    engine: "auto",
+    vendor: "Gemini Flash, GPT-OSS o Groq Compound según el mensaje",
+    use: "Uso diario: siempre te dice qué modelo respondió",
+    cost: "gratis",
+  },
+  {
+    id: "gemini-flash",
+    name: "Gemini Flash",
+    company: "Google",
+    host: "Google AI Studio",
+    mascot: "lua",
+    mascotName: "Lúa",
+    emoji: "✨",
+    hint: "Rápido, creativo y bueno para explicar",
+    premium: false,
+    provider: "google",
+    engine: "gemini-flash-latest",
+    vendor: "Gemini Flash · Google",
+    use: "Chat general, ideas, estudio y textos largos",
+    cost: "gratis",
+  },
+  {
+    id: "gpt-oss-120b",
+    name: "GPT-OSS 120B",
+    company: "OpenAI (modelo abierto)",
+    host: "Groq",
+    mascot: "kibo",
+    mascotName: "Kibo",
+    emoji: "🧠",
+    hint: "Razonamiento y código",
     premium: false,
     provider: "groq",
     engine: "openai/gpt-oss-120b",
-    vendor: "Meta Llama 3.3 70B (vía Groq)",
-    use: "Chat general equilibrado, el motor por defecto",
+    vendor: "GPT-OSS 120B · OpenAI, servido por Groq",
+    use: "Matemáticas, lógica y programación",
+    cost: "gratis",
   },
   {
-    id: "isa-flash",
-    name: "IsaBot Flash",
+    id: "gpt-oss-20b",
+    name: "GPT-OSS 20B",
+    company: "OpenAI (modelo abierto)",
+    host: "Groq",
+    mascot: "zep",
+    mascotName: "Zep",
     emoji: "⚡",
-    hint: "Respuestas al instante",
+    hint: "El más rápido para respuestas cortas",
     premium: false,
     provider: "groq",
     engine: "openai/gpt-oss-20b",
-    vendor: "Meta Llama 3.1 8B (vía Groq)",
-    use: "Respuestas instantáneas y respaldo si hay saturación",
+    vendor: "GPT-OSS 20B · OpenAI, servido por Groq",
+    use: "Preguntas cortas y respuestas al instante",
+    cost: "gratis",
   },
   {
-    id: "isa-pro",
-    name: "IsaBot Pro",
-    emoji: "🧠",
-    hint: "Razonamiento profundo y código",
-    premium: true,
-    provider: "groq",
-    engine: "openai/gpt-oss-120b",
-    vendor: "OpenAI GPT-OSS 120B (vía Groq)",
-    use: "Razonamiento profundo, código y análisis largo",
-  },
-  {
-    id: "isa-creativa",
-    name: "IsaBot Live",
+    id: "groq-compound",
+    name: "Groq Compound",
+    company: "Groq",
+    host: "Groq (con búsqueda web)",
+    mascot: "rumbo",
+    mascotName: "Rumbo",
     emoji: "🌐",
-    hint: "Busca en la web en vivo",
+    hint: "Busca en internet antes de responder",
     premium: true,
     provider: "groq",
     engine: "groq/compound",
-    vendor: "Groq Compound (con búsqueda web)",
-    use: "Preguntas de actualidad con búsqueda en vivo",
+    vendor: "Groq Compound · búsqueda web en vivo",
+    use: "Noticias, precios y datos recientes",
+    cost: "muy bajo",
   },
   {
-    id: "isa-spark",
-    name: "IsaBot Gemini Spark",
-    emoji: "✨",
-    hint: "Chispa rápida con toque creativo",
-    premium: false,
-    provider: "lovable",
-    engine: "google/gemini-3.6-flash",
-    vendor: "Gemini 3.6 Flash (vía Lovable AI)",
-    use: "Ideas rápidas, chat ágil y creatividad del día a día",
-  },
-  {
-    id: "isa-genius",
-    name: "IsaBot Genius",
-    emoji: "🧬",
-    hint: "Contexto enorme y razonamiento fino",
-    premium: true,
-    provider: "lovable",
-    engine: "google/gemini-3.1-pro-preview",
-    vendor: "Gemini 3.1 Pro (vía Lovable AI)",
-    use: "Textos largos, investigación y análisis complejo",
-  },
-  {
-    id: "isa-maximo",
-    name: "IsaBot Máximo",
-    emoji: "🎯",
-    hint: "Lo más fuerte para código y análisis",
-    premium: true,
-    provider: "lovable",
-    engine: "openai/gpt-5.5",
-    vendor: "GPT-5.5 (vía Lovable AI)",
-    use: "Código difícil, estrategia y trabajo profesional",
-  },
-  {
-    id: "isa-claude",
-    name: "IsaBot Claude",
-    emoji: "🎼",
-    hint: "Escritura fina y razonamiento preciso",
-    premium: true,
-    provider: "openrouter",
-    engine: "anthropic/claude-3.5-sonnet",
-    vendor: "Claude 3.5 Sonnet (vía OpenRouter)",
-    use: "Escritura cuidada, análisis largo y respuestas muy precisas",
-  },
-  {
-    id: "isa-claude-flash",
-    name: "IsaBot Claude Flash",
+    id: "claude-haiku",
+    name: "Claude Haiku 5.5",
+    company: "Anthropic",
+    host: "OpenRouter",
+    mascot: "arcilla",
+    mascotName: "Arcilla",
     emoji: "🪶",
-    hint: "Claude rápido y económico",
+    hint: "Claude de verdad, rápido y económico",
+    premium: false,
+    provider: "openrouter",
+    engine: "anthropic/claude-haiku-5.5",
+    vendor: "Claude Haiku 5.5 · Anthropic, vía OpenRouter",
+    use: "Escritura cuidada y respuestas precisas",
+    cost: "muy bajo",
+    dailyLimit: { free: 15, premium: 80 },
+    maxTokens: 1200,
+  },
+  {
+    id: "claude-sonnet",
+    name: "Claude Sonnet 5.5",
+    company: "Anthropic",
+    host: "OpenRouter",
+    mascot: "don-orbita",
+    mascotName: "Don Órbita",
+    emoji: "🦉",
+    hint: "El Claude más capaz de IsaBot",
     premium: true,
     provider: "openrouter",
-    engine: "anthropic/claude-3-haiku",
-    vendor: "Claude 3 Haiku (vía OpenRouter)",
-    use: "Respuestas rápidas con la precisión de Claude",
+    engine: "anthropic/claude-sonnet-5.5",
+    vendor: "Claude Sonnet 5.5 · Anthropic, vía OpenRouter",
+    use: "Ensayos, análisis largos y código difícil",
+    cost: "medio",
+    dailyLimit: { free: 0, premium: 20 },
+    maxTokens: 1500,
   },
   {
     id: "isa-local",
-    name: "IsaBot Local",
+    name: "Qwen 2.5 0.5B",
+    company: "Alibaba (modelo abierto)",
+    host: "Tu dispositivo, sin internet",
+    mascot: "eco",
+    mascotName: "Eco",
     emoji: "📴",
-    hint: "Funciona sin internet, en tu dispositivo",
+    hint: "Funciona sin internet; respuestas cortas",
     premium: false,
     provider: "local",
     engine: "Qwen2.5-0.5B-Instruct (WebLLM)",
-    vendor: "En el dispositivo (sin servidor)",
-    use: "Chatear sin WiFi ni datos: respuestas cortas y 100% privadas",
+    vendor: "Qwen 2.5 0.5B · en tu dispositivo",
+    use: "Chatear sin WiFi ni datos, 100% privado",
+    cost: "gratis",
   },
 ];
 
-
-export const BRAIN_BY_ID: Record<string, BrainDef> = Object.fromEntries(
-  BRAINS.map((b) => [b.id, b]),
-);
+export const BRAIN_BY_ID: Record<string, BrainDef> = Object.fromEntries(BRAINS.map((b) => [b.id, b]));
 
 export const DEFAULT_BRAIN = BRAINS[0]!;
 
-/** Devuelve el cerebro efectivo respetando el plan de la persona. */
+/** IDs de la versión anterior del catálogo → modelo real equivalente. */
+const LEGACY_IDS: Record<string, string> = {
+  "isa-v1": "auto",
+  "isa-flash": "gpt-oss-20b",
+  "isa-pro": "gpt-oss-120b",
+  "isa-creativa": "groq-compound",
+  "isa-spark": "gemini-flash",
+  "isa-genius": "gemini-flash",
+  "isa-maximo": "gpt-oss-120b",
+  "isa-claude": "claude-sonnet",
+  "isa-claude-flash": "claude-haiku",
+};
+
+export function normalizeBrainId(id: unknown): string {
+  if (typeof id !== "string") return DEFAULT_BRAIN.id;
+  if (BRAIN_BY_ID[id]) return id;
+  return LEGACY_IDS[id] ?? DEFAULT_BRAIN.id;
+}
+
+export function brainLabel(id: unknown): string {
+  const b = BRAIN_BY_ID[normalizeBrainId(id)]!;
+  return b.provider === "auto" ? "IsaBot automático" : `${b.name} · ${b.company}`;
+}
+
+/** Devuelve el modelo efectivo respetando el plan de la persona. */
 export function resolveBrainDef(id: unknown, isPremium: boolean): BrainDef {
-  const b = typeof id === "string" ? BRAIN_BY_ID[id] : undefined;
-  if (!b) return DEFAULT_BRAIN;
+  const b = BRAIN_BY_ID[normalizeBrainId(id)]!;
   if (b.premium && !isPremium) return DEFAULT_BRAIN;
   return b;
 }
@@ -167,25 +225,17 @@ export function detectNeed(text: string): Need {
 }
 
 /**
- * Elige el cerebro automáticamente según la necesidad del mensaje.
- * Si la persona eligió un cerebro distinto al de siempre, se respeta su elección.
+ * Modo automático: elige SOLO entre modelos gratuitos, para que no cueste.
+ * Si la persona eligió un modelo concreto, se respeta su elección.
  */
 export function autoBrainFor(text: string, chosenId: unknown, isPremium: boolean): BrainDef {
-  const chosen = typeof chosenId === "string" ? BRAIN_BY_ID[chosenId] : undefined;
-  const isAuto = !chosen || chosen.id === DEFAULT_BRAIN.id || chosenId === "auto";
-  if (!isAuto) return resolveBrainDef(chosenId, isPremium);
-
+  const chosen = resolveBrainDef(chosenId, isPremium);
+  if (chosen.provider !== "auto") return chosen;
   const need = detectNeed(text);
   const pick =
-    need === "code"
-      ? "isa-pro"
-      : need === "live"
-        ? "isa-creativa"
-        : need === "deep"
-          ? "isa-genius"
-          : need === "fast"
-            ? "isa-flash"
-            : DEFAULT_BRAIN.id;
-  return resolveBrainDef(pick, isPremium);
+    need === "code" ? "gpt-oss-120b"
+      : need === "live" && isPremium ? "groq-compound"
+        : need === "fast" ? "gpt-oss-20b"
+          : "gemini-flash";
+  return BRAIN_BY_ID[pick]!;
 }
-

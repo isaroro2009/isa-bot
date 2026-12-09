@@ -9,7 +9,9 @@ import { useQueryClient as useHavenQC } from "@tanstack/react-query";
 import { toast as havenToast } from "sonner";
 import { rewardTask } from "@/lib/haven.functions";
 import { supabase } from "@/integrations/supabase/client";
-import { BRAINS } from "@/lib/brains";
+import { BRAINS, brainLabel, normalizeBrainId } from "@/lib/brains";
+import { MODEL_MASCOTS } from "@/lib/model-mascots";
+import { ModelAvatar, ModelBadge, ModelPicker } from "@/components/ModelPicker";
 
 import { getMyProfile, acknowledgePremiumGift } from "@/lib/profile.functions";
 import { sendWelcomeEmail } from "@/lib/welcome.functions";
@@ -37,7 +39,6 @@ import { ShareCardButton } from "@/components/ShareCard";
 import { PrivacyPolicyModal } from "@/components/PrivacyPolicyModal";
 import { heartbeat } from "@/lib/presence.functions";
 
-import { ISABOT_MODEL_LABEL } from "@/lib/branding";
 import { useLocalBrain, LOCAL_MODEL_SIZE_MB } from "@/lib/useLocalBrain";
 import { loadQueue, saveQueue, clearQueue, offlineAnswer, type QueuedMessage } from "@/lib/offline-mode";
 import { IbcProvider, useIbc } from "@/components/ibc/useIbc";
@@ -170,6 +171,8 @@ type Message = {
   imageUrl?: string; // adjunto del usuario (foto)
   action?: ChatAction; // tarjeta de confirmación (recordatorio / correo)
   thread?: Message[]; // 🧵 hilo relacionado que hereda el contexto hasta este mensaje
+  model?: string; // modelo de IA que escribió la respuesta
+  modelNotice?: string; // aviso si respondió un modelo distinto al elegido
 };
 
 
@@ -1074,7 +1077,7 @@ function IsaBot() {
     design: "🖼️ Design",
     pdfs: "📚 PDFs",
     planDay: "🚀 Plan my day",
-    modelTitle: "IsaBot native model",
+    modelTitle: "AI model in use",
     askPlaceholder: "Ask IsaBot...",
     recording: "🎙️ Recording... release to send",
   } : {
@@ -1092,7 +1095,7 @@ function IsaBot() {
     design: "🖼️ Diseño",
     pdfs: "📚 PDFs",
     planDay: "🚀 Planear mi día",
-    modelTitle: "Modelo propio de IsaBot",
+    modelTitle: "Modelo de IA en uso",
     askPlaceholder: "Pregúntale a IsaBot...",
     recording: "🎙️ Grabando... suelta para enviar",
   };
@@ -1117,7 +1120,7 @@ function IsaBot() {
   const [personality, setPersonality] = useState<Personality>("kawaii");
   const [customPersonality, setCustomPersonality] = useState<string>("");
   // 🧠 Cerebro de IsaBot elegido por la persona
-  const [brain, setBrain] = useState<BrainId>("isa-v1");
+  const [brain, setBrain] = useState<BrainId>("auto");
   // 📴 Modo sin señal + cerebro local (funciona sin WiFi ni datos)
   const localBrain = useLocalBrain();
   const [online, setOnline] = useState(true);
@@ -1513,7 +1516,7 @@ function IsaBot() {
       const savedNotes = JSON.parse(localStorage.getItem("isabot_notes") || "[]") as Note[];
       const savedCustomPers = localStorage.getItem("isabot_personality_custom") || "";
       const savedBrain = localStorage.getItem("isabot_brain") as BrainId | null;
-      if (savedBrain && BRAINS.some((b) => b.id === savedBrain)) setBrain(savedBrain);
+      if (savedBrain) setBrain(normalizeBrainId(savedBrain));
       setPersonality(savedPers);
       setCustomPersonality(savedCustomPers);
       setNotes(savedNotes);
@@ -1755,7 +1758,7 @@ ${rows}
       const res = await chatFetch({ mensaje: text, personalidad: personality, modelo: brain, personalidadCustom: personality === "custom" ? customPersonality : undefined, historial: history } as Record<string, unknown>);
       const data = await res.json();
       const botText = data.response || data.respuesta || data.text || "No obtuve respuesta 💕";
-      updateThread(idx, (t) => [...t.filter((m) => !m.thinking), { sender: "bot", text: botText }]);
+      updateThread(idx, (t) => [...t.filter((m) => !m.thinking), { sender: "bot", text: botText, model: typeof data.modelo === "string" ? data.modelo : undefined }]);
     } catch {
       updateThread(idx, (t) => [...t.filter((m) => !m.thinking), { sender: "bot", text: "Kyaa~ error de conexión 💔", error: true }]);
     } finally {
@@ -1866,6 +1869,7 @@ ${rows}
           {
             sender: "bot",
             text: answer || "No se me ocurrió nada 💔 ¿me lo preguntas de otra forma?",
+            model: "isa-local",
           },
         ]);
       } catch (e) {
@@ -2036,7 +2040,9 @@ ${rows}
       void refreshCredits();
       updateCurrentChat((msgs) => {
         const cleaned = msgs.filter((m) => !m.thinking);
-        if (data.tipo === "imagen") return [...cleaned, { sender: "bot", text: data.respuesta, type: "imagen" }];
+        const model: string | undefined = typeof data.modelo === "string" ? data.modelo : undefined;
+        const modelNotice: string | undefined = typeof data.modeloAviso === "string" ? data.modeloAviso : undefined;
+        if (data.tipo === "imagen") return [...cleaned, { sender: "bot", text: data.respuesta, type: "imagen", model }];
         const botText: string = data.response || data.respuesta || data.text || "No obtuve respuesta 💕";
         // 📤 IsaBot decidió enviar un correo: convertimos su orden en la tarjeta de envío real.
         const mailLine = botText.match(/ENVIAR_CORREO\|([^|\s]+@[^|\s]+)\|([^|\n]+)\|([^\n]+)/);
@@ -2047,6 +2053,8 @@ ${rows}
             {
               sender: "bot",
               text: rest || "¡Listo! Aquí está tu correo 💌 Pulsa enviar y sale ya mismo desde mi correo:",
+              model,
+              modelNotice,
               action: {
                 kind: "email",
                 to: mailLine[1].trim(),
@@ -2056,7 +2064,7 @@ ${rows}
             },
           ];
         }
-        return [...cleaned, { sender: "bot", text: botText }];
+        return [...cleaned, { sender: "bot", text: botText, model, modelNotice, error: data.error === true ? true : undefined }];
       });
     } catch (error) {
       console.error("Error de conexión:", error);
@@ -2555,7 +2563,7 @@ ${rows}
 
       {customVibeEditor}
 
-      <label>🧠 Cerebro de IA:</label>
+      <label>Modelo de IA:</label>
       <div className="brain-grid">
         {BRAINS.map((b) => {
           const locked = b.premium && !isPremium;
@@ -2567,8 +2575,8 @@ ${rows}
               onClick={() => pickBrain(b.id)}
               title={locked ? "Requiere Premium" : b.hint}
             >
-              <span className="brain-emoji">{locked ? "🔒" : b.emoji}</span>
-              <span className="brain-name">{b.name}</span>
+              <img className="brain-mascot" src={MODEL_MASCOTS[b.mascot]} alt="" width={40} height={40} />
+              <span className="brain-name">{locked ? "🔒 " : ""}{b.name}</span>
               <small>{b.hint}</small>
             </button>
           );
@@ -2667,16 +2675,10 @@ ${rows}
           })}
         </select>
       </label>
-      <label className="chat-tool-field">
-        <span>🧠 Cerebro IA</span>
-        <select value={brain} onChange={(e) => pickBrain(e.target.value)}>
-          {BRAINS.map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.premium && !isPremium ? "🔒" : b.emoji} {b.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="chat-tool-field">
+        <span>Modelo de IA</span>
+        <ModelPicker value={brain} onChange={pickBrain} isPremium={isPremium} />
+      </div>
       <label className="chat-tool-field chat-theme-field">
         <span>🎨 Tema</span>
         <select value={interfaceTheme} onChange={(e) => void pickInterfaceTheme(e.target.value)}>
@@ -2883,7 +2885,7 @@ ${rows}
           <Button type="button" variant="ghost" className="isa-chat-nav" aria-label="Abrir navegador interno" aria-expanded={browserOpen} title="Navegador interno" onClick={() => setBrowserOpen((open) => !open)}>
             <Search size={16} /> Navegador
           </Button>
-          <span className="motor-badge" title={homeCopy.modelTitle}>⚙️ {ISABOT_MODEL_LABEL}</span>
+          <span className="motor-badge" title={homeCopy.modelTitle}>{brainLabel(brain)}</span>
           <LanguageToggle compact lang={lang} onChange={setLang} />
           <IbcHud />
           <Popover>
@@ -3016,7 +3018,7 @@ ${rows}
             const cls = `bot ${m.thinking ? "thinking" : ""} ${m.error ? "error" : ""}`;
             return (
               <div key={i} className="bot-row">
-                <div className="bot-avatar"><KawaiiRobot /></div>
+                <div className="bot-avatar">{m.model && !m.thinking ? <ModelAvatar id={m.model} /> : <KawaiiRobot />}</div>
                 <div className={cls}>
                   {m.type === "imagen" ? (
                     <>
@@ -3027,6 +3029,7 @@ ${rows}
                     <>
                       <BotBubbleBody text={m.text} />
                       {m.action && <ChatActionCardView action={m.action} />}
+                      {!m.thinking && <ModelBadge id={m.model} notice={m.modelNotice} />}
 
                       {!m.thinking && <ThreadChip count={m.thread?.length ?? 0} onOpen={() => setThreadIdx(i)} />}
                     </>
@@ -3076,6 +3079,7 @@ ${rows}
           <span>📁 {workspace.project ? `${workspace.project.emoji} ${workspace.project.name}` : "Sin proyecto"}</span>
           <button type="button" onClick={() => { if (!needAuth()) setProjectsOpen(true); }}>Seleccionar proyecto</button>
           <span className="cw-skill-count">⚡ {workspace.skills.filter((x) => x.enabled).length} skills</span>
+          <ModelPicker value={brain} onChange={pickBrain} isPremium={isPremium} />
         </div>
         <div className="quick-actions" role="toolbar" aria-label="Acciones rápidas">
           <Button variant="outline" onClick={() => window.open("/videos", "isavideo", "noopener")} title="Abrir IsaVideo en una ventana aparte"><span aria-hidden="true">🎬</span>IsaVideo</Button>
