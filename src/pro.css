@@ -65,3 +65,37 @@
   .pro-tr .pro-row-label { grid-column: 1 / -1; }
   .pro-th span:first-child { display: none; }
 }
+
+/* Empresas (/empresas) reutiliza el estilo de /pro */
+.biz-nav { display: flex; align-items: center; gap: 16px; }
+.pro .biz-nav-cta { height: 38px; font-size: 14px; }
+.biz-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.biz-first { padding-top: 0; }
+.biz-benefits { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--haven-line); }
+.biz-benefits li { display: grid; align-content: start; gap: 8px; padding: 24px 20px 8px 0; }
+.biz-benefits li + li { padding-left: 20px; border-left: 1px solid var(--haven-line); }
+.biz-num { font-family: var(--font-display); color: var(--haven-gold); font-size: 15px; }
+.biz-benefits strong { font-family: var(--font-display); font-weight: 500; font-size: 21px; }
+.biz-benefits p { margin: 0; color: var(--haven-muted); font-size: 15px; line-height: 1.5; }
+.biz-plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.biz-plans .pro-price { font-size: clamp(30px, 3vw, 38px); }
+.biz-contact { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(24px, 5vw, 64px); padding: clamp(24px, 4vw, 44px); border: 1px solid var(--haven-line); border-radius: 12px; background: var(--haven-surface); }
+.biz-contact h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(28px, 3.6vw, 42px); letter-spacing: -.02em; }
+.biz-contact-text { margin: 12px 0 0; color: var(--haven-muted); line-height: 1.6; }
+.biz-form { display: grid; gap: 10px; }
+.biz-form :is(input, select, textarea) { width: 100%; padding: 11px 13px; border: 1px solid var(--haven-line); border-radius: 8px; background: var(--haven-night); color: var(--haven-text); font: inherit; font-size: 15px; }
+.biz-form :is(input, select, textarea):focus { outline: none; border-color: color-mix(in oklab, var(--haven-purple) 60%, var(--haven-line)); }
+.biz-form textarea { resize: vertical; }
+.biz-error { margin: 0; color: var(--destructive); font-size: 14px; }
+.biz-ok { align-self: center; padding: 20px; border-left: 3px solid var(--haven-purple); background: var(--haven-night-soft); border-radius: 0 8px 8px 0; }
+.biz-ok p { margin: 4px 0 0; color: var(--haven-muted); }
+@media (max-width: 960px) {
+  .biz-benefits, .biz-plans { grid-template-columns: 1fr 1fr; }
+  .biz-benefits li:nth-child(3) { padding-left: 0; border-left: 0; }
+  .biz-contact { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .biz-benefits, .biz-plans { grid-template-columns: 1fr; }
+  .biz-benefits li + li { padding-left: 0; border-left: 0; border-top: 1px solid var(--haven-line); }
+  .biz-nav .pro-link { display: none; }
+}

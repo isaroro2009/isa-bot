@@ -52,3 +52,21 @@ button.on{background:var(--accent);color:var(--accent-foreground)}
 .vg-card{border:1px solid var(--border);background:var(--card);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px}
 .vg-card video{width:100%;border-radius:10px;background:var(--muted);max-height:420px}
 .vg-card p{font-size:14px;color:var(--muted-foreground)}
+
+/* ── IsaroroStudio: estilo editorial (sobrescribe lo anterior) ── */
+.ag-page { background: var(--haven-night); color: var(--haven-text); font-family: var(--font-sans); padding: 28px clamp(16px, 4vw, 48px) 64px; }
+.ag-hero { text-align: left; max-width: 1180px; margin: 12px auto 24px; padding-bottom: 22px; border-bottom: 1px solid var(--haven-line); }
+.ag-hero h1 { font-family: var(--font-display); font-weight: 400; letter-spacing: -.02em; }
+.ag-hero p { font-size: 17px; }
+.ag-cta { border-radius: 8px !important; }
+.ag-filters { justify-content: flex-start; max-width: 1180px; margin: 0 auto 22px; }
+.ag-filters button { border-radius: 6px !important; }
+.ag-grid { max-width: 1180px; margin: 0 auto; }
+.ag-card { border-radius: 12px; border-color: var(--haven-line); background: var(--haven-surface); }
+.ag-actions button, .ag-actions a { border-radius: 6px !important; }
+.ev-page { font-family: var(--font-sans); }
+.ev-page h1 { font-family: var(--font-display); font-weight: 400; letter-spacing: -.02em; }
+.ev-card { border-radius: 12px; border-color: var(--haven-line); background: var(--haven-surface); }
+.ev-card h2 { font-family: var(--font-display); font-weight: 400; }
+.ev-tracks > div { border-radius: 10px; border-color: var(--haven-line); }
+.ev-badge { background: var(--haven-night-soft); color: var(--haven-text); border: 1px solid var(--haven-line); }

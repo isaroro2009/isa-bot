@@ -54,3 +54,27 @@
 .tools-emoji { font-size: 32px; } .tools-cat { font-size: 12px; color: #ff9bd0; }
 .tools-badge { position: absolute; top: 12px; right: 12px; font-size: 11px; background: #f5c24c; color: #2a1a00; padding: 3px 8px; border-radius: 99px; font-weight: 700; }
 .tools-partner { margin-top: 40px; text-align: center; padding: 28px; border-radius: 22px; border: 1px dashed #ff6fb5; background: #ff6fb510; }
+
+/* ── IsaroroStudio: estilo editorial (sobrescribe lo anterior) ── */
+.proj-back { color: var(--haven-muted) !important; }
+.proj-back:hover { color: var(--haven-text) !important; }
+.proj-new { background: var(--haven-purple) !important; color: var(--haven-surface) !important; border-radius: 8px !important; font-weight: 600 !important; box-shadow: none !important; }
+.proj-new:hover:not(:disabled) { background: var(--haven-purple-deep) !important; }
+.proj-ghost { background: transparent !important; border: 1px solid var(--haven-line) !important; color: var(--haven-text) !important; border-radius: 8px !important; }
+.tools-page { background: var(--haven-night) !important; color: var(--haven-text) !important; font-family: var(--font-sans); padding: 20px clamp(16px, 4vw, 40px) 64px !important; }
+.tools-hero { text-align: left !important; margin: 32px 0 28px !important; padding-bottom: 24px; border-bottom: 1px solid var(--haven-line); }
+.tools-hero h1 { font-family: var(--font-display); font-weight: 400; letter-spacing: -.02em; }
+.tools-hero p { color: var(--haven-muted); font-size: 17px; }
+.tools-eyebrow { color: var(--haven-gold) !important; letter-spacing: .08em !important; font-weight: 600; font-size: 13px !important; }
+.tools-chips { justify-content: flex-start !important; }
+.tools-chips button { background: var(--haven-surface) !important; border: 1px solid var(--haven-line) !important; border-radius: 6px !important; color: var(--haven-text) !important; }
+.tools-chips button.on { background: var(--haven-purple) !important; border-color: var(--haven-purple) !important; color: var(--haven-surface) !important; }
+.tools-card { background: var(--haven-surface) !important; border: 1px solid var(--haven-line) !important; border-radius: 12px !important; color: var(--haven-text) !important; }
+.tools-card:hover { border-color: var(--haven-muted) !important; }
+.tools-card.sponsored { border-color: var(--haven-gold) !important; background: var(--haven-surface) !important; }
+.tools-card p { color: var(--haven-muted) !important; }
+.tools-cat { color: var(--haven-gold) !important; }
+.tools-badge { background: var(--haven-gold) !important; color: var(--haven-surface) !important; }
+.tools-empty { margin: 8px 0 0; color: var(--haven-muted); font-size: 16px; }
+.tools-partner { text-align: left !important; border: 1px solid var(--haven-line) !important; background: var(--haven-surface) !important; border-radius: 12px !important; }
+.tools-partner h2, .tools-partner h3 { font-family: var(--font-display); font-weight: 400; }

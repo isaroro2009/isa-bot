@@ -27,8 +27,9 @@ function ToolsPage() {
   return <main className="tools-page">
     <div className="tools-wrap">
       <Link to="/" className="proj-back">← IsaHaven</Link>
-      <header className="tools-hero"><span className="tools-eyebrow">ELEGIDAS POR ISABOT</span><h1>Herramientas Recomendadas</h1><p>Lo que de verdad usamos para estudiar, crear y emprender.</p></header>
+      <header className="tools-hero"><span className="tools-eyebrow">Elegidas por Isabella</span><h1>Herramientas Recomendadas</h1><p>Lo que de verdad usamos para estudiar, crear y emprender.</p></header>
       <div className="tools-chips">{cats.map((c) => <button key={c} className={c === cat ? "on" : ""} onClick={() => setCat(c)}>{c}</button>)}</div>
+      {tools.length === 0 && <p className="tools-empty">Muy pronto compartiré aquí las herramientas que uso para estudiar, crear y emprender.</p>}
       <div className="tools-grid">
         {shown.map((t) => <a key={t.id} href={t.url} target="_blank" rel={t.sponsored ? "sponsored noopener noreferrer" : "noopener noreferrer"} className={`tools-card ${t.sponsored ? "sponsored" : ""}`}>
           {t.sponsored && <span className="tools-badge">⭐ Aliado destacado</span>}
@@ -36,7 +37,7 @@ function ToolsPage() {
         </a>)}
       </div>
       <section className="tools-partner">
-        <h2>🚀 ¿Tienes una marca o herramienta?</h2>
+        <h2>¿Tienes una marca o herramienta?</h2>
         <p>Aparece frente a la comunidad de IsaHaven: listado destacado, menciones de IsaBot en redes y colaboraciones de contenido.</p>
         <button className="proj-new" onClick={() => setApplying(true)}>Quiero colaborar con IsaHaven</button>
       </section>

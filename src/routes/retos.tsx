@@ -30,12 +30,12 @@ const WEEKS = [
 function Retos() {
   return (
     <main className="ev-page">
-      <h1 className="text-3xl font-bold">🏆 Retos IsaHaven</h1>
+      <h1 className="text-4xl">Retos IsaHaven</h1>
       <p className="mt-2 text-muted-foreground">Crea con IsaBot, forma equipo con el botón 🤝 Colaborar y publica en la galería. La comunidad vota con ❤️.</p>
 
       <section className="ev-card">
         <span className="ev-badge">Noviembre · 5 días</span>
-        <h2 className="mt-2">⚡ Hackathon IsaHaven</h2>
+        <h2 className="mt-2">Hackathon IsaHaven</h2>
         <p className="mt-1">Del 18 al 22 de noviembre. Elige una o varias pistas:</p>
         <div className="ev-tracks">{TRACKS.map((t) => <div key={t.title}><strong>{t.emoji} {t.title}</strong><p className="mt-1 text-sm">{t.text}</p><Link to={t.to} className="mt-2 inline-block text-sm underline">Empezar →</Link></div>)}</div>
         <ol className="mt-4 list-decimal space-y-1 pl-5 text-sm">
@@ -47,7 +47,7 @@ function Retos() {
 
       <section className="ev-card">
         <span className="ev-badge">Diciembre · 1 mes</span>
-        <h2 className="mt-2">🎄 Reto Navideño Galáctico</h2>
+        <h2 className="mt-2">Reto Navideño Galáctico</h2>
         <p className="mt-1">Del 1 al 31 de diciembre, un tema nuevo cada semana:</p>
         <div className="ev-tracks">{WEEKS.map((w) => <div key={w.n}><strong>Semana {w.n}: {w.title}</strong><p className="mt-1 text-sm">{w.text}</p></div>)}</div>
       </section>

@@ -47,7 +47,7 @@ function Gallery() {
 
   return (
     <main className="ag-page">
-      <header className="ag-hero"><h1>🚀 Galería de apps</h1><p>Mini-apps creadas con IsaBot por la comunidad. Pruébalas y vota tu favorita.</p>
+      <header className="ag-hero"><h1>Galería de apps</h1><p>Mini-apps creadas con IsaBot por la comunidad. Pruébalas y vota tu favorita.</p>
         <Link to="/constructor" className="ab-pub ag-cta">Crear mi app con IsaBot</Link></header>
       <div className="ag-filters">
         <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}><option value="votes">Más votadas</option><option value="published_at">Recientes</option></select>
