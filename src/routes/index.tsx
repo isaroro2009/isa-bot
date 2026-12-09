@@ -10,6 +10,7 @@ import { toast as havenToast } from "sonner";
 import { rewardTask } from "@/lib/haven.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { BRAINS, brainLabel, normalizeBrainId } from "@/lib/brains";
+import { PRO_CHECKOUT_LINKS, PRO_PRICES } from "@/lib/ibc";
 import { MODEL_MASCOTS } from "@/lib/model-mascots";
 import { ModelAvatar, ModelBadge, ModelPicker } from "@/components/ModelPicker";
 
@@ -2358,10 +2359,7 @@ ${rows}
 
   // ─── Premium gating
   // Enlaces oficiales de Wompi con monto fijo por plan.
-  const wompiLinks = {
-    monthly: "https://checkout.wompi.co/l/FFCJ5F",
-    yearly: "https://checkout.wompi.co/l/s5wik3",
-  } as const;
+  const wompiLinks = PRO_CHECKOUT_LINKS;
 
   function tryOpenPremium(key: PanelKey) {
     if (needAuth()) return;
@@ -2945,6 +2943,8 @@ ${rows}
           <main className="haven-stream-dashboard haven-landing-main">
             <HavenLanding
               mascotUrl={isabotMascot.url}
+              signedIn={!!authUser}
+              isPremium={isPremium}
               actions={
                 <nav aria-label="Accesos de cuenta" className="hl-actions-nav">
                   <Button variant="ghost" size="icon" className="haven-header-icon" title="Mis chats" aria-label="Mis chats" onClick={() => { if (needAuth()) return; setSidebarOpen(true); }}>
@@ -3855,33 +3855,31 @@ ${rows}
       {/* Panel: Suscripción */}
       {panel === "subscribe" && (
         <div className="modal-overlay" onClick={() => setPanel(null)}>
-          <div className="subscribe-card" onClick={(e) => e.stopPropagation()}>
-            <button className="close-btn" onClick={() => setPanel(null)}>✕</button>
-            <div className="subscribe-header">
-              <div className="crown">👑</div>
-              <h2>IsaRoRo Studio Premium</h2>
-              <p>Desbloquea todo el poder kawaii ✨</p>
-            </div>
-            <ul className="feature-list">
-              <li>✏️ Outlines para Procreate ilimitados</li>
-              <li>🐣 Mascota Virtual evolutiva</li>
-              <li>⏱️ Temporizador Pomodoro 25/5</li>
-              <li>💕 Soporte prioritario kawaii</li>
+          <div className="settings-card sub2" role="dialog" aria-modal="true" aria-labelledby="sub2-title" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="sub2-close" onClick={() => setPanel(null)} aria-label="Cerrar">✕</button>
+            <p className="sub2-eyebrow">Plan Pro</p>
+            <h2 id="sub2-title">Más IsaBot, sin contar monedas</h2>
+            <ul className="sub2-list">
+              <li><strong>Claude Sonnet 5.5</strong> y búsqueda web con Groq Compound</li>
+              <li><strong>80 mensajes al día</strong> con Claude Haiku 5.5 (gratis: 15)</li>
+              <li><strong>Mensajes básicos sin gastar monedas</strong> IBC</li>
+              <li>Pomodoro, Outlines para Procreate y las <strong>15 personalidades</strong></li>
+              <li>Herramientas PRO con monedas a <strong>precio normal</strong>, no al doble</li>
             </ul>
-            <div className="plans">
-              <button className="plan monthly" onClick={() => startCheckout("monthly")}>
-                <div className="plan-name">Mensual</div>
-                <div className="plan-price">$4.99<span>/mes</span></div>
-                <div className="plan-tag">Cancela cuando quieras</div>
+            <div className="sub2-plans">
+              <button type="button" className="sub2-plan" onClick={() => startCheckout("monthly")}>
+                <span className="sub2-name">Mensual</span>
+                <span className="sub2-price">{PRO_PRICES.monthly.label}</span>
+                <span className="sub2-per">{PRO_PRICES.monthly.per} · {PRO_PRICES.monthly.note}</span>
               </button>
-              <button className="plan yearly" onClick={() => startCheckout("yearly")}>
-                <div className="plan-badge">🌸 Más popular</div>
-                <div className="plan-name">Anual</div>
-                <div className="plan-price">$39.99<span>/año</span></div>
-                <div className="plan-tag">Ahorra 33% 💖</div>
+              <button type="button" className="sub2-plan featured" onClick={() => startCheckout("yearly")}>
+                <span className="sub2-badge">Ahorras 33%</span>
+                <span className="sub2-name">Anual</span>
+                <span className="sub2-price">{PRO_PRICES.yearly.label}</span>
+                <span className="sub2-per">{PRO_PRICES.yearly.per} · {PRO_PRICES.yearly.note}</span>
               </button>
             </div>
-            <p className="subscribe-foot">Hecho con 💕 por IsaRoRo Studio</p>
+            <p className="sub2-foot">Pago seguro con Wompi, sin cobros automáticos. Paga con el mismo correo de tu cuenta para activar Pro. <a href="/pro">Ver comparación completa</a></p>
           </div>
         </div>
       )}

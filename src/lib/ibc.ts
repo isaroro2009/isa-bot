@@ -29,12 +29,12 @@ export function effectiveCost(key: IbcActionKey, isPro: boolean): number {
 export const PRO_PLAN = {
   usd: "$4.99 USD",
   cop: "$20.000 COP",
+  // Solo beneficios que el código entrega de verdad.
   perks: [
-    "Texto básico ilimitado (0 IBC)",
-    "+300 IBC de bonus cada mes",
-    "Acceso prioritario a modelos avanzados",
-    "Herramientas PRO exclusivas sin recargo",
-    "Soporte prioritario de IsaBot 💜",
+    "Mensajes básicos sin gastar monedas (0 IBC)",
+    "Claude Sonnet 5.5 y búsqueda web con Groq Compound",
+    "80 mensajes al día con Claude Haiku 5.5",
+    "Herramientas PRO sin recargo y las 15 personalidades",
   ],
 };
 
@@ -54,3 +54,14 @@ export const COIN_PACKS: CoinPack[] = [
   { id: "pro", name: "Pro Pack", coins: 150, bonus: 20, usd: "$5.00 USD", cop: "$20.000 COP", emoji: "💎", highlight: true },
   { id: "mega", name: "Mega Pack", coins: 500, bonus: 100, usd: "$12.00 USD", cop: "$48.000 COP", emoji: "🌟" },
 ];
+
+/** Enlaces oficiales de pago de Wompi (monto fijo por plan). No cambiar sin revisar el monto en Wompi. */
+export const PRO_CHECKOUT_LINKS = {
+  monthly: "https://checkout.wompi.co/l/FFCJ5F",
+  yearly: "https://checkout.wompi.co/l/s5wik3",
+} as const;
+
+export const PRO_PRICES = {
+  monthly: { label: "$4.99 USD", per: "al mes", note: "Aprox. $20.000 COP" },
+  yearly: { label: "$39.99 USD", per: "al año", note: "Equivale a $3.33 USD al mes" },
+} as const;

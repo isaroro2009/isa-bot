@@ -203,3 +203,15 @@
 /* Integración con el resto de la app */
 .haven-landing-main { padding: 0 !important; }
 body.haven-home .floating-isabot { display: none !important; }
+
+/* Registro y Plan Pro en la portada */
+.hl .hl-cta-lg { height: 48px; padding: 0 22px; font-size: 16px; }
+.hl .hl-cta svg, .hl .hl-cta-lg svg { width: 18px; height: 18px; }
+.hl-free-note { margin: 14px 0 0; font-size: 14px; color: var(--hl-muted); }
+.hl-pro { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(24px, 5vw, 64px); align-items: center; padding: clamp(28px, 5vw, 56px); border-radius: 12px; border: 1px solid var(--hl-accent); background: var(--hl-card); box-shadow: 0 0 0 1px var(--hl-accent); }
+.hl-pro h2 { font-size: clamp(32px, 4.4vw, 52px); }
+.hl-pro-price { margin: 14px 0 0; font-size: 16px; color: var(--hl-muted); }
+.hl-pro-list { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 10px; }
+.hl-pro-list li { position: relative; padding-left: 22px; font-size: 16px; }
+.hl-pro-list li::before { content: ""; position: absolute; left: 2px; top: .55em; width: 8px; height: 8px; border-radius: 2px; background: var(--hl-accent); }
+@media (max-width: 860px) { .hl-pro { grid-template-columns: 1fr; } }

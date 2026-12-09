@@ -23,6 +23,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RetosRouteImport } from './routes/retos'
 import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as VideosRouteImport } from './routes/videos'
+import { Route as ProRouteImport } from './routes/pro'
 import { Route as AuthenticatedAcademyRouteImport } from './routes/_authenticated/academy'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedBienvenidaRouteImport } from './routes/_authenticated/bienvenida'
@@ -139,6 +140,11 @@ const TerminosRoute = TerminosRouteImport.update({
 const VideosRoute = VideosRouteImport.update({
   id: '/videos',
   path: '/videos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProRoute = ProRouteImport.update({
+  id: '/pro',
+  path: '/pro',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAcademyRoute = AuthenticatedAcademyRouteImport.update({
@@ -414,6 +420,7 @@ export interface FileRoutesByFullPath {
   '/retos': typeof RetosRoute
   '/terminos': typeof TerminosRoute
   '/videos': typeof VideosRoute
+  '/pro': typeof ProRoute
   '/academy': typeof AuthenticatedAcademyRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/bienvenida': typeof AuthenticatedBienvenidaRoute
@@ -477,6 +484,7 @@ export interface FileRoutesByTo {
   '/retos': typeof RetosRoute
   '/terminos': typeof TerminosRoute
   '/videos': typeof VideosRoute
+  '/pro': typeof ProRoute
   '/academy': typeof AuthenticatedAcademyRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/bienvenida': typeof AuthenticatedBienvenidaRoute
@@ -541,6 +549,7 @@ export interface FileRoutesById {
   '/retos': typeof RetosRoute
   '/terminos': typeof TerminosRoute
   '/videos': typeof VideosRoute
+  '/pro': typeof ProRoute
   '/_authenticated/academy': typeof AuthenticatedAcademyRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/bienvenida': typeof AuthenticatedBienvenidaRoute
@@ -606,6 +615,7 @@ export interface FileRouteTypes {
     | '/retos'
     | '/terminos'
     | '/videos'
+    | '/pro'
     | '/academy'
     | '/admin'
     | '/bienvenida'
@@ -669,6 +679,7 @@ export interface FileRouteTypes {
     | '/retos'
     | '/terminos'
     | '/videos'
+    | '/pro'
     | '/academy'
     | '/admin'
     | '/bienvenida'
@@ -732,6 +743,7 @@ export interface FileRouteTypes {
     | '/retos'
     | '/terminos'
     | '/videos'
+    | '/pro'
     | '/_authenticated/academy'
     | '/_authenticated/admin'
     | '/_authenticated/bienvenida'
@@ -797,6 +809,7 @@ export interface RootRouteChildren {
   RetosRoute: typeof RetosRoute
   TerminosRoute: typeof TerminosRoute
   VideosRoute: typeof VideosRoute
+  ProRoute: typeof ProRoute
   ApiAgentRoute: typeof ApiAgentRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiEditorialChatRoute: typeof ApiEditorialChatRoute
@@ -922,6 +935,13 @@ declare module '@tanstack/react-router' {
       path: '/videos'
       fullPath: '/videos'
       preLoaderRoute: typeof VideosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pro': {
+      id: '/pro'
+      path: '/pro'
+      fullPath: '/pro'
+      preLoaderRoute: typeof ProRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/academy': {
@@ -1347,6 +1367,7 @@ const rootRouteChildren: RootRouteChildren = {
   RetosRoute: RetosRoute,
   TerminosRoute: TerminosRoute,
   VideosRoute: VideosRoute,
+  ProRoute: ProRoute,
   ApiAgentRoute: ApiAgentRoute,
   ApiChatRoute: ApiChatRoute,
   ApiEditorialChatRoute: ApiEditorialChatRoute,

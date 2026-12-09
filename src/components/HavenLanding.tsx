@@ -35,12 +35,23 @@ type Props = {
   rows: LandingRow[];
   extra?: ReactNode;
   actions?: ReactNode;
+  signedIn?: boolean;
+  isPremium?: boolean;
 };
 
 const COPY = {
   es: {
     talk: "Hablar con IsaBot",
     plan: "Planear mi día",
+    plans: "Planes",
+    signup: "Crear cuenta gratis",
+    talkFirst: "Primero quiero ver cómo funciona",
+    freeNote: "Gratis para empezar. No necesitas tarjeta.",
+    proEyebrow: "Plan Pro",
+    proTitle: "Más IsaBot, sin contar monedas",
+    proPrice: "Desde $3.33 USD al mes con el plan anual",
+    proPerks: ["Claude Sonnet 5.5 y búsqueda web", "80 mensajes al día con Claude Haiku 5.5", "Mensajes básicos sin gastar monedas", "Todas las herramientas y personalidades"],
+    proCta: "Ver planes",
     portfolio: "Portafolio",
     byline: "Hecho por Isabella Rodríguez Roque",
     h1a: "Un lugar ",
@@ -86,6 +97,15 @@ const COPY = {
   en: {
     talk: "Talk to IsaBot",
     plan: "Plan my day",
+    plans: "Pricing",
+    signup: "Create a free account",
+    talkFirst: "Show me how it works first",
+    freeNote: "Free to start. No card needed.",
+    proEyebrow: "Pro plan",
+    proTitle: "More IsaBot, no coin counting",
+    proPrice: "From $3.33 USD a month on the yearly plan",
+    proPerks: ["Claude Sonnet 5.5 and web search", "80 messages a day with Claude Haiku 5.5", "Basic messages without spending coins", "Every tool and personality"],
+    proCta: "See plans",
     portfolio: "Portfolio",
     byline: "Made by Isabella Rodríguez Roque",
     h1a: "A ",
@@ -133,7 +153,7 @@ const COPY = {
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 const pad = (n: number) => String(n).padStart(2, "0");
 
-export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], extra, actions }: Props) {
+export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], extra, actions, signedIn = false, isPremium = false }: Props) {
   const { lang } = useI18n();
   const c = COPY[lang];
   const en = lang === "en";
@@ -148,6 +168,7 @@ export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], ex
         </button>
         <div className="hl-nav-right">
           {actions}
+          {!isPremium && <Button asChild variant="ghost" className="hl-ghost hl-nav-link"><Link to="/pro">{c.plans}</Link></Button>}
           <Button asChild variant="ghost" className="hl-ghost hl-nav-link"><Link to="/portafolio">{c.portfolio}</Link></Button>
           <Button className="hl-cta" onClick={onTalk}><MessageCircle /> <span className="hl-cta-label">{c.talk}</span></Button>
         </div>
@@ -159,9 +180,19 @@ export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], ex
           <h1>{c.h1a}<em>{c.h1em}</em>{c.h1b}</h1>
           <p className="hl-lead">{c.lead}</p>
           <div className="hl-actions">
-            <Button data-htour="chat" className="hl-cta" onClick={onTalk}><MessageCircle /> {c.talk}</Button>
-            <Button variant="ghost" className="hl-text-btn" onClick={onPlan}>{c.plan} <ArrowRight /></Button>
+            {signedIn ? (
+              <>
+                <Button data-htour="chat" className="hl-cta" onClick={onTalk}><MessageCircle /> {c.talk}</Button>
+                <Button variant="ghost" className="hl-text-btn" onClick={onPlan}>{c.plan} <ArrowRight /></Button>
+              </>
+            ) : (
+              <>
+                <Button asChild className="hl-cta hl-cta-lg"><Link to="/auth">{c.signup} <ArrowRight /></Link></Button>
+                <Button data-htour="chat" variant="ghost" className="hl-text-btn" onClick={onTalk}>{c.talkFirst}</Button>
+              </>
+            )}
           </div>
+          {!signedIn && <p className="hl-free-note">{c.freeNote}</p>}
           <ul className="hl-facts" aria-label="IsaHaven">
             {c.facts(rows.length, toolCount).map((f) => <li key={f}>{f}</li>)}
           </ul>
@@ -240,6 +271,22 @@ export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], ex
           ))}
         </ul>
       </section>
+
+      {!isPremium && (
+        <section id="hl-pro" className="hl-section">
+          <div className="hl-pro">
+            <div>
+              <p className="hl-eyebrow">{c.proEyebrow}</p>
+              <h2>{c.proTitle}</h2>
+              <p className="hl-pro-price">{c.proPrice}</p>
+            </div>
+            <div>
+              <ul className="hl-pro-list">{c.proPerks.map((x) => <li key={x}>{x}</li>)}</ul>
+              <Button asChild className="hl-cta"><Link to="/pro">{c.proCta} <ArrowRight /></Link></Button>
+            </div>
+          </div>
+        </section>
+      )}
 
       <section id="hl-valores" className="hl-section hl-values-wrap">
         <div className="hl-section-head">
