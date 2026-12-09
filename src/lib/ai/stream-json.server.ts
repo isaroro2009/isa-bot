@@ -2,7 +2,14 @@ import { streamResponsesHTTP } from "./responses-http.server.ts";
 
 const GEMINI_JSON_MODEL = "gemini-flash-latest";
 
-/** JSON estricto con Gemini usando la clave propia de Google (sin créditos de Lovable). */
+type GeminiPart = { text?: string; thought?: boolean };
+type GeminiChunk = { candidates?: Array<{ finishReason?: string; content?: { parts?: GeminiPart[] } }>; error?: { message?: string } };
+
+/**
+ * JSON estricto con Gemini usando la clave propia de Google (sin créditos de Lovable).
+ * Se pide en streaming para que la conexión no se corte en respuestas largas
+ * (los cortes por espera producen el error 524), y con poco "pensamiento" para que sea rápido.
+ */
 async function askGeminiJson<T>(
   apiKey: string,
   input: Record<string, unknown>[],
@@ -12,36 +19,93 @@ async function askGeminiJson<T>(
   const contents = input
     .filter((m) => m.role !== "system")
     .map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: String(m.content ?? "") }] }));
-  const call = async (withSchema: boolean) =>
-    fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_JSON_MODEL}:generateContent`, {
+
+  type Variant = { schema: boolean; thinking: Record<string, unknown> | null };
+  const variants: Variant[] = [
+    { schema: true, thinking: { thinkingLevel: "low" } },
+    { schema: true, thinking: { thinkingBudget: 0 } },
+    { schema: true, thinking: null },
+    { schema: false, thinking: null },
+  ];
+
+  const call = (v: Variant) =>
+    fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_JSON_MODEL}:streamGenerateContent?alt=sse`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({
-        ...(system || !withSchema
-          ? { systemInstruction: { parts: [{ text: withSchema ? system : `${system}\n\nResponde SOLO con un objeto JSON válido que cumpla este JSON Schema:\n${JSON.stringify(format.schema)}` }] } }
-          : {}),
+        systemInstruction: {
+          parts: [{ text: v.schema ? system || "Responde en JSON." : `${system}\n\nResponde SOLO con un objeto JSON válido que cumpla este JSON Schema:\n${JSON.stringify(format.schema)}` }],
+        },
         contents,
         generationConfig: {
           responseMimeType: "application/json",
-          ...(withSchema ? { responseJsonSchema: format.schema } : {}),
+          ...(v.schema ? { responseJsonSchema: format.schema } : {}),
+          ...(v.thinking ? { thinkingConfig: v.thinking } : {}),
           maxOutputTokens: 65536,
           temperature: 0.7,
         },
       }),
     });
-  let res = await call(true);
-  if (res.status === 400) res = await call(false);
-  if (!res.ok) {
-    const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
-    throw new Error(body?.error?.message ?? `La IA de Google no está disponible (${res.status}).`);
+
+  let res: Response | null = null;
+  let lastErr = "";
+  for (const v of variants) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      res = await call(v);
+      // Cortes temporales: se reintenta una vez.
+      if ([500, 502, 503, 504, 524].includes(res.status) && attempt === 0) {
+        await res.body?.cancel().catch(() => undefined);
+        await new Promise((r) => setTimeout(r, 1200));
+        continue;
+      }
+      break;
+    }
+    if (res && res.status === 400) {
+      const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
+      lastErr = body?.error?.message ?? "Solicitud no válida";
+      continue;
+    }
+    break;
   }
-  const data = (await res.json()) as {
-    candidates?: Array<{ finishReason?: string; content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>;
+  if (!res || !res.ok) {
+    if (res?.status === 400) throw new Error(`La IA de Google rechazó la solicitud: ${lastErr}`);
+    if (res?.status === 429) throw new Error("Se alcanzó el límite de uso de la IA de Google. Espera un minuto e inténtalo de nuevo.");
+    const body = res ? ((await res.json().catch(() => null)) as { error?: { message?: string } } | null) : null;
+    throw new Error(body?.error?.message ?? `La IA de Google tardó demasiado o no respondió (${res?.status ?? "sin conexión"}). Inténtalo de nuevo.`);
+  }
+  if (!res.body) throw new Error("La IA no devolvió respuesta.");
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let text = "";
+  let finish = "";
+  const handle = (line: string) => {
+    if (!line.startsWith("data:")) return;
+    const raw = line.slice(5).trim();
+    if (!raw || raw === "[DONE]") return;
+    const chunk = JSON.parse(raw) as GeminiChunk;
+    if (chunk.error?.message) throw new Error(chunk.error.message);
+    const cand = chunk.candidates?.[0];
+    if (cand?.finishReason) finish = cand.finishReason;
+    for (const p of cand?.content?.parts ?? []) if (!p.thought && p.text) text += p.text;
   };
-  const cand = data.candidates?.[0];
-  const text = (cand?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? "").join("").trim();
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      buffer += decoder.decode(value, { stream: !done });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() ?? "";
+      for (const l of lines) handle(l.trim());
+      if (done) break;
+    }
+    if (buffer.trim()) handle(buffer.trim());
+  } finally {
+    await reader.cancel().catch(() => undefined);
+  }
+  text = text.trim();
   if (!text) throw new Error("La IA no devolvió respuesta.");
-  if (cand?.finishReason === "MAX_TOKENS") throw new Error("La respuesta salió demasiado larga. Intenta con algo más corto.");
+  if (finish === "MAX_TOKENS") throw new Error("La respuesta salió demasiado larga. Intenta con algo más corto.");
   const clean = text.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
   return JSON.parse(clean) as T;
 }

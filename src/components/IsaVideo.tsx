@@ -6,7 +6,7 @@ import {
   Plus, RotateCcw, Share2, Sparkles, Trash2, User, Wand2, X,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { planVideoStory, narrateLine } from "@/lib/video-story.functions";
+import { planVideoOutline, planVideoChapter, narrateLine } from "@/lib/video-story.functions";
 import { publishVideo } from "@/lib/video-gallery.functions";
 import { VIDEO_VOICES, type VideoTone } from "@/lib/video-voices";
 import {
@@ -42,7 +42,8 @@ async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T, i: number
 }
 
 export function IsaVideo({ onClose, initialIdea = "", remixOf = null }: { onClose?: () => void; initialIdea?: string; remixOf?: string | null }) {
-  const plan = useServerFn(planVideoStory);
+  const outline = useServerFn(planVideoOutline);
+  const chapter = useServerFn(planVideoChapter);
   const narrate = useServerFn(narrateLine);
   const publish = useServerFn(publishVideo);
 
@@ -86,20 +87,39 @@ export function IsaVideo({ onClose, initialIdea = "", remixOf = null }: { onClos
 
   async function writeScript() {
     if (busy) return;
-    setError(""); setBusy("Escribiendo el guion…");
+    setError(""); setBusy("Pensando la estructura del video…"); setProgress(0.05);
     try {
-      const r = await plan({
+      const o = await outline({
         data: {
           idea, kind, minutes, tone, voice: voiceOn,
           businessName: kind === "negocio" ? businessName.trim() || undefined : undefined,
           websiteUrl: kind === "negocio" ? normalizedUrl : undefined,
         },
       });
-      setStory({ title: r.title, business: r.business, site: r.site, scenes: r.scenes as Scene[], images: r.images });
+      let done = 0;
+      const total = o.chapters.length;
+      setBusy(`Escribiendo los capítulos (0 de ${total})…`);
+      setProgress(0.15);
+      const parts = await mapLimit(o.chapters, 3, async (c, i) => {
+        const req = {
+          data: {
+            videoTitle: o.title, business: o.business, idea: idea.slice(0, 3000), chapterTitle: c.title, focus: c.focus,
+            index: i, total, scenes: Math.min(12, o.scenesPerChapter), tone, voice: voiceOn, facts: o.facts ? o.facts.slice(0, 8000) : undefined,
+          },
+        };
+        let r;
+        try { r = await chapter(req); } catch { r = await chapter(req); } // un reintento si falla
+        done++;
+        setBusy(`Escribiendo los capítulos (${done} de ${total})…`);
+        setProgress(0.15 + 0.85 * (done / total));
+        return r.scenes as Scene[];
+      });
+      const scenes = [...(o.opening as Scene[]), ...parts.flat(), ...(o.closing as Scene[])];
+      setStory({ title: o.title, business: o.business, site: o.site, scenes, images: o.images });
       setStep("script");
     } catch (e) {
       setError(e instanceof Error ? e.message : "No pude escribir el guion.");
-    } finally { setBusy(""); }
+    } finally { setBusy(""); setProgress(0); }
   }
 
   function updateScene(i: number, patch: Partial<Scene>) {
@@ -311,6 +331,7 @@ export function IsaVideo({ onClose, initialIdea = "", remixOf = null }: { onClos
             <button type="button" className="ivs-primary" disabled={!!busy || (kind === "negocio" ? !businessName.trim() && !url.trim() : idea.trim().length < 8)} onClick={() => void writeScript()}>
               {busy ? <LoaderCircle className="ivs-spin" size={18} /> : <Wand2 size={18} />} {busy || "Escribir el guion"}
             </button>
+            {busy && progress > 0 && <div className="ivs-progress"><i style={{ width: `${Math.round(progress * 100)}%` }} /></div>}
             <small className="ivs-note">El video se arma y se graba en tu navegador, así que no gasta créditos de video. La voz usa la clave de Google configurada en IsaHaven.</small>
           </div>
         </div>

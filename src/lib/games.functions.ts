@@ -18,7 +18,7 @@ Reglas técnicas (obligatorias, el juego corre en un iframe con sandbox="allow-s
 - Llama a window.focus() al empezar y al hacer clic sobre el canvas para que el teclado funcione dentro del iframe.
 - Sonido opcional con WebAudio (pitidos cortos generados por código), creado solo después del primer toque o tecla, con tecla M para silenciar.
 - Dificultad que sube poco a poco; el juego tiene que poder ganarse o durar, no terminar en 3 segundos.
-- Código ordenado y sin errores; nada de console.error esperado. Máximo ~70 KB.
+- Código ordenado y sin errores; nada de console.error esperado. Código compacto: máximo ~40 KB.
 
 Reglas de contenido:
 - Apto para niños y jóvenes: estilo caricatura, sin sangre, sin armas realistas, sin lenguaje ofensivo.
