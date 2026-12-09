@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import {
-  ArrowDown, ArrowLeft, ArrowUp, Briefcase, Clapperboard, Download, LoaderCircle, Mic, MicOff, Music, Pause, Play,
-  Plus, RotateCcw, Share2, Sparkles, Trash2, User, Wand2, X,
+  ArrowDown, ArrowLeft, ArrowUp, Briefcase, Clapperboard, Download, LoaderCircle, Mic, MicOff, Music,
+  Plus, RotateCcw, Share2, Trash2, User, Wand2, X,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { planVideoOutline, planVideoChapter, narrateLine } from "@/lib/video-story.functions";
@@ -69,9 +69,9 @@ export function IsaVideo({ onClose, initialIdea = "", remixOf = null }: { onClos
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const playerRef = useRef<VideoPlayer | null>(null);
   const voiceCache = useRef(new Map<string, AudioBuffer>());
-  const [time, setTime] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [, setTime] = useState(0);
+  const [, setDuration] = useState(0);
+  const [, setPlaying] = useState(false);
   const [recording, setRecording] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [published, setPublished] = useState(false);
@@ -85,40 +85,108 @@ export function IsaVideo({ onClose, initialIdea = "", remixOf = null }: { onClos
     return story.scenes.reduce((sum, s) => sum + (voiceOn && s.narration ? Math.max(s.narration.split(/\s+/).length / 2.3 + 1.1, 3.5) : s.seconds), 0);
   }, [story, voiceOn]);
 
-  async function writeScript() {
-    if (busy) return;
-    setError(""); setBusy("Pensando la estructura del video…"); setProgress(0.05);
+  const audioRef = useRef<AudioContext | null>(null);
+  /** El sonido solo se permite si se activa durante el clic: se crea aquí, antes de cualquier espera. */
+  function unlockAudio() {
     try {
-      const o = await outline({
+      if (!audioRef.current || audioRef.current.state === "closed") audioRef.current = new AudioContext();
+      void audioRef.current.resume();
+    } catch { /* sin audio: el video se graba igual */ }
+  }
+
+  /** Escribe el guion completo (esquema + capítulos en paralelo). */
+  async function generateScript(report: (label: string, p: number) => void): Promise<Plan> {
+    report("Pensando la estructura del video…", 0.03);
+    const o = await outline({
+      data: {
+        idea, kind, minutes, tone, voice: voiceOn,
+        businessName: kind === "negocio" ? businessName.trim() || undefined : undefined,
+        websiteUrl: kind === "negocio" ? normalizedUrl : undefined,
+      },
+    });
+    let done = 0;
+    const total = o.chapters.length;
+    report(`Escribiendo el guion (0 de ${total} capítulos)…`, 0.1);
+    const parts = await mapLimit(o.chapters, 3, async (c, i) => {
+      const req = {
         data: {
-          idea, kind, minutes, tone, voice: voiceOn,
-          businessName: kind === "negocio" ? businessName.trim() || undefined : undefined,
-          websiteUrl: kind === "negocio" ? normalizedUrl : undefined,
+          videoTitle: o.title, business: o.business, idea: idea.slice(0, 3000), chapterTitle: c.title, focus: c.focus,
+          index: i, total, scenes: Math.min(12, o.scenesPerChapter), tone, voice: voiceOn, facts: o.facts ? o.facts.slice(0, 8000) : undefined,
         },
-      });
+      };
+      let r;
+      try { r = await chapter(req); } catch { r = await chapter(req); } // un reintento si falla
+      done++;
+      report(`Escribiendo el guion (${done} de ${total} capítulos)…`, 0.1 + 0.25 * (done / total));
+      return r.scenes as Scene[];
+    });
+    return { title: o.title, business: o.business, site: o.site, scenes: [...(o.opening as Scene[]), ...parts.flat(), ...(o.closing as Scene[])], images: o.images };
+  }
+
+  /** Voz, música y animación listas para reproducir o grabar. */
+  async function prepareVideo(p: Plan, report: (label: string, pr: number) => void): Promise<VideoPlayer> {
+    playerRef.current?.destroy(true); playerRef.current = null;
+    const lk = LOOKS[look];
+    report("Preparando letras e imágenes…", 0.36);
+    const [images] = await Promise.all([loadImages(p.images), loadFonts(lk)]);
+    const decoder = new OfflineAudioContext(1, 1, 24000);
+    let voices: (AudioBuffer | null)[] = p.scenes.map(() => null);
+    if (voiceOn) {
       let done = 0;
-      const total = o.chapters.length;
-      setBusy(`Escribiendo los capítulos (0 de ${total})…`);
-      setProgress(0.15);
-      const parts = await mapLimit(o.chapters, 3, async (c, i) => {
-        const req = {
-          data: {
-            videoTitle: o.title, business: o.business, idea: idea.slice(0, 3000), chapterTitle: c.title, focus: c.focus,
-            index: i, total, scenes: Math.min(12, o.scenesPerChapter), tone, voice: voiceOn, facts: o.facts ? o.facts.slice(0, 8000) : undefined,
-          },
-        };
-        let r;
-        try { r = await chapter(req); } catch { r = await chapter(req); } // un reintento si falla
+      const total = p.scenes.filter((s) => s.narration.trim()).length;
+      report(`Grabando la voz (0 de ${total} escenas)…`, 0.38);
+      voices = await mapLimit(p.scenes, 4, async (s) => {
+        const text = s.narration.trim();
+        if (!text) return null;
+        const key = `${voice}|${tone}|${text}`;
+        let buf = voiceCache.current.get(key);
+        if (!buf) {
+          const audio = await narrate({ data: { text, voice, tone } });
+          buf = await decodeNarration(decoder, audio);
+          voiceCache.current.set(key, buf);
+        }
         done++;
-        setBusy(`Escribiendo los capítulos (${done} de ${total})…`);
-        setProgress(0.15 + 0.85 * (done / total));
-        return r.scenes as Scene[];
+        report(`Grabando la voz (${done} de ${total} escenas)…`, 0.38 + 0.22 * (done / Math.max(1, total)));
+        return buf;
       });
-      const scenes = [...(o.opening as Scene[]), ...parts.flat(), ...(o.closing as Scene[])];
-      setStory({ title: o.title, business: o.business, site: o.site, scenes, images: o.images });
-      setStep("script");
+    }
+    const timeline = buildTimeline(p.scenes, voices.map((v) => (v ? v.duration : null)));
+    report("Componiendo la música…", 0.61);
+    const mix = music === "ninguna" && !voices.some(Boolean) ? null : await buildMix(timeline, voices, music);
+    if (!canvasRef.current) throw new Error("No pude preparar el lienzo del video.");
+    const player = new VideoPlayer(canvasRef.current, { story: p, timeline, look: lk, aspect, images, mix, captions }, audioRef.current ?? undefined);
+    player.onTime = (t) => setTime(t);
+    player.onEnd = () => setPlaying(false);
+    playerRef.current = player;
+    setDuration(player.duration);
+    setTime(0);
+    return player;
+  }
+
+  /** Graba el video completo y deja el archivo listo para ver, descargar o publicar. */
+  async function recordVideo(player: VideoPlayer, report: (label: string, pr: number) => void) {
+    setRecording(true); setPlaying(true);
+    try {
+      const r = await player.record((x) => report(`Grabando el video… ${formatTime(x * player.duration)} de ${formatTime(player.duration)}`, 0.62 + 0.38 * x), { mute: true });
+      setResult((old) => { if (old) URL.revokeObjectURL(old.url); return { url: URL.createObjectURL(r.blob), blob: r.blob, ext: r.ext }; });
+    } finally { setRecording(false); setPlaying(false); }
+  }
+
+  /** Un clic: guion, voz, música y video grabado. */
+  async function createAll(fromStory?: Plan) {
+    if (busy || recording) return;
+    unlockAudio();
+    setError(""); setPublished(false); setResult(null);
+    const report = (label: string, p: number) => { setBusy(label); setProgress(p); };
+    try {
+      const p = fromStory ?? (await generateScript(report));
+      setStory(p);
+      setStep("video");
+      const player = await prepareVideo(p, report);
+      await recordVideo(player, report);
+      toast.success("Tu video está listo.");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "No pude escribir el guion.");
+      setError(e instanceof Error ? e.message : "No pude crear el video.");
     } finally { setBusy(""); setProgress(0); }
   }
 
@@ -142,70 +210,11 @@ export function IsaVideo({ onClose, initialIdea = "", remixOf = null }: { onClos
     setStory((s) => s && s.scenes.length > 2 ? { ...s, scenes: s.scenes.filter((_, k) => k !== i) } : s);
   }
 
-  async function buildVideo() {
-    if (!story || busy) return;
-    setError(""); setResult(null); setPublished(false);
-    playerRef.current?.destroy(); playerRef.current = null;
-    try {
-      const lk = LOOKS[look];
-      setBusy("Preparando letras e imágenes…"); setProgress(0);
-      const [images] = await Promise.all([loadImages(story.images), loadFonts(lk)]);
-      const decoder = new OfflineAudioContext(1, 1, 24000);
-      let voices: (AudioBuffer | null)[] = story.scenes.map(() => null);
-      if (voiceOn) {
-        let done = 0;
-        const total = story.scenes.filter((s) => s.narration.trim()).length;
-        setBusy(`Grabando la voz (0 de ${total})…`);
-        voices = await mapLimit(story.scenes, 3, async (s) => {
-          const text = s.narration.trim();
-          if (!text) return null;
-          const key = `${voice}|${tone}|${text}`;
-          let buf = voiceCache.current.get(key);
-          if (!buf) {
-            const audio = await narrate({ data: { text, voice, tone } });
-            buf = await decodeNarration(decoder, audio);
-            voiceCache.current.set(key, buf);
-          }
-          done++;
-          setBusy(`Grabando la voz (${done} de ${total})…`);
-          setProgress(done / Math.max(1, total));
-          return buf;
-        });
-      }
-      const timeline = buildTimeline(story.scenes, voices.map((v) => (v ? v.duration : null)));
-      setBusy("Componiendo la música…");
-      const mix = music === "ninguna" && !voices.some(Boolean) ? null : await buildMix(timeline, voices, music);
-      if (!canvasRef.current) throw new Error("No pude preparar el lienzo del video.");
-      const player = new VideoPlayer(canvasRef.current, { story, timeline, look: lk, aspect, images, mix, captions });
-      player.onTime = (t) => setTime(t);
-      player.onEnd = () => setPlaying(false);
-      playerRef.current = player;
-      setDuration(player.duration);
-      setTime(0);
-      setStep("video");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "No pude crear el video.");
-    } finally { setBusy(""); setProgress(0); }
-  }
-
   async function togglePlay() {
     const p = playerRef.current;
-    if (!p || recording) return;
+    if (!p || recording || busy) return;
+    unlockAudio();
     if (p.isPlaying) { p.pause(); setPlaying(false); } else { await p.play(); setPlaying(true); }
-  }
-
-  async function exportVideo() {
-    const p = playerRef.current;
-    if (!p || recording) return;
-    setRecording(true); setPlaying(true); setError("");
-    try {
-      const r = await p.record((x) => setProgress(x), { mute: false });
-      if (result) URL.revokeObjectURL(result.url);
-      setResult({ url: URL.createObjectURL(r.blob), blob: r.blob, ext: r.ext });
-      toast.success("Tu video está listo.");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "No pude grabar el video.");
-    } finally { setRecording(false); setPlaying(false); setProgress(0); }
   }
 
   async function share() {
@@ -243,9 +252,8 @@ export function IsaVideo({ onClose, initialIdea = "", remixOf = null }: { onClos
           <h2>Videos profesionales de 1 a 5 minutos</h2>
         </div>
         <ol className="ivs-steps" aria-label="Pasos">
-          {(["brief", "script", "video"] as const).map((s, i) => (
-            <li key={s} className={step === s ? "on" : ""}><span>{i + 1}</span>{s === "brief" ? "Idea" : s === "script" ? "Guion" : "Video"}</li>
-          ))}
+          <li className={step === "brief" ? "on" : ""}><span>1</span>Idea</li>
+          <li className={step !== "brief" ? "on" : ""}><span>2</span>Tu video</li>
         </ol>
         {onClose && <button type="button" className="ivs-icon" onClick={onClose} aria-label="Cerrar"><X size={18} /></button>}
       </header>
@@ -328,11 +336,10 @@ export function IsaVideo({ onClose, initialIdea = "", remixOf = null }: { onClos
               </label>
               <label className="ivs-check"><input type="checkbox" checked={captions} onChange={(e) => setCaptions(e.target.checked)} /> Subtítulos</label>
             </div>
-            <button type="button" className="ivs-primary" disabled={!!busy || (kind === "negocio" ? !businessName.trim() && !url.trim() : idea.trim().length < 8)} onClick={() => void writeScript()}>
-              {busy ? <LoaderCircle className="ivs-spin" size={18} /> : <Wand2 size={18} />} {busy || "Escribir el guion"}
+            <button type="button" className="ivs-primary" disabled={!!busy || (kind === "negocio" ? !businessName.trim() && !url.trim() : idea.trim().length < 8)} onClick={() => void createAll()}>
+              <Wand2 size={18} /> Crear mi video
             </button>
-            {busy && progress > 0 && <div className="ivs-progress"><i style={{ width: `${Math.round(progress * 100)}%` }} /></div>}
-            <small className="ivs-note">El video se arma y se graba en tu navegador, así que no gasta créditos de video. La voz usa la clave de Google configurada en IsaHaven.</small>
+            <small className="ivs-note">IsaBot escribe el guion, pone la voz y la música y te entrega el video listo para descargar o publicar. Se arma en tu navegador, así que no gasta créditos de video.</small>
           </div>
         </div>
       )}
@@ -340,10 +347,10 @@ export function IsaVideo({ onClose, initialIdea = "", remixOf = null }: { onClos
       {step === "script" && story && (
         <div className="ivs-script">
           <div className="ivs-script-head">
-            <button type="button" className="ivs-ghost" onClick={() => setStep("brief")}><ArrowLeft size={16} /> Idea</button>
+            <button type="button" className="ivs-ghost" onClick={() => setStep("video")}><ArrowLeft size={16} /> Volver al video</button>
             <label className="ivs-field ivs-title-field"><span>Título</span><input value={story.title} maxLength={80} onChange={(e) => setStory({ ...story, title: e.target.value })} /></label>
             {story.business && <label className="ivs-field"><span>Negocio</span><input value={story.business} maxLength={80} onChange={(e) => setStory({ ...story, business: e.target.value })} /></label>}
-            <p className="ivs-meta">{story.scenes.length} escenas · aprox. {formatTime(estimate)} min{story.images.length ? ` · ${story.images.length} imágenes de la web` : ""}</p>
+            <p className="ivs-meta">{story.scenes.length} escenas · aprox. {formatTime(estimate)} min</p>
           </div>
           <ol className="ivs-scenes">
             {story.scenes.map((s, i) => (
@@ -374,46 +381,48 @@ export function IsaVideo({ onClose, initialIdea = "", remixOf = null }: { onClos
             ))}
           </ol>
           <div className="ivs-bar">
-            <button type="button" className="ivs-ghost" disabled={!!busy} onClick={() => void writeScript()}><RotateCcw size={16} /> Escribir otro guion</button>
-            <button type="button" className="ivs-primary" disabled={!!busy} onClick={() => void buildVideo()}>
-              {busy ? <LoaderCircle className="ivs-spin" size={18} /> : <Clapperboard size={18} />} {busy || "Crear el video"}
-            </button>
+            <span />
+            <button type="button" className="ivs-primary" disabled={!!busy || recording} onClick={() => void createAll(story)}><Clapperboard size={18} /> Crear el video con estos cambios</button>
           </div>
-          {busy && progress > 0 && <div className="ivs-progress"><i style={{ width: `${Math.round(progress * 100)}%` }} /></div>}
         </div>
       )}
 
-      <div className={`ivs-stage ${aspect === "9:16" ? "vertical" : ""}`} hidden={step !== "video"}>
+      {step === "video" && (busy || recording) && (
+        <div className="ivs-working" aria-live="polite">
+          <LoaderCircle className="ivs-spin" size={22} />
+          <div>
+            <strong>{busy || "Creando tu video…"}</strong>
+            <div className="ivs-progress"><i style={{ width: `${Math.round(progress * 100)}%` }} /></div>
+            <small>{recording ? "Estoy grabando el video en tiempo real. No cambies de pestaña ni minimices la ventana hasta que termine." : "Esto toma unos minutos. Puedes quedarte viendo cómo avanza."}</small>
+          </div>
+        </div>
+      )}
+
+      <div className={`ivs-stage ${aspect === "9:16" ? "vertical" : ""}`} hidden={step !== "video" || !!result || !recording}>
         <canvas ref={canvasRef} onClick={() => void togglePlay()} />
       </div>
-      {step === "video" && story && (
+
+      {step === "video" && !busy && !recording && (
         <div className="ivs-video">
-          <div className="ivs-controls">
-            <button type="button" className="ivs-play" onClick={() => void togglePlay()} disabled={recording} aria-label={playing ? "Pausar" : "Reproducir"}>{playing && !recording ? <Pause size={18} /> : <Play size={18} />}</button>
-            <span className="ivs-time">{formatTime(time)} / {formatTime(duration)}</span>
-            <input type="range" min={0} max={duration || 1} step={0.1} value={time} disabled={recording} onChange={(e) => playerRef.current?.seek(Number(e.target.value))} aria-label="Posición" />
-          </div>
-          <div className="ivs-bar">
-            <button type="button" className="ivs-ghost" disabled={recording} onClick={() => { playerRef.current?.pause(); setPlaying(false); setStep("script"); }}><ArrowLeft size={16} /> Editar guion</button>
-            <button type="button" className="ivs-primary" disabled={recording || !!busy} onClick={() => void exportVideo()}>
-              {recording ? <LoaderCircle className="ivs-spin" size={18} /> : <Sparkles size={18} />} {recording ? `Grabando… ${Math.round(progress * 100)}%` : result ? "Grabar de nuevo" : "Grabar el video"}
-            </button>
-          </div>
-          {recording && (
-            <>
-              <div className="ivs-progress"><i style={{ width: `${Math.round(progress * 100)}%` }} /></div>
-              <p className="ivs-note">El video se graba en tiempo real ({formatTime(duration)}). No cambies de pestaña ni minimices la ventana mientras tanto.</p>
-            </>
-          )}
-          {result && !recording && (
+          {result ? (
             <div className="ivs-result">
-              <video src={result.url} controls playsInline />
+              {story && <h3 className="ivs-result-title">{story.title}</h3>}
+              <video src={result.url} controls playsInline className={aspect === "9:16" ? "vertical" : ""} />
               <div className="ivs-bar">
                 <a className="ivs-ghost" href={result.url} download={`${fileName}.${result.ext}`}><Download size={16} /> Descargar ({result.ext.toUpperCase()}, {(result.blob.size / 1048576).toFixed(1)} MB)</a>
                 {published
                   ? <span className="ivs-done">Publicado en la galería</span>
-                  : <button type="button" className="ivs-primary" disabled={!!busy} onClick={() => void share()}><Share2 size={16} /> {busy || (story.business ? `Publicar en ${story.business}` : "Publicar en mi sección")}</button>}
+                  : story && <button type="button" className="ivs-primary" onClick={() => void share()}><Share2 size={16} /> {story.business ? `Publicar en ${story.business}` : "Publicar en mi sección"}</button>}
               </div>
+              <div className="ivs-bar ivs-bar-soft">
+                <button type="button" className="ivs-ghost" onClick={() => setStep("script")}><Wand2 size={16} /> Editar escenas</button>
+                <button type="button" className="ivs-ghost" onClick={() => { setResult(null); setStory(null); setStep("brief"); }}><Plus size={16} /> Crear otro video</button>
+              </div>
+            </div>
+          ) : (
+            <div className="ivs-bar">
+              <button type="button" className="ivs-ghost" onClick={() => setStep("brief")}><ArrowLeft size={16} /> Cambiar la idea</button>
+              <button type="button" className="ivs-primary" onClick={() => void createAll(story ?? undefined)}><RotateCcw size={16} /> Intentar de nuevo</button>
             </div>
           )}
         </div>

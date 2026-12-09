@@ -729,10 +729,17 @@ export class VideoPlayer {
   private playing = false;
   private speakers: GainNode | null = null;
   private recordDest: MediaStreamAudioDestinationNode | null = null;
+  private clock: "audio" | "wall" = "audio";
   onTime: (t: number) => void = () => {};
   onEnd: () => void = () => {};
 
-  constructor(private canvas: HTMLCanvasElement, private project: Project) {
+  /** `audio`: contexto creado durante el clic de la persona, para que el navegador permita el sonido. */
+  constructor(private canvas: HTMLCanvasElement, private project: Project, audio?: AudioContext) {
+    if (audio) {
+      this.audio = audio;
+      this.speakers = audio.createGain();
+      this.speakers.connect(audio.destination);
+    }
     const { W, H } = sizeFor(project.aspect);
     canvas.width = W;
     canvas.height = H;
@@ -747,7 +754,7 @@ export class VideoPlayer {
 
   private now() {
     if (!this.playing) return this.offset;
-    if (this.audio) return this.offset + (this.audio.currentTime - this.startedAt);
+    if (this.audio && this.clock === "audio") return this.offset + (this.audio.currentTime - this.startedAt);
     return this.offset + (performance.now() / 1000 - this.startedAt);
   }
 
@@ -771,7 +778,9 @@ export class VideoPlayer {
     if (from >= this.duration - 0.05) from = 0;
     this.offset = from;
     const a = this.ensureAudio();
-    if (a.state === "suspended") await a.resume();
+    if (a.state === "suspended") await Promise.race([a.resume(), new Promise((r) => setTimeout(r, 400))]);
+    // Si el navegador no deja sonar el audio, el video avanza con el reloj normal.
+    this.clock = a.state === "running" ? "audio" : "wall";
     if (this.speakers) this.speakers.gain.value = opts.mute ? 0 : 1;
     if (this.project.mix) {
       const src = a.createBufferSource();
@@ -784,7 +793,7 @@ export class VideoPlayer {
       src.start(0, from);
       this.source = src;
     }
-    this.startedAt = a.currentTime;
+    this.startedAt = this.clock === "audio" ? a.currentTime : performance.now() / 1000;
     this.playing = true;
     const loop = () => {
       const t = this.now();
@@ -867,9 +876,9 @@ export class VideoPlayer {
     return { blob: new Blob(chunks, { type }), ext, mime: type };
   }
 
-  destroy() {
+  destroy(keepAudio = false) {
     this.pause();
-    void this.audio?.close().catch(() => undefined);
+    if (!keepAudio) void this.audio?.close().catch(() => undefined);
     this.audio = null;
   }
 }

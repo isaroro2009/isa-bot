@@ -131,3 +131,11 @@
 .vg2-empty a { color: var(--haven-purple); }
 @media (max-width: 900px) { .vg2-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .vg2-grid { grid-template-columns: 1fr; } }
+.ivs-working { display: flex; gap: 14px; align-items: flex-start; margin: clamp(14px, 3vw, 24px) clamp(14px, 3vw, 28px) 0; padding: 18px; border: 1px solid var(--i-line); border-radius: 10px; background: var(--i-card); }
+.ivs-working > svg { color: var(--i-accent); flex: none; margin-top: 2px; }
+.ivs-working > div { flex: 1; display: grid; gap: 10px; }
+.ivs-working strong { font-size: 16px; }
+.ivs-working small { font-size: 13px; color: var(--i-muted); line-height: 1.5; }
+.ivs-result-title { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(22px, 2.6vw, 30px); letter-spacing: -.015em; }
+.ivs-result video.vertical { max-width: 420px; margin: 0 auto; }
+.ivs-bar-soft { justify-content: flex-start; padding-top: 10px; border-top: 1px solid var(--i-line); }
