@@ -3197,12 +3197,11 @@ ${rows}
       )}
       {authPromptOpen && typeof document !== "undefined" && createPortal(
         <div className="modal-overlay haven-auth-prompt" role="dialog" aria-modal="true" aria-labelledby="haven-auth-title" onClick={() => setAuthPromptOpen(false)}>
-          <div className="settings-card" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 380, textAlign: "center" }}>
-            <div style={{ fontSize: 40 }}>🔑</div>
-            <h2 id="haven-auth-title" style={{ margin: "8px 0" }}>Entra a IsaHaven</h2>
-            <p style={{ marginBottom: 16 }}>Crea tu cuenta o entra con tu llave para chatear con IsaBot, usar herramientas y guardar tus coins y rachas.</p>
-            <Link to="/auth" className="landing-btn primary" onClick={() => setAuthPromptOpen(false)}>Iniciar sesión o crear cuenta</Link>
-            <button type="button" className="landing-signup" onClick={() => setAuthPromptOpen(false)} style={{ marginTop: 10 }}>Seguir explorando</button>
+          <div className="settings-card haven-auth-card" onClick={(e) => e.stopPropagation()}>
+            <h2 id="haven-auth-title">Entra a IsaHaven</h2>
+            <p>Crea tu cuenta o inicia sesión para hablar con IsaBot, usar las herramientas y guardar tus coins y rachas.</p>
+            <Link to="/auth" className="haven-auth-main" onClick={() => setAuthPromptOpen(false)}>Iniciar sesión o crear cuenta</Link>
+            <button type="button" className="haven-auth-later" onClick={() => setAuthPromptOpen(false)}>Seguir explorando</button>
           </div>
         </div>,
         document.body,

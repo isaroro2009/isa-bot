@@ -8017,3 +8017,15 @@ main h1,main h2,.haven-dashboard-active h1,.haven-dashboard-active h2,.cw-hello 
 .chat-tool-field .mp{width:100%}
 .chat-tool-field .mp-trigger{width:100%;justify-content:flex-start}
 .chat-tool-field .mp-pop{bottom:auto;top:calc(100% + 6px)}
+
+/* Aviso "Entra a IsaHaven" y tarjetas de ajustes con el estilo editorial */
+.modal-overlay{background:oklch(0.2 0.01 300/.45)!important;backdrop-filter:none!important}
+.modal-overlay .settings-card{background:var(--haven-surface)!important;color:var(--haven-text)!important;border:1px solid var(--haven-line)!important;border-radius:12px!important;box-shadow:0 12px 32px oklch(0.2 0.01 300/.16)!important;background-image:none!important}
+.modal-overlay .settings-card h2{font-family:var(--font-display)!important;font-weight:400!important;color:var(--haven-text)!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+.haven-auth-card{max-width:380px!important;display:grid;gap:12px;padding:28px!important;text-align:left}
+.haven-auth-card h2{margin:0;font-size:28px!important;letter-spacing:-.02em}
+.haven-auth-card p{margin:0 0 6px;color:var(--haven-muted);font-size:15px;line-height:1.55}
+.haven-auth-main{display:flex;align-items:center;justify-content:center;height:42px;border-radius:8px;background:var(--haven-purple);color:var(--haven-surface)!important;font-weight:600;text-decoration:none}
+.haven-auth-main:hover{background:var(--haven-purple-deep)}
+.haven-auth-later{height:38px;border-radius:8px;border:1px solid var(--haven-line);background:transparent;color:var(--haven-text);font:inherit;font-weight:500;cursor:pointer}
+.haven-auth-later:hover{background:var(--haven-night-soft)}
