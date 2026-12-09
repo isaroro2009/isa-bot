@@ -187,6 +187,19 @@
 @media (max-width: 960px) { .hl-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; } }
 @media (max-width: 560px) { .hl-cards { grid-template-columns: 1fr; } }
 
+/* ── Modelos de IA con mascota ── */
+.hl-models-wrap { border-top: 1px solid var(--hl-line); }
+.hl-models { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 20px; }
+.hl-model { display: grid; justify-items: start; gap: 3px; }
+.hl-model-art { justify-self: stretch; display: grid; place-items: center; aspect-ratio: 1; margin-bottom: 10px; border-radius: 10px; border: 1px solid var(--hl-line); background: var(--hl-card); }
+.hl-model-art img { width: 82%; height: 82%; object-fit: contain; transition: transform .3s ease; }
+.hl-model:hover .hl-model-art img { transform: translateY(-4px); }
+.hl-model-mascot { font-size: 13px; font-weight: 600; color: var(--hl-warm); }
+.hl-model strong { font-family: var(--hl-display); font-weight: 500; font-size: 22px; letter-spacing: -.01em; }
+.hl-model small { font-size: 14px; color: var(--hl-muted); }
+.hl-model .hl-badge { margin-top: 6px; }
+@media (max-width: 960px) { .hl-models { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 /* Integración con el resto de la app */
 .haven-landing-main { padding: 0 !important; }
 body.haven-home .floating-isabot { display: none !important; }

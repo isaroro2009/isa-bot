@@ -3,6 +3,8 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n, type Lang } from "@/lib/i18n";
+import { BRAINS } from "@/lib/brains";
+import { MODEL_MASCOTS } from "@/lib/model-mascots";
 import "@/haven-landing.css";
 
 export type LandingTool = { key: string; title: string; description: string; icon: ReactNode; open: () => void; art?: string };
@@ -53,6 +55,11 @@ const COPY = {
     open: "Abrir",
     pro: "PRO",
     newTag: "Nuevo",
+    modelsEyebrow: "Modelos de IA",
+    modelsTitle: "Con quién habla IsaBot",
+    modelsSub: "IsaBot responde con modelos reales de Google, OpenAI y Anthropic. Cada uno tiene su mascota, para que siempre sepas cuál te está respondiendo.",
+    free: "Gratis",
+    premium: "Premium",
     valuesEyebrow: "Cómo lo pienso",
     valuesTitle: "Cuatro ideas detrás de cada herramienta",
     values: [
@@ -93,6 +100,11 @@ const COPY = {
     open: "Open",
     pro: "PRO",
     newTag: "New",
+    modelsEyebrow: "AI models",
+    modelsTitle: "Who IsaBot talks with",
+    modelsSub: "IsaBot answers with real models from Google, OpenAI and Anthropic. Each one has its own mascot, so you always know which one is answering.",
+    free: "Free",
+    premium: "Premium",
     valuesEyebrow: "How I think about it",
     valuesTitle: "Four ideas behind every tool",
     values: [
@@ -208,6 +220,25 @@ export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], ex
           );
         })}
         {extra && <div className="hl-extra">{extra}</div>}
+      </section>
+
+      <section id="hl-modelos" className="hl-section hl-models-wrap">
+        <div className="hl-section-head">
+          <p className="hl-eyebrow">{c.modelsEyebrow}</p>
+          <h2>{c.modelsTitle}</h2>
+          <p className="hl-sub">{c.modelsSub}</p>
+        </div>
+        <ul className="hl-models">
+          {BRAINS.map((b) => (
+            <li key={b.id} className="hl-model">
+              <span className="hl-model-art"><img src={MODEL_MASCOTS[b.mascot]} alt={`${b.mascotName}`} width={220} height={220} loading="lazy" /></span>
+              <span className="hl-model-mascot">{b.mascotName}</span>
+              <strong>{b.provider === "auto" ? (en ? "Automatic" : "Automático") : b.name}</strong>
+              <small>{b.company}</small>
+              <span className="hl-badge">{b.premium ? c.premium : c.free}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section id="hl-valores" className="hl-section hl-values-wrap">
