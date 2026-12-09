@@ -24,6 +24,7 @@ import { Route as RetosRouteImport } from './routes/retos'
 import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as VideosRouteImport } from './routes/videos'
 import { Route as ProRouteImport } from './routes/pro'
+import { Route as LibrosRouteImport } from './routes/libros'
 import { Route as AuthenticatedAcademyRouteImport } from './routes/_authenticated/academy'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedBienvenidaRouteImport } from './routes/_authenticated/bienvenida'
@@ -145,6 +146,11 @@ const VideosRoute = VideosRouteImport.update({
 const ProRoute = ProRouteImport.update({
   id: '/pro',
   path: '/pro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LibrosRoute = LibrosRouteImport.update({
+  id: '/libros',
+  path: '/libros',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAcademyRoute = AuthenticatedAcademyRouteImport.update({
@@ -421,6 +427,7 @@ export interface FileRoutesByFullPath {
   '/terminos': typeof TerminosRoute
   '/videos': typeof VideosRoute
   '/pro': typeof ProRoute
+  '/libros': typeof LibrosRoute
   '/academy': typeof AuthenticatedAcademyRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/bienvenida': typeof AuthenticatedBienvenidaRoute
@@ -485,6 +492,7 @@ export interface FileRoutesByTo {
   '/terminos': typeof TerminosRoute
   '/videos': typeof VideosRoute
   '/pro': typeof ProRoute
+  '/libros': typeof LibrosRoute
   '/academy': typeof AuthenticatedAcademyRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/bienvenida': typeof AuthenticatedBienvenidaRoute
@@ -550,6 +558,7 @@ export interface FileRoutesById {
   '/terminos': typeof TerminosRoute
   '/videos': typeof VideosRoute
   '/pro': typeof ProRoute
+  '/libros': typeof LibrosRoute
   '/_authenticated/academy': typeof AuthenticatedAcademyRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/bienvenida': typeof AuthenticatedBienvenidaRoute
@@ -616,6 +625,7 @@ export interface FileRouteTypes {
     | '/terminos'
     | '/videos'
     | '/pro'
+    | '/libros'
     | '/academy'
     | '/admin'
     | '/bienvenida'
@@ -680,6 +690,7 @@ export interface FileRouteTypes {
     | '/terminos'
     | '/videos'
     | '/pro'
+    | '/libros'
     | '/academy'
     | '/admin'
     | '/bienvenida'
@@ -744,6 +755,7 @@ export interface FileRouteTypes {
     | '/terminos'
     | '/videos'
     | '/pro'
+    | '/libros'
     | '/_authenticated/academy'
     | '/_authenticated/admin'
     | '/_authenticated/bienvenida'
@@ -810,6 +822,7 @@ export interface RootRouteChildren {
   TerminosRoute: typeof TerminosRoute
   VideosRoute: typeof VideosRoute
   ProRoute: typeof ProRoute
+  LibrosRoute: typeof LibrosRoute
   ApiAgentRoute: typeof ApiAgentRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiEditorialChatRoute: typeof ApiEditorialChatRoute
@@ -942,6 +955,13 @@ declare module '@tanstack/react-router' {
       path: '/pro'
       fullPath: '/pro'
       preLoaderRoute: typeof ProRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/libros': {
+      id: '/libros'
+      path: '/libros'
+      fullPath: '/libros'
+      preLoaderRoute: typeof LibrosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/academy': {
@@ -1368,6 +1388,7 @@ const rootRouteChildren: RootRouteChildren = {
   TerminosRoute: TerminosRoute,
   VideosRoute: VideosRoute,
   ProRoute: ProRoute,
+  LibrosRoute: LibrosRoute,
   ApiAgentRoute: ApiAgentRoute,
   ApiChatRoute: ApiChatRoute,
   ApiEditorialChatRoute: ApiEditorialChatRoute,

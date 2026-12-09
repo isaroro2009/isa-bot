@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { BRAINS } from "@/lib/brains";
 import { MODEL_MASCOTS } from "@/lib/model-mascots";
+import { storeBooks } from "@/lib/library";
 import "@/haven-landing.css";
 
 export type LandingTool = { key: string; title: string; description: string; icon: ReactNode; open: () => void; art?: string };
@@ -54,6 +55,11 @@ const COPY = {
     proPerks: ["Claude Sonnet 5.5 y búsqueda web", "80 mensajes al día con Claude Haiku 5.5", "Mensajes básicos sin gastar monedas", "Todas las herramientas y personalidades"],
     proCta: "Ver planes",
     portfolio: "Portafolio",
+    books: "Libros",
+    booksEyebrow: "Mis libros",
+    booksTitle: "Cuentos y libros para colorear, en Amazon",
+    booksSub: "Además de IsaHaven, escribo e ilustro libros para niños y jóvenes.",
+    booksCta: "Ver todos mis libros",
     byline: "Hecho por Isabella Rodríguez Roque",
     h1a: "Un lugar ",
     h1em: "tranquilo",
@@ -108,6 +114,11 @@ const COPY = {
     proPerks: ["Claude Sonnet 5.5 and web search", "80 messages a day with Claude Haiku 5.5", "Basic messages without spending coins", "Every tool and personality"],
     proCta: "See plans",
     portfolio: "Portfolio",
+    books: "Books",
+    booksEyebrow: "My books",
+    booksTitle: "Stories and coloring books, on Amazon",
+    booksSub: "Besides IsaHaven, I write and illustrate books for kids and teens.",
+    booksCta: "See all my books",
     byline: "Made by Isabella Rodríguez Roque",
     h1a: "A ",
     h1em: "quiet",
@@ -170,6 +181,7 @@ export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], ex
         <div className="hl-nav-right">
           {actions}
           {!isPremium && <Button asChild variant="ghost" className="hl-ghost hl-nav-link"><Link to="/pro">{c.plans}</Link></Button>}
+          <Button asChild variant="ghost" className="hl-ghost hl-nav-link"><Link to="/libros">{c.books}</Link></Button>
           <Button asChild variant="ghost" className="hl-ghost hl-nav-link"><Link to="/portafolio">{c.portfolio}</Link></Button>
           <Button className="hl-cta" onClick={onTalk}><MessageCircle /> <span className="hl-cta-label">{c.talk}</span></Button>
         </div>
@@ -272,6 +284,27 @@ export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], ex
           ))}
         </ul>
       </section>
+
+      {storeBooks.length > 0 && (
+        <section id="hl-libros" className="hl-section hl-books-wrap">
+          <div className="hl-section-head">
+            <p className="hl-eyebrow">{c.booksEyebrow}</p>
+            <h2>{c.booksTitle}</h2>
+            <p className="hl-sub">{c.booksSub}</p>
+          </div>
+          <ul className="hl-books">
+            {storeBooks.slice(0, 6).map((b) => (
+              <li key={b.id}>
+                <Link to="/libros" className="hl-book" aria-label={b.title}>
+                  <img src={b.cover} alt={`${b.title}`} width={240} height={320} loading="lazy" />
+                  <span>{b.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Button asChild variant="outline" className="hl-books-cta"><Link to="/libros">{c.booksCta} <ArrowRight /></Link></Button>
+        </section>
+      )}
 
       {!isPremium && (
         <section id="hl-pro" className="hl-section">

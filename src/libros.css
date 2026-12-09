@@ -1,0 +1,35 @@
+/* Tienda pública de libros (/libros) · usa la base de pro.css */
+.lb .pro-hero h1 { max-width: 18ch; }
+.lb-sub { margin: 10px 0 0; max-width: 56ch; color: var(--haven-muted); font-size: 16px; line-height: 1.55; }
+
+.lb-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 28px 20px; }
+.lb-book { display: flex; flex-direction: column; gap: 6px; }
+.lb-cover { display: block; border-radius: 6px; overflow: hidden; background: var(--haven-night-soft); box-shadow: 0 1px 2px rgb(31 27 36 / .08), 0 10px 24px -14px rgb(31 27 36 / .35); transition: transform .2s ease, box-shadow .2s ease; }
+.lb-cover:hover { transform: translateY(-3px); box-shadow: 0 1px 2px rgb(31 27 36 / .08), 0 16px 30px -14px rgb(31 27 36 / .4); }
+.lb-cover img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.lb-tag { margin-top: 10px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--haven-gold); }
+.lb-book strong { font-family: var(--font-display); font-weight: 500; font-size: 21px; line-height: 1.2; }
+.lb-book p { margin: 0; flex: 1; color: var(--haven-muted); font-size: 15px; line-height: 1.5; }
+.lb-buy { margin-top: 10px; gap: 6px; height: 42px; align-self: flex-start; }
+
+.lb-feature-wrap { max-width: 1120px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+.lb-feature { display: grid; grid-template-columns: minmax(180px, 280px) 1fr; gap: clamp(20px, 4vw, 48px); align-items: center; padding: clamp(20px, 3vw, 32px); border: 1px solid var(--haven-purple); border-radius: 14px; background: var(--haven-surface); }
+.lb-feature-cover { display: block; border-radius: 6px; overflow: hidden; box-shadow: 0 12px 28px -14px rgb(31 27 36 / .45); }
+.lb-feature-cover img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.lb-feature h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(28px, 3.6vw, 42px); line-height: 1.1; letter-spacing: -.02em; }
+.lb-feature-line { margin: 14px 0 22px; max-width: 48ch; color: var(--haven-muted); font-size: 17px; line-height: 1.55; }
+.lb-feature .pro-btn { gap: 6px; }
+
+.lb-gift { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; padding: clamp(22px, 3vw, 32px); border-radius: 14px; background: var(--haven-night-soft); }
+.lb-gift h2 { margin: 0 0 6px; font-family: var(--font-display); font-weight: 400; font-size: clamp(24px, 3vw, 32px); }
+.lb-gift p { margin: 0; max-width: 56ch; color: var(--haven-muted); line-height: 1.55; }
+.lb-gift .pro-btn { gap: 6px; }
+
+@media (max-width: 640px) {
+  .lb-feature { grid-template-columns: 1fr; }
+  .lb-feature-cover { max-width: 220px; }
+  .lb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
+  .lb-book strong { font-size: 18px; }
+  .lb-book p { font-size: 14px; }
+  .lb-buy { align-self: stretch; padding: 0 10px; font-size: 14px; }
+}
