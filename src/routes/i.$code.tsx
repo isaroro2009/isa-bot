@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { getInviterPreview } from "@/lib/referrals.functions";
 import "../isabot.css";
@@ -44,7 +44,7 @@ function InviteShell({ code, name }: { code: string; name: string | null }) {
           🎁 Al registrarte con esta invitación recibes <b>15 IsaBot Coins</b> extra
           {name ? ` y ${name} recibe 25.` : "."}
         </div>
-        <Link to="/auth" className="pub-cta">✨ Crear mi cuenta gratis</Link>
+        <a href="/auth?crear=1" className="pub-cta">Crear mi cuenta gratis</a>
         {code && <div className="invite-code-note">Código de invitación: <b>{code}</b></div>}
       </div>
     </div>

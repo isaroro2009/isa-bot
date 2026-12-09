@@ -12,6 +12,7 @@ function AuthPage(){
  const navigate=useNavigate();
  const [mode,setMode]=useState<'login'|'signup'|'recover'>('login');
  const [email,setEmail]=useState(''); const [name,setName]=useState(''); const [password,setPassword]=useState(''); const [confirmation,setConfirmation]=useState(''); const [accepted,setAccepted]=useState(false); const [visible,setVisible]=useState(false); const [loading,setLoading]=useState(false); const [error,setError]=useState(''); const [notice,setNotice]=useState('');
+ useEffect(()=>{if(typeof window!=='undefined'&&new URLSearchParams(window.location.search).has('crear'))setMode('signup');},[]);
  useEffect(()=>{clearStoredKey();void supabase.auth.getUser().then(({data})=>{if(data.user)void navigate({to:'/'});});},[navigate]);
  async function submit(e:FormEvent){e.preventDefault();setError('');setNotice('');setLoading(true);
  try{

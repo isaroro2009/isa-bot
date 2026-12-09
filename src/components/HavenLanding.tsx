@@ -188,7 +188,7 @@ export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], ex
               </>
             ) : (
               <>
-                <Button asChild className="hl-cta hl-cta-lg"><Link to="/auth">{c.signup} <ArrowRight /></Link></Button>
+                <Button asChild className="hl-cta hl-cta-lg"><a href="/auth?crear=1">{c.signup} <ArrowRight /></a></Button>
                 <Button data-htour="chat" variant="ghost" className="hl-text-btn" onClick={onTour ?? onTalk}>{c.talkFirst}</Button>
               </>
             )}

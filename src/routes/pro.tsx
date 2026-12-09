@@ -88,7 +88,7 @@ function ProPage() {
             <li>Gemini Flash, GPT-OSS y 15 mensajes diarios con Claude Haiku</li>
             <li>IsaVideo y la Máquina de videojuegos</li>
           </ul>
-          {signedIn ? <span className="pro-current">Tu plan actual si no eres Pro</span> : <Link to="/auth" className="pro-btn ghost">Crear cuenta gratis</Link>}
+          {signedIn ? <span className="pro-current">Tu plan actual si no eres Pro</span> : <a href="/auth?crear=1" className="pro-btn ghost">Crear cuenta gratis</a>}
         </article>
 
         <article className="pro-plan">
@@ -117,7 +117,7 @@ function ProPage() {
         </article>
       </section>
       {signedIn === false && (
-        <p className="pro-tip">¿Aún no tienes cuenta? <Link to="/auth">Créala gratis</Link> antes de pagar y usa el mismo correo en el pago.</p>
+        <p className="pro-tip">¿Aún no tienes cuenta? <a href="/auth?crear=1">Créala gratis</a> antes de pagar y usa el mismo correo en el pago.</p>
       )}
 
       <section className="pro-section">
