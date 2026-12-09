@@ -920,17 +920,18 @@ function generatePalette(): string[] {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "IsaHaven — El mundo de Isa" },
-      { name: "description", content: "Explora herramientas de estudio, creatividad, productividad y recompensas junto a IsaBot en IsaHaven." },
+      { title: "IsaHaven · un lugar para estudiar, crear y organizarte" },
+      { name: "description", content: "IsaHaven reúne herramientas para estudiar, crear y organizarte, con IsaBot y modelos de IA reales. Gratis para empezar." },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "theme-color", content: "#e8d8ff" },
-      { property: "og:title", content: "IsaHaven — El mundo de Isa" },
-      { property: "og:description", content: "Tu mundo de estudio, creatividad, productividad y recompensas junto a IsaBot." },
+      { name: "theme-color", content: "#FAF7F2" },
+      { property: "og:title", content: "IsaHaven · un lugar para estudiar, crear y organizarte" },
+      { property: "og:description", content: "Herramientas para estudiar, crear y organizarte, con IsaBot y modelos de IA reales. Gratis para empezar." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://isarorostudio.com/" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:image", content: "https://isarorostudio.com/og-image.jpg" },
     ],
     links: [
       {
