@@ -50,3 +50,5 @@
 .mp-tag-on { color: var(--haven-purple); border-color: var(--haven-purple); }
 @media (max-width: 900px) { .mg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 420px) { .mg-grid { grid-template-columns: 1fr 1fr; gap: 10px; } .mg-card strong { font-size: 17px; } }
+
+.mp-notice-link { margin-left: .35rem; font-weight: 600; color: var(--haven-purple, #6B4E8C); text-decoration: underline; text-underline-offset: 3px; }
