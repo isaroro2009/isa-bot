@@ -59,24 +59,57 @@ export const PASTEL = [
   "#000000",
 ];
 
+export type ShapeKind =
+  | "rect" | "ellipse" | "triangle" | "diamond" | "hexagon" | "star" | "heart"
+  | "arrow" | "line" | "bubble" | "blob" | "arch";
+
 export type DesignItem = {
   id: string;
-  type: "rect" | "ellipse" | "text" | "image";
+  /** rect/ellipse: formas antiguas · shape: cualquier forma de ShapeKind · emoji: sticker */
+  type: "rect" | "ellipse" | "text" | "image" | "shape" | "emoji";
   x: number;
   y: number;
   w: number;
   h: number;
+  /** Grados, sentido horario, alrededor del centro. */
+  rot?: number;
+  opacity?: number;
+  name?: string;
+  locked?: boolean;
+  hidden?: boolean;
+  // Formas
+  shape?: ShapeKind;
   fill?: string;
+  /** Segundo color: si existe, el relleno es un degradado. */
+  fill2?: string;
+  gradAngle?: number;
+  stroke?: string;
+  strokeW?: number;
   radius?: number;
+  // Texto
   text?: string;
   size?: number;
   weight?: number;
   color?: string;
   align?: "left" | "center" | "right";
+  font?: string;
+  italic?: boolean;
+  underline?: boolean;
+  upper?: boolean;
+  lh?: number;
+  ls?: number;
+  shadow?: boolean;
+  outline?: string;
+  // Imagen
   src?: string;
+  clip?: "none" | "rounded" | "circle";
+  flipX?: boolean;
+  flipY?: boolean;
+  // Sticker
+  emoji?: string;
 };
 
-export type DesignDoc = { w: number; h: number; bg: string; items: DesignItem[] };
+export type DesignDoc = { w: number; h: number; bg: string; bg2?: string; bgAngle?: number; items: DesignItem[] };
 
 export const DESIGN_TEMPLATES: Array<{ key: string; label: string; doc: DesignDoc }> = [
   {
@@ -164,7 +197,7 @@ export const DESIGN_TEMPLATES: Array<{ key: string; label: string; doc: DesignDo
 export function defaultContent(kind: StudioKind): unknown {
   switch (kind) {
     case "design":
-      return DESIGN_TEMPLATES[3].doc;
+      return { w: 1080, h: 1080, bg: "#ffffff", items: [] };
     case "paint":
       return { w: 1000, h: 700, layers: [null, null, null], active: 0 };
     case "pixel":

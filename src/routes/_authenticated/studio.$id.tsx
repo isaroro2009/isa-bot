@@ -184,14 +184,14 @@ function StudioEditorPage() {
         <span className="studio-kind-tag">{meta.emoji} {meta.label}</span>
         <div className="studio-bar-actions">
           <span className="studio-status">{status}</span>
-          <button className="studio-tool" onClick={() => void doSave()}>💾 Guardar</button>
-          <button className="studio-tool ai" onClick={() => void exportProject()}>
+          <button className="studio-tool" onClick={() => { if (project.kind === "design") void renderDesignToPng(content as DesignDoc, 480).then((png) => doSave(png)).catch(() => doSave()); else void doSave(); }}>💾 Guardar</button>
+          {project.kind !== "design" && <button className="studio-tool ai" onClick={() => void exportProject()}>
             {project.kind === "doc" || project.kind === "slides" ? "🖨️ PDF" : project.kind === "sheet" ? "⬇️ CSV" : "⬇️ PNG"}
-          </button>
+          </button>}
         </div>
       </header>
 
-      {project.kind === "design" && <DesignEditor doc={content as DesignDoc} onChange={change} onAiImage={onAiImage} />}
+      {project.kind === "design" && <DesignEditor doc={content as DesignDoc} onChange={change} onAiImage={onAiImage} onAiText={onAiText} title={project.title} />}
       {project.kind === "paint" && <PaintEditor doc={content as PaintDoc} onChange={change} />}
       {project.kind === "pixel" && <PixelEditor doc={content as PixelDoc} onChange={change} />}
       {project.kind === "doc" && <DocEditor doc={content as DocDoc} onChange={change} onAiText={onAiText} />}

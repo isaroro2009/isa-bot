@@ -9,78 +9,10 @@ export function downloadDataUrl(dataUrl: string, filename: string) {
   a.remove();
 }
 
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  const rr = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + rr, y);
-  ctx.arcTo(x + w, y, x + w, y + h, rr);
-  ctx.arcTo(x + w, y + h, x, y + h, rr);
-  ctx.arcTo(x, y + h, x, y, rr);
-  ctx.arcTo(x, y, x + w, y, rr);
-  ctx.closePath();
-}
-
-function loadImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error("no se pudo cargar la imagen"));
-    img.src = src;
-  });
-}
-
-/** Dibuja un documento de diseño en un canvas y devuelve el PNG. */
+/** Dibuja un documento de diseño y devuelve el PNG (miniaturas y exportación rápida). */
 export async function renderDesignToPng(doc: DesignDoc, maxSide = 1600): Promise<string> {
-  const scale = Math.min(1, maxSide / Math.max(doc.w, doc.h));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(doc.w * scale);
-  canvas.height = Math.round(doc.h * scale);
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return "";
-  ctx.scale(scale, scale);
-  ctx.fillStyle = doc.bg || "#ffffff";
-  ctx.fillRect(0, 0, doc.w, doc.h);
-
-  for (const it of doc.items) {
-    if (it.type === "rect") {
-      ctx.fillStyle = it.fill || "#ffd6ec";
-      roundRect(ctx, it.x, it.y, it.w, it.h, it.radius ?? 0);
-      ctx.fill();
-    } else if (it.type === "ellipse") {
-      ctx.fillStyle = it.fill || "#e0d5ff";
-      ctx.beginPath();
-      ctx.ellipse(it.x + it.w / 2, it.y + it.h / 2, it.w / 2, it.h / 2, 0, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (it.type === "text") {
-      const size = it.size ?? 48;
-      ctx.fillStyle = it.color || "#3d2450";
-      ctx.font = `${it.weight ?? 700} ${size}px system-ui, -apple-system, 'Segoe UI', sans-serif`;
-      ctx.textBaseline = "top";
-      ctx.textAlign = it.align === "center" ? "center" : it.align === "right" ? "right" : "left";
-      const originX = it.align === "center" ? it.x + it.w / 2 : it.align === "right" ? it.x + it.w : it.x;
-      const words = (it.text || "").split(/\s+/);
-      const lines: string[] = [];
-      let line = "";
-      for (const word of words) {
-        const test = line ? `${line} ${word}` : word;
-        if (ctx.measureText(test).width > it.w && line) {
-          lines.push(line);
-          line = word;
-        } else line = test;
-      }
-      if (line) lines.push(line);
-      lines.forEach((l, i) => ctx.fillText(l, originX, it.y + i * size * 1.2));
-    } else if (it.type === "image" && it.src) {
-      try {
-        const img = await loadImage(it.src);
-        ctx.drawImage(img, it.x, it.y, it.w, it.h);
-      } catch {
-        /* imagen no disponible */
-      }
-    }
-  }
-  return canvas.toDataURL("image/png");
+  const { renderDesign } = await import("./design-render");
+  return renderDesign(doc, { maxSide });
 }
 
 /** Imprime HTML en una ventana nueva para guardarlo como PDF. */
