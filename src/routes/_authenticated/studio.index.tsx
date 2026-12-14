@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { ArrowLeft, BookOpen, Brush, Copy, FileText, Grid3x3, LayoutGrid, Pencil, Plus, Presentation, Printer, Search, Smartphone, Sparkles, Table2, Trash2, CalendarDays } from "lucide-react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -11,7 +12,11 @@ import {
   type StudioProject,
 } from "@/lib/studio.functions";
 import { KIND_META, defaultContent } from "@/components/studio/studio-model";
-import { downloadDataUrl } from "@/components/studio/studio-export";
+import { DesignView } from "@/components/studio/DesignView";
+import { SIZES, TEMPLATES, cloneDoc } from "@/components/studio/design-templates";
+import { ensureFonts } from "@/components/studio/design-render";
+import type { DesignDoc } from "@/components/studio/studio-model";
+import "@/components/studio/studio-home.css";
 
 export const Route = createFileRoute("/_authenticated/studio/")({
   head: () => ({
@@ -36,6 +41,20 @@ export const Route = createFileRoute("/_authenticated/studio/")({
 
 const ORDER: StudioKind[] = ["design", "paint", "pixel", "doc", "slides", "sheet"];
 
+type Orb = { key: string; label: string; icon: ReactNode; cats?: string[]; kind?: StudioKind; grad: string };
+const ORBS: Orb[] = [
+  { key: "all", label: "Para ti", icon: <Sparkles />, grad: "linear-gradient(135deg,#8b5cf6,#22d3ee)" },
+  { key: "social", label: "Redes sociales", icon: <Smartphone />, cats: ["Instagram", "Stories", "YouTube"], grad: "linear-gradient(135deg,#ec4899,#f97316)" },
+  { key: "books", label: "Libros", icon: <BookOpen />, cats: ["Libros"], grad: "linear-gradient(135deg,#6366f1,#a855f7)" },
+  { key: "print", label: "Impresos", icon: <Printer />, cats: ["Eventos", "Negocios"], grad: "linear-gradient(135deg,#14b8a6,#3b82f6)" },
+  { key: "planners", label: "Planners", icon: <CalendarDays />, cats: ["Planners"], grad: "linear-gradient(135deg,#f59e0b,#ec4899)" },
+  { key: "slides", label: "Presentaciones", icon: <Presentation />, cats: ["Presentaciones"], grad: "linear-gradient(135deg,#0ea5e9,#8b5cf6)" },
+  { key: "doc", label: "Documento", icon: <FileText />, kind: "doc", grad: "linear-gradient(135deg,#64748b,#334155)" },
+  { key: "sheet", label: "Hoja de cálculo", icon: <Table2 />, kind: "sheet", grad: "linear-gradient(135deg,#22c55e,#0d9488)" },
+  { key: "paint", label: "Pintura", icon: <Brush />, kind: "paint", grad: "linear-gradient(135deg,#f43f5e,#a855f7)" },
+  { key: "pixel", label: "Pixel art", icon: <Grid3x3 />, kind: "pixel", grad: "linear-gradient(135deg,#84cc16,#06b6d4)" },
+];
+
 function StudioGallery() {
   const navigate = useNavigate();
   const fetchProjects = useServerFn(listStudioProjects);
@@ -48,8 +67,8 @@ function StudioGallery() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [kind, setKind] = useState<StudioKind>("design");
-  const [dragOver, setDragOver] = useState(false);
+  const [orb, setOrb] = useState("all");
+  const [query, setQuery] = useState("");
 
   async function load() {
     setLoading(true);
@@ -65,195 +84,123 @@ function StudioGallery() {
   }
 
   useEffect(() => {
+    void ensureFonts();
     void load();
     const q = new URLSearchParams(window.location.search).get("new");
-    if (q && (ORDER as string[]).includes(q)) {
-      setKind(q as StudioKind);
-      void newProject(q as StudioKind);
-    }
+    if (q && (ORDER as string[]).includes(q)) void newProject(q as StudioKind);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function newProject(k: StudioKind) {
+  async function newProject(k: StudioKind, title?: string, content?: unknown) {
+    if (busy) return;
     setBusy(true);
     try {
-      const r = await create({
-        data: { kind: k, title: `${KIND_META[k].label} sin título`, content: defaultContent(k) },
-      });
+      const r = await create({ data: { kind: k, title: title || `${KIND_META[k].label} sin título`, content: content ?? defaultContent(k) } });
       void navigate({ to: "/studio/$id", params: { id: r.project.id } });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
-    } finally {
       setBusy(false);
     }
   }
+  const blank = (w: number, h: number, label: string) => newProject("design", label, { w, h, bg: "#ffffff", items: [] } satisfies DesignDoc);
 
-  const meta = KIND_META[kind];
-  const last = projects[0];
+  const q = query.trim().toLowerCase();
+  const active = ORBS.find((o) => o.key === orb);
+  const templates = useMemo(
+    () => TEMPLATES.filter((t) => (q ? `${t.label} ${t.cat}`.toLowerCase().includes(q) : !active?.cats || active.cats.includes(t.cat))),
+    [q, active],
+  );
+  const shownProjects = q ? projects.filter((p) => p.title.toLowerCase().includes(q)) : projects;
 
   return (
-    <div className="studio-page">
-      <div className="studio-appbar">
-        <div className="studio-brand">
-          <span className="studio-brand-badge">🎨</span>
-          <strong>IsaStudio</strong>
-        </div>
-        <nav className="studio-tabs" aria-label="Herramientas de IsaStudio">
-          {ORDER.map((k) => (
-            <button key={k} className="studio-tab" disabled={busy} onClick={() => setKind(k)} title={KIND_META[k].blurb}>
-              <span>{KIND_META[k].emoji}</span>
-              {KIND_META[k].label}
-            </button>
-          ))}
-        </nav>
-      </div>
-
-      <header className="studio-head">
-        <button className="studio-back" onClick={() => navigate({ to: "/" })}>← Volver a IsaBot</button>
-        <h1>🎨 IsaStudio</h1>
-        <p>Elige una plantilla, edita en el lienzo y exporta a PDF o imagen al instante. Todo gratis y guardado en tu cuenta.</p>
+    <div className="sh-page">
+      <header className="sh-top">
+        <button className="sh-back" onClick={() => navigate({ to: "/" })}><ArrowLeft size={16} /> IsaHaven</button>
+        <div className="sh-brand"><span className="sh-logo"><LayoutGrid size={18} /></span><strong>IsaStudio</strong></div>
+        <button className="sh-create" disabled={busy} onClick={() => void blank(1080, 1080, "Diseño sin título")}><Plus size={18} /> Crear un diseño</button>
       </header>
 
-      {/* ── Espacio de trabajo tipo Canva ── */}
-      <div className="canva-shell">
-        <aside className="canva-side">
-          <h3>Plantillas</h3>
-          <div className="canva-templates">
-            {ORDER.map((k) => (
-              <button
-                key={k}
-                className={`canva-template${k === kind ? " active" : ""}`}
-                onClick={() => setKind(k)}
-              >
-                <span className="emoji">{KIND_META[k].emoji}</span>
-                <span>
-                  <b>{KIND_META[k].label}</b>
-                  <small>{KIND_META[k].blurb}</small>
-                </span>
+      <section className="sh-hero">
+        <div className="sh-hero-glow" aria-hidden />
+        <div className="sh-hero-grid" aria-hidden />
+        <p className="sh-hero-eyebrow">Tu estudio creativo</p>
+        <h1>¿Qué vas a diseñar hoy?</h1>
+        <label className="sh-search">
+          <Search size={20} />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Busca plantillas o tus diseños: portada, story, planner…" />
+        </label>
+        <div className="sh-orbs">
+          {ORBS.map((o) => (
+            <button
+              key={o.key}
+              className={`sh-orb${orb === o.key && !o.kind ? " on" : ""}`}
+              disabled={busy && !!o.kind}
+              onClick={() => (o.kind ? void newProject(o.kind) : (setOrb(o.key), setQuery("")))}
+            >
+              <span className="sh-orb-icon" style={{ background: o.grad }}>{o.icon}</span>
+              <span>{o.label}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {error && <p className="sh-error">{error}</p>}
+      {busy && <p className="sh-busy">Abriendo el editor…</p>}
+
+      {!q && (
+        <section className="sh-section">
+          <div className="sh-section-head"><h2>Empieza en blanco</h2></div>
+          <div className="sh-sizes">
+            {SIZES.slice(0, 9).map((s) => {
+              const k = 64 / Math.max(s.w, s.h);
+              return (
+                <button key={s.key} className="sh-size" disabled={busy} onClick={() => void blank(s.w, s.h, s.label)}>
+                  <span className="sh-size-box"><i style={{ width: s.w * k, height: s.h * k }} /></span>
+                  <strong>{s.label}</strong>
+                  <small>{s.w} × {s.h} px</small>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      <section className="sh-section">
+        <div className="sh-section-head">
+          <h2>{q ? `Plantillas para “${query.trim()}”` : orb === "all" ? "Plantillas para ti" : `Plantillas · ${active?.label ?? ""}`}</h2>
+          <span>{templates.length} plantillas</span>
+        </div>
+        {templates.length === 0 ? <p className="sh-empty">No hay plantillas con esa búsqueda. Prueba con «post», «libro» o «planner».</p> : (
+          <div className="sh-templates">
+            {templates.map((t) => (
+              <button key={t.key} className="sh-tpl" disabled={busy} onClick={() => void newProject("design", t.label, cloneDoc(t.doc))}>
+                <span className="sh-tpl-thumb"><DesignView doc={t.doc} width={t.doc.w >= t.doc.h ? 220 : Math.round(220 * (t.doc.w / t.doc.h))} /></span>
+                <strong>{t.label}</strong>
+                <small>{t.cat}</small>
               </button>
             ))}
           </div>
-        </aside>
-
-        <section className="canva-stage">
-          <div className="canva-toolbar">
-            <strong style={{ color: "#4a2b8a" }}>{meta.emoji} {meta.label}</strong>
-            <button className="primary" disabled={busy} onClick={() => void newProject(kind)}>
-              ✨ Crear con esta plantilla
-            </button>
-            {last && (
-              <button onClick={() => navigate({ to: "/studio/$id", params: { id: last.id } })}>
-                ↩️ Seguir con “{last.title}”
-              </button>
-            )}
-            <button
-              onClick={() => {
-                if (last?.thumbnail) downloadDataUrl(last.thumbnail, `${last.title || "isastudio"}.png`);
-                else if (last) navigate({ to: "/studio/$id", params: { id: last.id } });
-              }}
-            >
-              🖼️ Exportar imagen
-            </button>
-            <button
-              onClick={() => {
-                if (last) navigate({ to: "/studio/$id", params: { id: last.id } });
-              }}
-            >
-              🖨️ Exportar PDF
-            </button>
-          </div>
-
-          <div
-            className={`canva-canvas${dragOver ? " drag" : ""}`}
-            style={{ background: meta.gradient }}
-            onDragOver={(e) => {
-              e.preventDefault();
-              setDragOver(true);
-            }}
-            onDragLeave={() => setDragOver(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setDragOver(false);
-              void newProject(kind);
-            }}
-          >
-            {last?.thumbnail ? (
-              <img src={last.thumbnail} alt={last.title} style={{ maxHeight: 260, borderRadius: 14 }} />
-            ) : (
-              <div>
-                <div className="big">{meta.emoji}</div>
-                <strong>Lienzo de {meta.label}</strong>
-                <p style={{ fontSize: 13, margin: "6px 0 0" }}>
-                  Arrastra una imagen aquí o pulsa “Crear con esta plantilla” para abrir el editor.
-                </p>
-              </div>
-            )}
-          </div>
-
-          <div className="canva-drops">
-            <div className="canva-drop">🖼️ Suelta imágenes</div>
-            <div className="canva-drop">🔤 Añade texto</div>
-            <div className="canva-drop">🎨 Formas y colores</div>
-            <div className="canva-drop">🤖 Genera con IA</div>
-          </div>
-        </section>
-      </div>
-
-      <section className="studio-list">
-        <h2>Mis proyectos {projects.length > 0 && <span>({projects.length})</span>}</h2>
-        {loading && <p className="studio-hint">Cargando tus creaciones…</p>}
-        {error && <p className="studio-error">{error}</p>}
-        {!loading && projects.length === 0 && (
-          <p className="studio-hint">Todavía no tienes proyectos. Elige una plantilla a la izquierda 🌸</p>
         )}
-        <div className="studio-grid">
-          {projects.map((p) => (
-            <article key={p.id} className="studio-card">
-              <div className="studio-window">
-                <i /><i /><i />
-                <b>{KIND_META[p.kind]?.emoji} {KIND_META[p.kind]?.label}</b>
-              </div>
-              <button
-                className="studio-card-preview"
-                style={{ background: KIND_META[p.kind]?.gradient }}
-                onClick={() => navigate({ to: "/studio/$id", params: { id: p.id } })}
-              >
+      </section>
+
+      <section className="sh-section">
+        <div className="sh-section-head"><h2>Tus diseños</h2>{projects.length > 0 && <span>{projects.length}</span>}</div>
+        {loading && <p className="sh-empty">Cargando tus diseños…</p>}
+        {!loading && shownProjects.length === 0 && <p className="sh-empty">{q ? "Ningún diseño tuyo tiene ese nombre." : "Aún no tienes diseños. Elige una plantilla o empieza en blanco."}</p>}
+        <div className="sh-projects">
+          {shownProjects.map((p) => (
+            <article key={p.id} className="sh-project">
+              <button className="sh-project-thumb" style={{ background: KIND_META[p.kind]?.gradient }} onClick={() => navigate({ to: "/studio/$id", params: { id: p.id } })}>
                 {p.thumbnail ? <img src={p.thumbnail} alt={p.title} /> : <span>{KIND_META[p.kind]?.emoji}</span>}
               </button>
-              <div className="studio-card-body">
-                <strong>{p.title}</strong>
-                <small>
-                  {KIND_META[p.kind]?.label} · {new Date(p.updated_at).toLocaleDateString("es")}
-                </small>
-                <div className="studio-card-actions">
-                  <button
-                    onClick={async () => {
-                      const title = window.prompt("Nuevo nombre", p.title);
-                      if (!title) return;
-                      await rename({ data: { id: p.id, title } });
-                      void load();
-                    }}
-                  >
-                    ✏️
-                  </button>
-                  <button
-                    onClick={async () => {
-                      await copy({ data: { id: p.id } });
-                      void load();
-                    }}
-                  >
-                    ⧉
-                  </button>
-                  <button
-                    onClick={async () => {
-                      if (!window.confirm(`¿Borrar "${p.title}"?`)) return;
-                      await remove({ data: { id: p.id } });
-                      void load();
-                    }}
-                  >
-                    🗑️
-                  </button>
-                </div>
+              <div className="sh-project-body">
+                <strong title={p.title}>{p.title}</strong>
+                <small>{KIND_META[p.kind]?.label} · {new Date(p.updated_at).toLocaleDateString("es")}</small>
+              </div>
+              <div className="sh-project-actions">
+                <button aria-label="Cambiar nombre" onClick={async () => { const title = window.prompt("Nuevo nombre", p.title); if (!title) return; await rename({ data: { id: p.id, title } }); void load(); }}><Pencil size={15} /></button>
+                <button aria-label="Duplicar" onClick={async () => { await copy({ data: { id: p.id } }); void load(); }}><Copy size={15} /></button>
+                <button aria-label="Borrar" onClick={async () => { if (!window.confirm(`¿Borrar "${p.title}"?`)) return; await remove({ data: { id: p.id } }); void load(); }}><Trash2 size={15} /></button>
               </div>
             </article>
           ))}

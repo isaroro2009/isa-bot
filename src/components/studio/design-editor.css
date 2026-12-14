@@ -171,3 +171,123 @@
 .studio-page.editor:has(.ds-editor) .ds-editor { flex: 1; height: auto; min-height: 0; }
 @media (max-width: 1500px) { .ds-editor.with-panel .ds-tb .ds-tb-btn.text span { display: none; } }
 @media (max-width: 1180px) { .ds-tb .ds-tb-btn.text span { display: none; } }
+
+/* ═════════════ Tema futurista de IsaStudio ═════════════ */
+.ds-editor {
+  --ds-neon: linear-gradient(135deg, #8b5cf6 0%, #6366f1 45%, #22d3ee 100%);
+  --ds-neon-pink: linear-gradient(135deg, #ec4899, #8b5cf6);
+  --ds-dark: #0e0b1d; --ds-dark-2: #17132c; --ds-dark-3: #221d3d; --ds-dark-line: rgb(255 255 255 / .08);
+  --ds-glow: 0 0 0 1px rgb(139 92 246 / .45), 0 8px 24px -8px rgb(99 102 241 / .7);
+  --ds-plum: #7c3aed; --ds-plum-soft: #efe9ff;
+  background: #e9e6f3;
+}
+
+/* Riel oscuro con brillo */
+.ds-rail { background: var(--ds-dark); border-right: 1px solid var(--ds-dark-line); gap: 4px; }
+.ds-rail button { color: #a8a2c3; border-radius: 12px; transition: background .15s, color .15s, box-shadow .15s; }
+.ds-rail button:hover { background: rgb(255 255 255 / .06); color: #fff; }
+.ds-rail button.on { color: #fff; background: rgb(139 92 246 / .18); box-shadow: inset 0 0 0 1px rgb(167 139 250 / .5), 0 0 18px -4px rgb(139 92 246 / .8); }
+.ds-rail button.on svg { filter: drop-shadow(0 0 6px rgb(34 211 238 / .8)); color: #c4b5fd; }
+
+/* Panel oscuro tipo vidrio */
+.ds-panel { background: var(--ds-dark-2); color: #ece9f7; border-right: 1px solid var(--ds-dark-line); }
+.ds-panel-head h3 { font-family: "Space Grotesk", "DM Sans", sans-serif; font-weight: 700; letter-spacing: -.01em; color: #fff; }
+.ds-panel-head button { color: #a8a2c3; }
+.ds-panel-head button:hover { background: rgb(255 255 255 / .08); color: #fff; }
+.ds-panel-sub { color: #8f88ad; }
+.ds-panel-note { color: #a8a2c3; }
+.ds-search { display: flex; align-items: center; gap: 8px; height: 42px; margin: 4px 0 14px; padding: 0 12px; border-radius: 12px; background: var(--ds-dark-3); border: 1px solid var(--ds-dark-line); color: #a8a2c3; }
+.ds-search:focus-within { box-shadow: var(--ds-glow); }
+.ds-search input { flex: 1; min-width: 0; border: 0; background: none; color: #fff; font: inherit; font-size: 14px; outline: 0; }
+.ds-search input::placeholder { color: #8f88ad; }
+.ds-search button { border: 0; background: none; color: #a8a2c3; cursor: pointer; display: grid; padding: 2px; }
+.ds-chips button { background: transparent; border-color: rgb(255 255 255 / .14); color: #d9d4ee; }
+.ds-chips button:hover { border-color: rgb(167 139 250 / .7); }
+.ds-chips button.on { background: var(--ds-neon); border-color: transparent; color: #fff; box-shadow: 0 4px 16px -6px rgb(99 102 241 / .9); }
+.ds-tpl { color: #c9c3e0; }
+.ds-tpl:hover { background: rgb(255 255 255 / .05); border-color: rgb(167 139 250 / .5); }
+.ds-tpl > div { box-shadow: 0 10px 24px -12px rgb(0 0 0 / .7); transition: transform .2s; }
+.ds-tpl:hover > div { transform: translateY(-3px) scale(1.02); }
+.ds-shape-grid button { background: var(--ds-dark-3); border-color: var(--ds-dark-line); }
+.ds-shape-grid button:hover { border-color: #a78bfa; box-shadow: var(--ds-glow); }
+.ds-shape-grid svg { fill: #c4b5fd; }
+.ds-emoji-grid button:hover { background: rgb(255 255 255 / .08); transform: scale(1.12); }
+.ds-emoji-grid button { transition: transform .12s; }
+.ds-text-preset { background: var(--ds-dark-3); border-color: var(--ds-dark-line); color: #fff; }
+.ds-text-preset:hover, .ds-style-grid button:hover { border-color: #a78bfa; box-shadow: var(--ds-glow); }
+.ds-style-grid button { background: #f6f3ff; border-color: transparent; }
+.ds-primary { background: var(--ds-neon); box-shadow: 0 8px 22px -10px rgb(99 102 241 / .9); }
+.ds-primary:hover:not(:disabled) { filter: brightness(1.1); }
+.ds-primary.ghost { background: transparent; color: #c4b5fd !important; border-color: rgb(167 139 250 / .6); box-shadow: none; }
+.ds-input { background: var(--ds-dark-3); border-color: var(--ds-dark-line); color: #fff; }
+.ds-input::placeholder { color: #8f88ad; }
+.ds-input:focus { outline: 0; box-shadow: var(--ds-glow); }
+.ds-upload-grid button { background: var(--ds-dark-3); border-color: var(--ds-dark-line); }
+.ds-swatches button, .ds-swatch-custom { border-color: rgb(255 255 255 / .16); }
+.ds-pop .ds-swatches button { border-color: rgb(31 27 36 / .14); }
+.ds-size-list button { color: #e3dff2; }
+.ds-size-list button small { color: #8f88ad; }
+.ds-size-list button:hover { background: rgb(255 255 255 / .05); border-color: rgb(255 255 255 / .1); }
+.ds-size-list button.on { background: rgb(139 92 246 / .2); color: #fff; }
+.ds-layer { border-color: var(--ds-dark-line); color: #e3dff2; }
+.ds-layer.on { background: rgb(139 92 246 / .2); border-color: #a78bfa; }
+.ds-layer button { color: #a8a2c3; }
+.ds-layer button:hover { background: rgb(255 255 255 / .08); color: #fff; }
+
+/* Barra superior: herramientas en una cápsula flotante */
+.ds-topbar { background: transparent; border-bottom: 0; padding: 12px 16px 6px; gap: 10px; }
+.ds-topbar-left, .ds-tb { background: #fff; border-radius: 14px; padding: 4px 6px; box-shadow: 0 1px 2px rgb(14 11 29 / .06), 0 8px 24px -14px rgb(14 11 29 / .45); }
+.ds-tb { flex: 0 1 auto; }
+.ds-topbar-left .ds-tb-sep { display: none; }
+.ds-tb-btn.on { background: #efe9ff; color: #6d28d9; }
+.ds-topbar-right .ds-pop-wrap > .ds-tb-btn { height: 42px; padding: 0 18px; border-radius: 12px; background: var(--ds-neon); color: #fff; font-weight: 700; box-shadow: 0 10px 26px -10px rgb(99 102 241 / .95); }
+.ds-topbar-right .ds-pop-wrap > .ds-tb-btn:hover { filter: brightness(1.08); background: var(--ds-neon); }
+.ds-topbar-right .ds-pop-wrap > .ds-tb-btn span { display: inline !important; }
+.ds-busy { color: #6d28d9; font-weight: 600; }
+.ds-font, .ds-num { border-color: #e6e1f2; }
+.ds-font:focus, .ds-num:focus-within { outline: 0; box-shadow: var(--ds-glow); }
+
+/* Lienzo con rejilla de puntos */
+.ds-canvas-wrap {
+  background-color: #e9e6f3;
+  background-image: radial-gradient(rgb(99 102 241 / .16) 1px, transparent 1px);
+  background-size: 22px 22px;
+  padding: 48px 40px 72px;
+}
+.ds-stage { box-shadow: 0 0 0 1px rgb(14 11 29 / .06), 0 24px 60px -24px rgb(49 27 120 / .55); border-radius: 2px; }
+.ds-page-label { position: absolute; left: 0; bottom: calc(100% + 10px); display: flex; gap: 4px; font-size: 13px; font-weight: 600; color: #4a4466; white-space: nowrap; pointer-events: none; }
+.ds-page-label em { font-style: normal; font-weight: 400; color: #8a83a6; overflow: hidden; text-overflow: ellipsis; max-width: 40ch; }
+.ds-sel { outline: 2px solid #8b5cf6; box-shadow: 0 0 0 4px rgb(139 92 246 / .14); }
+.ds-hit:hover { outline: 1.5px solid rgb(139 92 246 / .6); }
+.ds-h { border-color: #8b5cf6; }
+.ds-rot { border-color: #c4b5fd; color: #6d28d9; }
+.ds-guide { background: linear-gradient(180deg, #ec4899, #22d3ee); box-shadow: 0 0 6px rgb(236 72 153 / .7); }
+.ds-guide.h { background: linear-gradient(90deg, #ec4899, #22d3ee); }
+.ds-inline-text { outline-color: #8b5cf6; }
+
+/* Zoom */
+.ds-zoombar { border: 0; border-radius: 14px; padding: 6px 8px; gap: 6px; box-shadow: 0 1px 2px rgb(14 11 29 / .06), 0 10px 26px -12px rgb(14 11 29 / .5); }
+.ds-zoom-range { width: 120px; accent-color: #7c3aed; }
+
+/* Encabezado del editor (página) */
+.studio-page.editor:has(.ds-editor) .studio-editor-bar {
+  position: relative; min-height: 58px;
+  background: linear-gradient(100deg, #0e0b1d 0%, #1d1540 38%, #3b1f7a 70%, #1e3a8a 100%);
+  box-shadow: none;
+}
+.studio-page.editor:has(.ds-editor) .studio-editor-bar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, #22d3ee, #8b5cf6, #ec4899, transparent);
+  background-size: 200% 100%; animation: ds-flow 6s linear infinite; opacity: .9;
+}
+@keyframes ds-flow { to { background-position: -200% 0; } }
+.studio-page.editor:has(.ds-editor) .studio-brand-badge { filter: drop-shadow(0 0 8px rgb(34 211 238 / .7)); }
+.studio-page.editor:has(.ds-editor) .studio-kind-tag { background: rgb(255 255 255 / .1) !important; }
+
+@media (prefers-reduced-motion: reduce) { .studio-page.editor:has(.ds-editor) .studio-editor-bar::after { animation: none; } }
+@media (max-width: 860px) {
+  .ds-rail { background: var(--ds-dark); border-top: 1px solid var(--ds-dark-line); }
+  .ds-topbar { padding: 8px; }
+  .ds-zoom-range { display: none; }
+  .ds-canvas-wrap { padding: 36px 14px 64px; }
+}

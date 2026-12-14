@@ -1,7 +1,7 @@
 import {
   AlignCenter, AlignLeft, AlignRight, ArrowDownToLine, ArrowUpToLine, Bold, CaseUpper, ChevronDown, ChevronUp,
   Copy, Download, Eye, EyeOff, FlipHorizontal2, FlipVertical2, ImagePlus, Italic, LayoutTemplate, Layers, Lock,
-  Maximize2, Minus, PaintBucket, Plus, Redo2, Shapes, Sparkles, Trash2, Type, Underline, Undo2, Unlock, Upload, X,
+  Maximize2, Minus, PaintBucket, Plus, Redo2, Search, Shapes, Sparkles, Trash2, Type, Underline, Undo2, Unlock, Upload, X,
   ZoomIn, ZoomOut,
 } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -110,6 +110,7 @@ export function DesignEditor({ doc, onChange, onAiImage, onAiText, title }: Prop
   const [fontsTick, setFontsTick] = useState(0);
   const [uploads, setUploads] = useState<string[]>([]);
   const [tplCat, setTplCat] = useState(TEMPLATE_CATS[0]);
+  const [query, setQuery] = useState("");
   const [aiPrompt, setAiPrompt] = useState("");
   const [aiTextPrompt, setAiTextPrompt] = useState("");
   const [aiBusy, setAiBusy] = useState<"img" | "txt" | null>(null);
@@ -473,13 +474,14 @@ export function DesignEditor({ doc, onChange, onAiImage, onAiText, title }: Prop
     return [...s];
   }, [uploads, items]);
 
+  const q = query.trim().toLowerCase();
   function renderPanel() {
     switch (panel) {
       case "templates":
         return (<>
-          <div className="ds-chips">{TEMPLATE_CATS.map((c) => <button key={c} className={c === tplCat ? "on" : ""} onClick={() => setTplCat(c)}>{c}</button>)}</div>
+          {!query && <div className="ds-chips">{TEMPLATE_CATS.map((c) => <button key={c} className={c === tplCat ? "on" : ""} onClick={() => setTplCat(c)}>{c}</button>)}</div>}
           <div className="ds-tpl-grid">
-            {TEMPLATES.filter((t) => t.cat === tplCat).map((t) => (
+            {TEMPLATES.filter((t) => (q ? `${t.label} ${t.cat}`.toLowerCase().includes(q) : t.cat === tplCat)).map((t) => (
               <button key={t.key} className="ds-tpl" onClick={() => {
                 if (docRef.current.items.length && !window.confirm("¿Reemplazar el diseño actual por esta plantilla? Puedes deshacerlo con Ctrl+Z.")) return;
                 commit(cloneDoc(t.doc)); setSel([]); setZoomPref(null);
@@ -494,13 +496,13 @@ export function DesignEditor({ doc, onChange, onAiImage, onAiText, title }: Prop
         return (<>
           <p className="ds-panel-sub">Formas</p>
           <div className="ds-shape-grid">
-            {SHAPES.map((s) => (
+            {SHAPES.filter((s) => !q || s.label.toLowerCase().includes(q) || "formas".includes(q)).map((s) => (
               <button key={s.kind} title={s.label} aria-label={s.label} onClick={() => addShape(s.kind)}>
                 <svg viewBox="0 0 60 60"><path d={s.kind === "line" ? "M4 28H56V32H4Z" : shapePath(s.kind, 52, s.kind === "arrow" ? 30 : 52, s.kind === "rect" ? 6 : 0)} transform={s.kind === "line" ? undefined : `translate(4 ${s.kind === "arrow" ? 15 : 4})`} /></svg>
               </button>
             ))}
           </div>
-          {STICKERS.map((g) => (
+          {STICKERS.filter((g) => !q || g.cat.toLowerCase().includes(q)).map((g) => (
             <div key={g.cat}>
               <p className="ds-panel-sub">{g.cat}</p>
               <div className="ds-emoji-grid">{g.list.map((em, k) => <button key={g.cat + k} onClick={() => addEmoji(em)}>{em}</button>)}</div>
@@ -725,7 +727,16 @@ export function DesignEditor({ doc, onChange, onAiImage, onAiText, title }: Prop
             <h3>{RAIL.find((r) => r.key === panel)?.label}</h3>
             <button aria-label="Cerrar panel" onClick={() => setPanel(null)}><X size={18} /></button>
           </div>
-          <div className="ds-panel-body">{renderPanel()}</div>
+          <div className="ds-panel-body">
+            {(panel === "templates" || panel === "elements") && (
+              <div className="ds-search">
+                <Search size={16} />
+                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={panel === "templates" ? "Buscar plantillas" : "Buscar formas y stickers"} />
+                {query && <button aria-label="Borrar búsqueda" onClick={() => setQuery("")}><X size={14} /></button>}
+              </div>
+            )}
+            {renderPanel()}
+          </div>
         </aside>
       )}
 
@@ -757,6 +768,7 @@ export function DesignEditor({ doc, onChange, onAiImage, onAiText, title }: Prop
           onDrop={(e) => { e.preventDefault(); void onFiles(e.dataTransfer.files); }}
         >
           <div className="ds-stage" ref={stageRef} style={{ width: doc.w * zoom, height: doc.h * zoom }}>
+            <div className="ds-page-label"><span>Página 1</span>{title ? <em> · {title}</em> : null}</div>
             <div className="ds-page" style={{ width: doc.w, height: doc.h, transform: `scale(${zoom})`, background: bgCss(doc) }}>
               {items.map((it) => <ItemView key={it.id} it={it} editingText={editing === it.id} tick={fontsTick} />)}
             </div>
@@ -820,6 +832,7 @@ export function DesignEditor({ doc, onChange, onAiImage, onAiText, title }: Prop
 
         <div className="ds-zoombar">
           <button aria-label="Alejar" onClick={() => setZoomPref(Math.max(0.05, +(zoom / 1.2).toFixed(3)))}><ZoomOut size={16} /></button>
+          <input className="ds-zoom-range" type="range" min={5} max={300} value={Math.round(zoom * 100)} aria-label="Zoom" onChange={(e) => setZoomPref(Number(e.target.value) / 100)} />
           <button className="ds-zoom-val" onClick={() => setZoomPref(null)} title="Ajustar a la pantalla">{Math.round(zoom * 100)}%</button>
           <button aria-label="Acercar" onClick={() => setZoomPref(Math.min(4, +(zoom * 1.2).toFixed(3)))}><ZoomIn size={16} /></button>
           <span className="ds-zoom-size">{doc.w} × {doc.h}</span>
