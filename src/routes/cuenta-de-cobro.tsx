@@ -40,7 +40,7 @@ const START: State = {
   clientName: "", clientId: "",
   myName: "", myIdType: "C.C.", myId: "", myPhone: "", myEmail: "", myAddress: "",
   items: [{ id: uid(), desc: "", qty: "1", price: "" }],
-  payment: "", notes: "", noVat: true,
+  payment: "", notes: "", noVat: false,
 };
 
 const num = (v: string) => {
