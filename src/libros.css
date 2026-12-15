@@ -33,3 +33,7 @@
   .lb-book p { font-size: 14px; }
   .lb-buy { align-self: stretch; padding: 0 10px; font-size: 14px; }
 }
+
+.lb-count { margin: 4px 0 18px; font-size: 15px; color: var(--haven-muted); }
+.lb-count strong { font-family: var(--font-display); font-weight: 400; font-size: 34px; color: var(--haven-purple); margin: 0 2px 0 6px; }
+.lb-count strong:first-child { margin-left: 0; }

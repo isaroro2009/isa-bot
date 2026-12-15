@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import temporales from "@/assets/portfolio/temporales.jpg";
 import { storeBooks, KDP_AUTHOR_URL, type StoreBook } from "@/lib/library";
 import "@/pro.css";
 import "@/libros.css";
@@ -33,6 +34,44 @@ function seasonal(month: number): { id: string; eyebrow: string; line: string } 
   if (month === 10 || month === 11) return { id: "papa-noel", eyebrow: "Para esta Navidad", line: "Un cuento navideño que pasa en el año 2170: Papá Noel ya no usa trineo, reparte los regalos con un dron." };
   if (month === 0 || month === 1) return { id: "valentine", eyebrow: "Para San Valentín", line: "Corazones y animalitos tiernos para colorear. Un detalle para niños, amigos o compañeros del salón." };
   return null;
+}
+
+/** Próximo lanzamiento: 19 de enero de 2027, hora de Colombia. */
+const NEXT_RELEASE = { title: "Aventuras Temporales", date: new Date("2027-01-19T00:00:00-05:00"), label: "martes 19 de enero de 2027" };
+
+function NextRelease() {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(t);
+  }, []);
+  if (now === null) return null;
+  const ms = NEXT_RELEASE.date.getTime() - now;
+  const out = ms <= 0;
+  // Pasados 60 días del lanzamiento, la sección se quita sola.
+  if (ms < -60 * 86_400_000) return null;
+  const days = Math.floor(ms / 86_400_000), hours = Math.floor((ms % 86_400_000) / 3_600_000);
+  return (
+    <section className="lb-feature-wrap" aria-label={out ? "Libro nuevo" : "Próximo libro"}>
+      <div className="lb-feature lb-next">
+        <a className="lb-feature-cover" href={KDP_AUTHOR_URL} target="_blank" rel="noopener noreferrer">
+          <img src={temporales} alt={`Portada de ${NEXT_RELEASE.title}`} />
+        </a>
+        <div>
+          <p className="pro-eyebrow">{out ? "¡Ya salió!" : "Próximo libro"}</p>
+          <h2>{NEXT_RELEASE.title}</h2>
+          {out
+            ? <p className="lb-feature-line">Mi libro nuevo ya está en Amazon.</p>
+            : <>
+                <p className="lb-feature-line">Sale el {NEXT_RELEASE.label} en Amazon.</p>
+                <p className="lb-count" aria-live="off"><strong>{days}</strong> {days === 1 ? "día" : "días"} <strong>{hours}</strong> {hours === 1 ? "hora" : "horas"}</p>
+              </>}
+          <a className="pro-btn" href={KDP_AUTHOR_URL} target="_blank" rel="noopener noreferrer">{out ? "Verlo en Amazon" : "Seguir mi página de autora"} <ArrowUpRight size={16} /></a>
+        </div>
+      </div>
+    </section>
+  );
 }
 
 function BookCard({ b }: { b: StoreBook }) {
@@ -74,6 +113,8 @@ function LibrosPage() {
           Soy Isabella Rodríguez Roque. Escribo e ilustro libros para niños y jóvenes: aventuras, hadas, muñequitas kawaii y actividades para aprender jugando. Todos están en Amazon.
         </p>
       </header>
+
+      <NextRelease />
 
       {featured && feature && (
         <section className="lb-feature-wrap" aria-label={feature.eyebrow}>
