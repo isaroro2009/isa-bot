@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { ArrowLeft, BookOpen, Brush, Copy, FileText, Grid3x3, LayoutGrid, Pencil, Plus, Presentation, Printer, Search, Smartphone, Sparkles, Table2, Trash2, CalendarDays } from "lucide-react";
+import { ArrowLeft, BookOpen, Brush, Copy, FileText, Grid3x3, LayoutGrid, Pencil, Plus, Presentation, Printer, Search, Smartphone, Sparkles, Table2, Trash2, CalendarDays, Clapperboard } from "lucide-react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -39,7 +39,7 @@ export const Route = createFileRoute("/_authenticated/studio/")({
   component: StudioGallery,
 });
 
-const ORDER: StudioKind[] = ["design", "paint", "pixel", "doc", "slides", "sheet"];
+const ORDER: StudioKind[] = ["design", "paint", "pixel", "doc", "slides", "sheet", "video"];
 
 type Orb = { key: string; label: string; icon: ReactNode; cats?: string[]; kind?: StudioKind; grad: string };
 const ORBS: Orb[] = [
@@ -49,6 +49,7 @@ const ORBS: Orb[] = [
   { key: "print", label: "Impresos", icon: <Printer />, cats: ["Eventos", "Negocios"], grad: "linear-gradient(135deg,#14b8a6,#3b82f6)" },
   { key: "planners", label: "Planners", icon: <CalendarDays />, cats: ["Planners"], grad: "linear-gradient(135deg,#f59e0b,#ec4899)" },
   { key: "slides", label: "Presentaciones", icon: <Presentation />, cats: ["Presentaciones"], grad: "linear-gradient(135deg,#0ea5e9,#8b5cf6)" },
+  { key: "video", label: "Video corto", icon: <Clapperboard />, kind: "video", grad: "linear-gradient(135deg,#ef4444,#f59e0b)" },
   { key: "doc", label: "Documento", icon: <FileText />, kind: "doc", grad: "linear-gradient(135deg,#64748b,#334155)" },
   { key: "sheet", label: "Hoja de cálculo", icon: <Table2 />, kind: "sheet", grad: "linear-gradient(135deg,#22c55e,#0d9488)" },
   { key: "paint", label: "Pintura", icon: <Brush />, kind: "paint", grad: "linear-gradient(135deg,#f43f5e,#a855f7)" },

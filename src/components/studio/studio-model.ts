@@ -34,6 +34,12 @@ export const KIND_META: Record<
     blurb: "Diapositivas 16:9 y modo presentar",
     gradient: "linear-gradient(135deg,#ffe6c7,#e0d5ff)",
   },
+  video: {
+    emoji: "🎬",
+    label: "Video corto",
+    blurb: "Escenas animadas para reels, historias y TikTok",
+    gradient: "linear-gradient(135deg,#ffd6ec,#c9f2ff)",
+  },
   sheet: {
     emoji: "📊",
     label: "Hoja de cálculo",
@@ -214,9 +220,43 @@ export function defaultContent(kind: StudioKind): unknown {
       };
     case "sheet":
       return { cols: 8, rows: 20, cells: {} as Record<string, string> };
+    case "video":
+      return newVideoDoc(1080, 1920);
   }
 }
 
 export function uid(): string {
   return Math.random().toString(36).slice(2, 10);
+}
+
+/* ───────────── Video corto (IsaStudio) ───────────── */
+
+export type VideoTransition = "fade" | "slide" | "zoom" | "cut";
+export type VideoAnim = "none" | "rise" | "pop" | "cascade";
+export type VideoScene = { id: string; doc: DesignDoc; dur: number; trans: VideoTransition; anim: VideoAnim };
+export type VideoDoc = { w: number; h: number; scenes: VideoScene[] };
+
+export const VIDEO_FORMATS: Array<{ key: string; label: string; w: number; h: number }> = [
+  { key: "story", label: "9:16 · Reels y TikTok", w: 1080, h: 1920 },
+  { key: "square", label: "1:1 · Publicación", w: 1080, h: 1080 },
+  { key: "wide", label: "16:9 · YouTube", w: 1920, h: 1080 },
+];
+
+export function newVideoScene(w: number, h: number, title = "Escribe tu idea", bg = "#6B4E8C"): VideoScene {
+  const size = Math.round(Math.min(w, h) * 0.1);
+  return {
+    id: uid(),
+    dur: 3,
+    trans: "fade",
+    anim: "rise",
+    doc: {
+      w, h, bg, items: [
+        { id: uid(), type: "text", x: Math.round(w * 0.08), y: Math.round(h * 0.42), w: Math.round(w * 0.84), h: Math.round(size * 1.2 * 2), text: title, size, weight: 700, color: "#ffffff", align: "center", font: "Fraunces" },
+      ],
+    },
+  };
+}
+
+export function newVideoDoc(w: number, h: number): VideoDoc {
+  return { w, h, scenes: [newVideoScene(w, h, "Tu historia empieza aquí"), newVideoScene(w, h, "Cuéntala en escenas cortas", "#C8664A")] };
 }

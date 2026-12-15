@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-export type StudioKind = "design" | "paint" | "pixel" | "doc" | "slides" | "sheet";
+export type StudioKind = "design" | "paint" | "pixel" | "doc" | "slides" | "sheet" | "video";
 
 export type StudioProject = {
   id: string;
@@ -18,7 +18,7 @@ export type StudioDoc = {
   content: any;
 };
 
-const KINDS: StudioKind[] = ["design", "paint", "pixel", "doc", "slides", "sheet"];
+const KINDS: StudioKind[] = ["design", "paint", "pixel", "doc", "slides", "sheet", "video"];
 
 export const listStudioProjects = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])

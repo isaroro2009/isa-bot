@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { getStudioProject, saveStudioProject, studioAiImage, studioAiText, type StudioProject } from "@/lib/studio.functions";
-import { KIND_META, defaultContent, type DesignDoc } from "@/components/studio/studio-model";
+import { KIND_META, defaultContent, type DesignDoc, type VideoDoc } from "@/components/studio/studio-model";
+import { VideoEditor } from "@/components/studio/VideoEditor";
 import { DesignEditor } from "@/components/studio/DesignEditor";
 import { PaintEditor, type PaintDoc } from "@/components/studio/PaintEditor";
 import { PixelEditor, pixelToPng, type PixelDoc } from "@/components/studio/PixelEditor";
@@ -184,8 +185,11 @@ function StudioEditorPage() {
         <span className="studio-kind-tag">{meta.emoji} {meta.label}</span>
         <div className="studio-bar-actions">
           <span className="studio-status">{status}</span>
-          <button className="studio-tool" onClick={() => { if (project.kind === "design") void renderDesignToPng(content as DesignDoc, 480).then((png) => doSave(png)).catch(() => doSave()); else void doSave(); }}>💾 Guardar</button>
-          {project.kind !== "design" && <button className="studio-tool ai" onClick={() => void exportProject()}>
+          <button className="studio-tool" onClick={() => {
+            const first = project.kind === "design" ? (content as DesignDoc) : project.kind === "video" ? (content as VideoDoc).scenes?.[0]?.doc : undefined;
+            if (first) void renderDesignToPng(first, 480).then((png) => doSave(png)).catch(() => doSave()); else void doSave();
+          }}>💾 Guardar</button>
+          {project.kind !== "design" && project.kind !== "video" && <button className="studio-tool ai" onClick={() => void exportProject()}>
             {project.kind === "doc" || project.kind === "slides" ? "🖨️ PDF" : project.kind === "sheet" ? "⬇️ CSV" : "⬇️ PNG"}
           </button>}
         </div>
@@ -197,6 +201,7 @@ function StudioEditorPage() {
       {project.kind === "doc" && <DocEditor doc={content as DocDoc} onChange={change} onAiText={onAiText} />}
       {project.kind === "slides" && <SlidesEditor doc={content as SlidesDoc} onChange={change} onAiText={onAiText} />}
       {project.kind === "sheet" && <SheetEditor doc={content as SheetDoc} onChange={change} />}
+      {project.kind === "video" && <VideoEditor doc={content as VideoDoc} onChange={change} onAiImage={onAiImage} onAiText={onAiText} title={project.title} />}
     </div>
   );
 }

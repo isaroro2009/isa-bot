@@ -202,18 +202,24 @@ function paintFill(ctx: CanvasRenderingContext2D, it: { fill?: string; fill2?: s
   return it.fill || fallback;
 }
 
-export async function drawDesign(ctx: CanvasRenderingContext2D, doc: DesignDoc) {
-  await loadDocFonts(doc);
+/** Ajuste por elemento para animar (videos): opacidad, desplazamiento y escala. */
+export type ItemFx = (it: DesignItem, index: number) => { alpha?: number; dx?: number; dy?: number; scale?: number } | null;
+
+export async function drawDesign(ctx: CanvasRenderingContext2D, doc: DesignDoc, fx?: ItemFx, opts: { skipFonts?: boolean } = {}) {
+  if (!opts.skipFonts) await loadDocFonts(doc);
   ctx.save();
   ctx.fillStyle = paintFill(ctx, { fill: doc.bg, fill2: doc.bg2, gradAngle: doc.bgAngle }, doc.w, doc.h, "#ffffff");
   ctx.fillRect(0, 0, doc.w, doc.h);
   ctx.restore();
 
-  for (const it of doc.items) {
+  for (const [index, it] of doc.items.entries()) {
     if (it.hidden) continue;
+    const f = fx?.(it, index);
+    if (f && (f.alpha ?? 1) <= 0) continue;
     ctx.save();
-    ctx.globalAlpha = it.opacity ?? 1;
-    ctx.translate(it.x + it.w / 2, it.y + it.h / 2);
+    ctx.globalAlpha = (it.opacity ?? 1) * (f?.alpha ?? 1);
+    ctx.translate(it.x + it.w / 2 + (f?.dx ?? 0), it.y + it.h / 2 + (f?.dy ?? 0));
+    if (f?.scale !== undefined && f.scale !== 1) ctx.scale(f.scale, f.scale);
     ctx.rotate(((it.rot ?? 0) * Math.PI) / 180);
     ctx.translate(-it.w / 2, -it.h / 2);
     const kind = itemShape(it);
