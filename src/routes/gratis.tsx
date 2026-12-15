@@ -35,7 +35,7 @@ const GROUPS: Array<{ eyebrow: string; title: string; tools: Tool[] }> = [
   {
     eyebrow: "Para profes",
     title: "En el aula",
-    tools: [{ title: "Herramientas para el aula", text: "Sorteo sin repetir, grupos al azar, temporizador y semáforo de ruido. En isaClass.", href: "https://isaclass.lovable.app/herramientas" }],
+    tools: [{ title: "Herramientas para el aula", text: "Sorteo sin repetir, grupos al azar, temporizador, semáforo de ruido y tabla de puntos a nota. En isaClass.", href: "https://isaclass.lovable.app/herramientas" }],
   },
 ];
 
