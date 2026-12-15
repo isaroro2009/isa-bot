@@ -93,6 +93,17 @@ function EmprendedoresPage() {
 
       <section className="pro-section">
         <div className="pro-section-head">
+          <p className="pro-eyebrow">Gratis, sin crear cuenta</p>
+          <h2>Herramientas para tu negocio</h2>
+        </div>
+        <ul className="emp-free">
+          <li><Link to="/calculadora-precios"><strong>Calculadora de precios</strong><span>Costos, tu tiempo, ganancia, IVA y comisiones: a cuánto vender.</span></Link></li>
+          <li><Link to="/codigo-qr"><strong>Código QR</strong><span>Para tu WhatsApp, tu menú o el wifi del local, listo para imprimir.</span></Link></li>
+        </ul>
+      </section>
+
+      <section className="pro-section">
+        <div className="pro-section-head">
           <p className="pro-eyebrow">Cómo empezar</p>
           <h2>De la idea a la publicación</h2>
         </div>
