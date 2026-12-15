@@ -16,7 +16,6 @@ export const Route = createFileRoute("/emprendedores")({
       { property: "og:url", content: "https://isarorostudio.com/emprendedores" },
       { property: "og:image", content: "https://isarorostudio.com/og-image.jpg" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: "https://isarorostudio.com/emprendedores" }],
   }),
