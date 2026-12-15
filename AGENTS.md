@@ -56,3 +56,4 @@
 - IsaStudio's short videos (kind "video") are lists of scenes, each a DesignDoc edited with the same DesignEditor; video-render.ts draws them through drawDesign (with a per-item animation callback) and records the canvas with MediaRecorder in the browser, adding the user's own audio file through WebAudio when given. No paid video service.
 - /codigo-qr crea códigos QR (WhatsApp, enlace, wifi, texto) en el navegador con la librería qrcode; la clave del wifi nunca se guarda en localStorage.
 - /cuenta-de-cobro arma una cuenta de cobro en el navegador (valor en letras con src/lib/numero-a-letras.ts) y se guarda en PDF con window.print y una hoja de impresión; los datos solo quedan en localStorage.
+- /gratis reúne las herramientas públicas gratis (notas, precios, cuenta de cobro, QR y las del aula en isaClass).

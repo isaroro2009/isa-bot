@@ -95,6 +95,7 @@ function EmprendedoresPage() {
         <div className="pro-section-head">
           <p className="pro-eyebrow">Gratis, sin crear cuenta</p>
           <h2>Herramientas para tu negocio</h2>
+          <Link to="/gratis" className="pro-link">Ver todas las herramientas gratis →</Link>
         </div>
         <ul className="emp-free">
           <li><Link to="/calculadora-precios"><strong>Calculadora de precios</strong><span>Costos, tu tiempo, ganancia, IVA y comisiones: a cuánto vender.</span></Link></li>
