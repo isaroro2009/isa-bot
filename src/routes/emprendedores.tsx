@@ -98,6 +98,7 @@ function EmprendedoresPage() {
         </div>
         <ul className="emp-free">
           <li><Link to="/calculadora-precios"><strong>Calculadora de precios</strong><span>Costos, tu tiempo, ganancia, IVA y comisiones: a cuánto vender.</span></Link></li>
+          <li><Link to="/cuenta-de-cobro"><strong>Cuenta de cobro</strong><span>Tus datos, el concepto y el valor en letras, lista para guardar en PDF.</span></Link></li>
           <li><Link to="/codigo-qr"><strong>Código QR</strong><span>Para tu WhatsApp, tu menú o el wifi del local, listo para imprimir.</span></Link></li>
         </ul>
       </section>

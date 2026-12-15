@@ -17,6 +17,7 @@ import { Route as BibliotecaRouteImport } from './routes/biblioteca'
 import { Route as EmpresasRouteImport } from './routes/empresas'
 import { Route as CalculadoraPreciosRouteImport } from './routes/calculadora-precios'
 import { Route as CodigoQrRouteImport } from './routes/codigo-qr'
+import { Route as CuentaDeCobroRouteImport } from './routes/cuenta-de-cobro'
 import { Route as CalculadoraNotasRouteImport } from './routes/calculadora-notas'
 import { Route as EmprendedoresRouteImport } from './routes/emprendedores'
 import { Route as HerramientasRouteImport } from './routes/herramientas'
@@ -111,6 +112,11 @@ const EmprendedoresRoute = EmprendedoresRouteImport.update({
 const CalculadoraNotasRoute = CalculadoraNotasRouteImport.update({
   id: '/calculadora-notas',
   path: '/calculadora-notas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CuentaDeCobroRoute = CuentaDeCobroRouteImport.update({
+  id: '/cuenta-de-cobro',
+  path: '/cuenta-de-cobro',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CodigoQrRoute = CodigoQrRouteImport.update({
@@ -450,6 +456,7 @@ export interface FileRoutesByFullPath {
   '/empresas': typeof EmpresasRoute
   '/calculadora-precios': typeof CalculadoraPreciosRoute
   '/codigo-qr': typeof CodigoQrRoute
+  '/cuenta-de-cobro': typeof CuentaDeCobroRoute
   '/calculadora-notas': typeof CalculadoraNotasRoute
   '/emprendedores': typeof EmprendedoresRoute
   '/herramientas': typeof HerramientasRoute
@@ -520,6 +527,7 @@ export interface FileRoutesByTo {
   '/empresas': typeof EmpresasRoute
   '/calculadora-precios': typeof CalculadoraPreciosRoute
   '/codigo-qr': typeof CodigoQrRoute
+  '/cuenta-de-cobro': typeof CuentaDeCobroRoute
   '/calculadora-notas': typeof CalculadoraNotasRoute
   '/emprendedores': typeof EmprendedoresRoute
   '/herramientas': typeof HerramientasRoute
@@ -591,6 +599,7 @@ export interface FileRoutesById {
   '/empresas': typeof EmpresasRoute
   '/calculadora-precios': typeof CalculadoraPreciosRoute
   '/codigo-qr': typeof CodigoQrRoute
+  '/cuenta-de-cobro': typeof CuentaDeCobroRoute
   '/calculadora-notas': typeof CalculadoraNotasRoute
   '/emprendedores': typeof EmprendedoresRoute
   '/herramientas': typeof HerramientasRoute
@@ -663,6 +672,7 @@ export interface FileRouteTypes {
     | '/empresas'
     | '/calculadora-precios'
     | '/codigo-qr'
+    | '/cuenta-de-cobro'
     | '/calculadora-notas'
     | '/emprendedores'
     | '/herramientas'
@@ -733,6 +743,7 @@ export interface FileRouteTypes {
     | '/empresas'
     | '/calculadora-precios'
     | '/codigo-qr'
+    | '/cuenta-de-cobro'
     | '/calculadora-notas'
     | '/emprendedores'
     | '/herramientas'
@@ -803,6 +814,7 @@ export interface FileRouteTypes {
     | '/empresas'
     | '/calculadora-precios'
     | '/codigo-qr'
+    | '/cuenta-de-cobro'
     | '/calculadora-notas'
     | '/emprendedores'
     | '/herramientas'
@@ -875,6 +887,7 @@ export interface RootRouteChildren {
   EmpresasRoute: typeof EmpresasRoute
   CalculadoraPreciosRoute: typeof CalculadoraPreciosRoute
   CodigoQrRoute: typeof CodigoQrRoute
+  CuentaDeCobroRoute: typeof CuentaDeCobroRoute
   CalculadoraNotasRoute: typeof CalculadoraNotasRoute
   EmprendedoresRoute: typeof EmprendedoresRoute
   HerramientasRoute: typeof HerramientasRoute
@@ -964,6 +977,13 @@ declare module '@tanstack/react-router' {
       path: '/calculadora-notas'
       fullPath: '/calculadora-notas'
       preLoaderRoute: typeof CalculadoraNotasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cuenta-de-cobro': {
+      id: '/cuenta-de-cobro'
+      path: '/cuenta-de-cobro'
+      fullPath: '/cuenta-de-cobro'
+      preLoaderRoute: typeof CuentaDeCobroRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/codigo-qr': {
@@ -1481,6 +1501,7 @@ const rootRouteChildren: RootRouteChildren = {
   EmpresasRoute: EmpresasRoute,
   CalculadoraPreciosRoute: CalculadoraPreciosRoute,
   CodigoQrRoute: CodigoQrRoute,
+  CuentaDeCobroRoute: CuentaDeCobroRoute,
   CalculadoraNotasRoute: CalculadoraNotasRoute,
   EmprendedoresRoute: EmprendedoresRoute,
   HerramientasRoute: HerramientasRoute,
