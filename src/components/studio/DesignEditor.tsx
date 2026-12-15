@@ -1,12 +1,12 @@
 import {
   AlignCenter, AlignLeft, AlignRight, ArrowDownToLine, ArrowUpToLine, Bold, CaseUpper, ChevronDown, ChevronUp,
-  Copy, Download, Eye, EyeOff, FlipHorizontal2, FlipVertical2, ImagePlus, Italic, LayoutTemplate, Layers, Lock,
+  Copy, Download, Eraser, Eye, EyeOff, FlipHorizontal2, FlipVertical2, ImagePlus, Italic, LayoutTemplate, Layers, Lock,
   Maximize2, Minus, PaintBucket, Plus, Redo2, Search, Shapes, Sparkles, Trash2, Type, Underline, Undo2, Unlock, Upload, X,
   ZoomIn, ZoomOut,
 } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { uid, type DesignDoc, type DesignItem, type ShapeKind } from "./studio-model";
-import { FONTS, SHAPES, compressImage, designToPdf, ensureFonts, fontStack, renderDesign, shapePath, textHeight } from "./design-render";
+import { FONTS, SHAPES, compressImage, designToPdf, ensureFonts, fontStack, removeFlatBackground, renderDesign, shapePath, textHeight } from "./design-render";
 import { BG_COLORS, GRADIENTS, PALETTE, SIZES, STICKERS, TEMPLATES, TEMPLATE_CATS, TEXT_PRESETS, TEXT_STYLES, cloneDoc } from "./design-templates";
 import { DesignView, ItemView, bgCss, itemLabel } from "./DesignView";
 import { downloadDataUrl } from "./studio-export";
@@ -116,6 +116,9 @@ export function DesignEditor({ doc, onChange, onAiImage, onAiText, title }: Prop
   const [aiBusy, setAiBusy] = useState<"img" | "txt" | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [hq, setHq] = useState(true);
+  const [bgTol, setBgTol] = useState(40);
+  const [bgBusy, setBgBusy] = useState(false);
+  const [bgError, setBgError] = useState<string | null>(null);
 
   const docRef = useRef(doc);
   docRef.current = doc;
@@ -665,6 +668,21 @@ export function DesignEditor({ doc, onChange, onAiImage, onAiText, title }: Prop
                 {c === "none" ? "Original" : c === "rounded" ? "Esquinas redondeadas" : "Círculo"}
               </button>
             ))}
+          </Pop>
+          <Pop label="Quitar fondo" icon={<Eraser size={16} />}>
+            <p className="ds-pop-sub">Quita fondos lisos, de un solo color (por ejemplo, un producto sobre fondo blanco).</p>
+            <label className="ds-range">Sensibilidad <span>{bgTol}</span>
+              <input type="range" min={10} max={120} value={bgTol} onChange={(e) => setBgTol(Number(e.target.value))} />
+            </label>
+            <button className="ds-menu-item on" disabled={bgBusy || !img.src} onClick={async () => {
+              if (!img.src) return;
+              setBgBusy(true); setBgError(null);
+              try { patchSel({ src: await removeFlatBackground(img.src, bgTol) }); }
+              catch (e) { setBgError(e instanceof Error ? e.message : "No se pudo quitar el fondo"); }
+              finally { setBgBusy(false); }
+            }}>{bgBusy ? "Quitando…" : "Quitar fondo"}</button>
+            {bgError && <p className="ds-pop-sub" role="alert">{bgError}</p>}
+            <p className="ds-pop-sub">Si queda mal, deshaz con Ctrl+Z y prueba otra sensibilidad.</p>
           </Pop>
           <button className="ds-tb-btn" aria-label="Voltear horizontal" onClick={() => patchSel({ flipX: !img.flipX })}><FlipHorizontal2 size={17} /></button>
           <button className="ds-tb-btn" aria-label="Voltear vertical" onClick={() => patchSel({ flipY: !img.flipY })}><FlipVertical2 size={17} /></button>

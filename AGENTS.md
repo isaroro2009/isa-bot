@@ -51,3 +51,4 @@
 - askJson (src/lib/ai/stream-json.server.ts) uses Gemini directly with GOOGLE_AI_API_KEY when present and only falls back to the Lovable AI gateway otherwise.
 - IsaStudio's design editor (src/components/studio/DesignEditor.tsx) draws items in the DOM and exports through design-render.ts, which shares the shape paths and text line-breaking with the on-screen view, so downloads match the canvas; new item fields are optional so older designs keep opening.
 - /emprendedores y /prensa son páginas públicas con el estilo de /pro (pro.css); solo afirman funciones que existen y el contacto es un mailto, sin guardar datos.
+- IsaStudio's "Quitar fondo" (removeFlatBackground in design-render.ts) removes flat, single-color backgrounds in the browser by flood-filling from the image edges; no paid service, and Ctrl+Z restores the original.

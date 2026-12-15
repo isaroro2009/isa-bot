@@ -326,3 +326,60 @@ export function compressImage(file: File, maxSide = 1800): Promise<{ src: string
     img.src = url;
   });
 }
+
+/**
+ * Quita un fondo liso (de un solo color o casi) de una imagen, en el navegador.
+ * Toma el color del borde de la imagen y borra, desde los bordes hacia adentro,
+ * los píxeles parecidos; los cercanos al límite quedan semitransparentes.
+ * No usa servicios externos. Fotos con fondos complejos no quedan bien.
+ */
+export function removeFlatBackground(src: string, tolerance = 40): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      const w = img.naturalWidth, h = img.naturalHeight;
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      const ctx = c.getContext("2d");
+      if (!ctx || !w || !h) return reject(new Error("No se pudo leer la imagen"));
+      ctx.drawImage(img, 0, 0);
+      let data: ImageData;
+      try { data = ctx.getImageData(0, 0, w, h); } catch { return reject(new Error("Esta imagen no se puede editar aquí")); }
+      const px = data.data;
+      // Color de fondo: mediana de los píxeles del borde.
+      const rs: number[] = [], gs: number[] = [], bs: number[] = [];
+      const pushPx = (x: number, y: number) => { const i = (y * w + x) * 4; if (px[i + 3] > 0) { rs.push(px[i]); gs.push(px[i + 1]); bs.push(px[i + 2]); } };
+      const step = Math.max(1, Math.floor(Math.max(w, h) / 400));
+      for (let x = 0; x < w; x += step) { pushPx(x, 0); pushPx(x, h - 1); }
+      for (let y = 0; y < h; y += step) { pushPx(0, y); pushPx(w - 1, y); }
+      if (!rs.length) return resolve(src);
+      const med = (a: number[]) => a.sort((p, q) => p - q)[a.length >> 1];
+      const br = med(rs), bg = med(gs), bb = med(bs);
+      const hard = tolerance, soft = tolerance * 1.6;
+      const dist = (i: number) => Math.sqrt((px[i] - br) ** 2 + (px[i + 1] - bg) ** 2 + (px[i + 2] - bb) ** 2);
+      const seen = new Uint8Array(w * h);
+      const stack: number[] = [];
+      const seed = (x: number, y: number) => { const p = y * w + x; if (!seen[p]) { seen[p] = 1; stack.push(p); } };
+      for (let x = 0; x < w; x++) { seed(x, 0); seed(x, h - 1); }
+      for (let y = 0; y < h; y++) { seed(0, y); seed(w - 1, y); }
+      while (stack.length) {
+        const p = stack.pop()!;
+        const i = p * 4;
+        const d = px[i + 3] === 0 ? 0 : dist(i);
+        if (d > soft) continue;
+        if (d <= hard) px[i + 3] = 0;
+        else { px[i + 3] = Math.min(px[i + 3], Math.round(255 * (d - hard) / (soft - hard))); continue; }
+        const x = p % w, y = (p - x) / w;
+        if (x > 0) seed(x - 1, y);
+        if (x < w - 1) seed(x + 1, y);
+        if (y > 0) seed(x, y - 1);
+        if (y < h - 1) seed(x, y + 1);
+      }
+      ctx.putImageData(data, 0, 0);
+      resolve(c.toDataURL("image/png"));
+    };
+    img.onerror = () => reject(new Error("No se pudo leer la imagen"));
+    img.src = src;
+  });
+}
