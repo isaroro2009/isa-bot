@@ -210,6 +210,122 @@ export const TEMPLATES: Template[] = [
     ] },
   },
   {
+    key: "class-schedule", label: "Horario de clases", cat: "Planners",
+    doc: { w: 1754, h: 1240, bg: "#FBF8F3", items: [
+      T("Mi horario de clases", 80, 60, 1200, 84, { font: "Fraunces", weight: 600, color: PLUM }),
+      E("🎒", 1560, 50, 110),
+      S("rect", 80, 200, 200, 80, PLUM, { radius: 12 }),
+      T("Hora", 80, 222, 200, 34, { color: "#ffffff", align: "center" }),
+      ...DAYS.slice(0, 5).flatMap((d, i) => [
+        S("rect", 300 + i * 278, 200, 262, 80, i % 2 ? "#C8664A" : PLUM, { radius: 12 }),
+        T(d, 300 + i * 278, 222, 262, 34, { color: "#ffffff", align: "center" }),
+      ]),
+      ...Array.from({ length: 7 }, (_, r) => [
+        S("rect", 80, 300 + r * 126, 200, 110, "#F1E9F8", { radius: 12 }),
+        T(r === 3 ? "Descanso" : "__:__", 80, 336 + r * 126, 200, 32, { weight: 600, color: PLUM, align: "center" }),
+        ...Array.from({ length: 5 }, (_, c) => S("rect", 300 + c * 278, 300 + r * 126, 262, 110, r === 3 ? "#FFF3D6" : "#ffffff", { stroke: "#E3D8EE", strokeW: 3, radius: 12 })),
+      ]).flat(),
+    ] },
+  },
+  {
+    key: "planner-day", label: "Planner diario", cat: "Planners",
+    doc: { w: 1240, h: 1754, bg: "#FFFDF8", items: [
+      T("Hoy", 80, 70, 600, 110, { font: "Fraunces", weight: 600, color: "#173a3a" }),
+      T("Fecha: ______________", 80, 210, 700, 36, { weight: 400, color: "#5c706d" }),
+      E("☀️", 1030, 70, 120),
+      S("rect", 80, 300, 520, 640, "#E4F2EF", { radius: 20 }),
+      T("Lo más importante", 112, 330, 460, 40, { color: "#173a3a" }),
+      ...[0, 1, 2].map((i) => S("rect", 112, 420 + i * 150, 456, 110, "#ffffff", { radius: 14 })),
+      S("rect", 640, 300, 520, 1340, "#ffffff", { stroke: "#D6E7E3", strokeW: 3, radius: 20 }),
+      T("Horario", 672, 330, 460, 40, { color: "#173a3a" }),
+      ...Array.from({ length: 13 }, (_, i) => [
+        T(`${String(7 + i).padStart(2, "0")}:00`, 672, 420 + i * 92, 120, 28, { weight: 500, color: "#5c706d" }),
+        S("rect", 800, 448 + i * 92, 330, 2, "#D6E7E3"),
+      ]).flat(),
+      S("rect", 80, 980, 520, 300, "#FFF3D6", { radius: 20 }),
+      T("Agua y descansos", 112, 1010, 460, 40, { color: "#7a5a12" }),
+      ...Array.from({ length: 8 }, (_, i) => S("ellipse", 112 + i * 58, 1100, 44, 44, "#ffffff", { stroke: "#E7BF6A", strokeW: 4 })),
+      S("rect", 80, 1320, 520, 320, "#F1E9F8", { radius: 20 }),
+      T("Notas", 112, 1350, 460, 40, { color: PLUM }),
+    ] },
+  },
+  {
+    key: "habit-tracker", label: "Hábitos del mes", cat: "Planners",
+    doc: { w: 1754, h: 1240, bg: "#FBF8F3", items: [
+      T("Mis hábitos del mes", 80, 60, 1200, 84, { font: "Fraunces", weight: 600, color: PLUM }),
+      T("Mes: ______________", 80, 170, 700, 34, { weight: 400, color: "#7a7086" }),
+      E("🌱", 1560, 50, 110),
+      ...Array.from({ length: 31 }, (_, d) => T(String(d + 1), 420 + d * 40, 260, 40, 20, { weight: 600, color: "#7a7086", align: "center" })),
+      ...Array.from({ length: 8 }, (_, r) => [
+        S("rect", 80, 310 + r * 108, 320, 84, r % 2 ? "#F1E9F8" : "#E4F2EF", { radius: 12 }),
+        T(`Hábito ${r + 1}`, 104, 334 + r * 108, 280, 32, { weight: 500, color: INK }),
+        ...Array.from({ length: 31 }, (_, d) => S("rect", 424 + d * 40, 330 + r * 108, 32, 44, "#ffffff", { stroke: "#E3D8EE", strokeW: 2, radius: 8 })),
+      ]).flat(),
+    ] },
+  },
+  {
+    key: "month-goals", label: "Metas del mes", cat: "Planners",
+    doc: { w: 1080, h: 1350, bg: PLUM, bg2: "#2a1f3d", bgAngle: 160, items: [
+      T("Metas del mes", 80, 100, 740, 92, { font: "Fraunces", weight: 600, color: "#ffffff" }),
+      E("🎯", 870, 80, 120),
+      ...[0, 1, 2, 3].flatMap((i) => [
+        S("rect", 80, 300 + i * 240, 920, 200, "#ffffff", { opacity: 0.95, radius: 24 }),
+        T(`${i + 1}.`, 120, 330 + i * 240, 80, 56, { font: "Fraunces", weight: 600, color: TERRA }),
+        T("Escribe tu meta", 200, 340 + i * 240, 760, 40, { weight: 600, color: INK }),
+        T("¿Cómo la voy a lograr?", 200, 400 + i * 240, 760, 28, { weight: 400, color: "#7a7086" }),
+      ]),
+    ] },
+  },
+  {
+    key: "price-list", label: "Lista de precios", cat: "Negocios",
+    doc: { w: 1080, h: 1350, bg: PAPER, items: [
+      S("rect", 0, 0, 1080, 300, INK),
+      T("Nombre de tu negocio", 80, 80, 920, 76, { font: "Fraunces", weight: 600, color: "#ffffff" }),
+      T("LISTA DE PRECIOS", 80, 190, 920, 30, { color: GOLD, ls: 0.18 }),
+      ...Array.from({ length: 7 }, (_, i) => [
+        T(`Producto o servicio ${i + 1}`, 80, 380 + i * 120, 640, 40, { weight: 600 }),
+        T("Descripción corta", 80, 430 + i * 120, 640, 26, { weight: 400, color: "#7a7086" }),
+        T("$00.000", 760, 384 + i * 120, 240, 40, { weight: 700, color: TERRA, align: "right" }),
+        S("rect", 80, 476 + i * 120, 920, 2, "#E6DFD6"),
+      ]).flat(),
+      T("WhatsApp: 300 000 0000 · @tunegocio", 80, 1250, 920, 30, { weight: 500, color: "#5b5262", align: "center" }),
+    ] },
+  },
+  {
+    key: "content-calendar", label: "Calendario de contenido", cat: "Negocios",
+    doc: { w: 1754, h: 1240, bg: "#FFFDF8", items: [
+      T("Calendario de contenido", 80, 60, 1200, 84, { font: "Fraunces", weight: 600, color: INK }),
+      T("Semana del ____ al ____ · Redes: Instagram · TikTok · WhatsApp", 80, 170, 1400, 32, { weight: 400, color: "#7a7086" }),
+      E("📅", 1560, 50, 110),
+      ...DAYS.flatMap((d, i) => {
+        const x = 80 + (i % 4) * 406, y = 260 + Math.floor(i / 4) * 470;
+        return [
+          S("rect", x, y, 380, 440, "#ffffff", { stroke: "#E6DFD6", strokeW: 3, radius: 18 }),
+          S("rect", x, y, 380, 70, i % 2 ? TERRA : PLUM, { radius: 18 }),
+          T(d, x + 24, y + 16, 330, 36, { color: "#ffffff" }),
+          T("Tipo:  post · historia · reel", x + 24, y + 100, 330, 24, { weight: 500, color: "#7a7086" }),
+          T("Idea:", x + 24, y + 150, 330, 28, { weight: 600 }),
+          T("Texto:", x + 24, y + 260, 330, 28, { weight: 600 }),
+          T("Hora:", x + 24, y + 380, 330, 28, { weight: 600 }),
+        ];
+      }),
+      S("rect", 1298, 730, 376, 440, "#F1E9F8", { radius: 18 }),
+      T("Ideas guardadas", 1322, 756, 330, 36, { color: PLUM }),
+    ] },
+  },
+  {
+    key: "promo-post", label: "Oferta del día", cat: "Negocios",
+    doc: { w: 1080, h: 1080, bg: TERRA, bg2: "#8f3d27", bgAngle: 140, items: [
+      S("blob", 640, -120, 560, 560, GOLD, { opacity: 0.35 }),
+      T("OFERTA DE HOY", 90, 120, 900, 40, { color: "#FFE7C2", ls: 0.2 }),
+      T("2x1 en tu\nproducto favorito", 90, 200, 900, 110, { font: "Fraunces", weight: 600, color: "#ffffff", lh: 1.05 }),
+      S("rect", 90, 560, 420, 120, "#ffffff", { radius: 60 }),
+      T("Solo hasta las 6 p. m.", 90, 598, 420, 40, { weight: 700, color: TERRA, align: "center" }),
+      T("Escríbenos por WhatsApp · @tunegocio", 90, 900, 900, 40, { weight: 500, color: "#FFE7C2" }),
+      E("🛍️", 820, 740, 170),
+    ] },
+  },
+  {
     key: "slide-title", label: "Portada de presentación", cat: "Presentaciones",
     doc: { w: 1920, h: 1080, bg: PAPER, items: [
       S("rect", 1180, 0, 740, 1080, "#EFE6F6"),
