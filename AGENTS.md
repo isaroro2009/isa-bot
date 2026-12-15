@@ -50,3 +50,4 @@
 - Gallery categories live in a first-line "@isavideo {json}" header inside isa_videos.prompt (kind persona|negocio, business, site), parsed by listPublicVideos, so no schema change is needed; the gallery groups by the viewer's own videos, by person and by business.
 - askJson (src/lib/ai/stream-json.server.ts) uses Gemini directly with GOOGLE_AI_API_KEY when present and only falls back to the Lovable AI gateway otherwise.
 - IsaStudio's design editor (src/components/studio/DesignEditor.tsx) draws items in the DOM and exports through design-render.ts, which shares the shape paths and text line-breaking with the on-screen view, so downloads match the canvas; new item fields are optional so older designs keep opening.
+- /emprendedores y /prensa son páginas públicas con el estilo de /pro (pro.css); solo afirman funciones que existen y el contacto es un mailto, sin guardar datos.

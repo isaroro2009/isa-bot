@@ -15,8 +15,10 @@ import { Route as AppsRouteImport } from './routes/apps'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BibliotecaRouteImport } from './routes/biblioteca'
 import { Route as EmpresasRouteImport } from './routes/empresas'
+import { Route as EmprendedoresRouteImport } from './routes/emprendedores'
 import { Route as HerramientasRouteImport } from './routes/herramientas'
 import { Route as PitchRouteImport } from './routes/pitch'
+import { Route as PrensaRouteImport } from './routes/prensa'
 import { Route as PortafolioRouteImport } from './routes/portafolio'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -98,6 +100,11 @@ const BibliotecaRoute = BibliotecaRouteImport.update({
   path: '/biblioteca',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EmprendedoresRoute = EmprendedoresRouteImport.update({
+  id: '/emprendedores',
+  path: '/emprendedores',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EmpresasRoute = EmpresasRouteImport.update({
   id: '/empresas',
   path: '/empresas',
@@ -106,6 +113,11 @@ const EmpresasRoute = EmpresasRouteImport.update({
 const HerramientasRoute = HerramientasRouteImport.update({
   id: '/herramientas',
   path: '/herramientas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrensaRoute = PrensaRouteImport.update({
+  id: '/prensa',
+  path: '/prensa',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PitchRoute = PitchRouteImport.update({
@@ -418,8 +430,10 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/biblioteca': typeof BibliotecaRoute
   '/empresas': typeof EmpresasRoute
+  '/emprendedores': typeof EmprendedoresRoute
   '/herramientas': typeof HerramientasRoute
   '/pitch': typeof PitchRoute
+  '/prensa': typeof PrensaRoute
   '/portafolio': typeof PortafolioRoute
   '/privacidad': typeof PrivacidadRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -483,8 +497,10 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/biblioteca': typeof BibliotecaRoute
   '/empresas': typeof EmpresasRoute
+  '/emprendedores': typeof EmprendedoresRoute
   '/herramientas': typeof HerramientasRoute
   '/pitch': typeof PitchRoute
+  '/prensa': typeof PrensaRoute
   '/portafolio': typeof PortafolioRoute
   '/privacidad': typeof PrivacidadRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -549,8 +565,10 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/biblioteca': typeof BibliotecaRoute
   '/empresas': typeof EmpresasRoute
+  '/emprendedores': typeof EmprendedoresRoute
   '/herramientas': typeof HerramientasRoute
   '/pitch': typeof PitchRoute
+  '/prensa': typeof PrensaRoute
   '/portafolio': typeof PortafolioRoute
   '/privacidad': typeof PrivacidadRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -616,8 +634,10 @@ export interface FileRouteTypes {
     | '/auth'
     | '/biblioteca'
     | '/empresas'
+    | '/emprendedores'
     | '/herramientas'
     | '/pitch'
+    | '/prensa'
     | '/portafolio'
     | '/privacidad'
     | '/reset-password'
@@ -681,8 +701,10 @@ export interface FileRouteTypes {
     | '/auth'
     | '/biblioteca'
     | '/empresas'
+    | '/emprendedores'
     | '/herramientas'
     | '/pitch'
+    | '/prensa'
     | '/portafolio'
     | '/privacidad'
     | '/reset-password'
@@ -746,8 +768,10 @@ export interface FileRouteTypes {
     | '/auth'
     | '/biblioteca'
     | '/empresas'
+    | '/emprendedores'
     | '/herramientas'
     | '/pitch'
+    | '/prensa'
     | '/portafolio'
     | '/privacidad'
     | '/reset-password'
@@ -813,8 +837,10 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BibliotecaRoute: typeof BibliotecaRoute
   EmpresasRoute: typeof EmpresasRoute
+  EmprendedoresRoute: typeof EmprendedoresRoute
   HerramientasRoute: typeof HerramientasRoute
   PitchRoute: typeof PitchRoute
+  PrensaRoute: typeof PrensaRoute
   PortafolioRoute: typeof PortafolioRoute
   PrivacidadRoute: typeof PrivacidadRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -887,6 +913,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BibliotecaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/emprendedores': {
+      id: '/emprendedores'
+      path: '/emprendedores'
+      fullPath: '/emprendedores'
+      preLoaderRoute: typeof EmprendedoresRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/empresas': {
       id: '/empresas'
       path: '/empresas'
@@ -899,6 +932,13 @@ declare module '@tanstack/react-router' {
       path: '/herramientas'
       fullPath: '/herramientas'
       preLoaderRoute: typeof HerramientasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prensa': {
+      id: '/prensa'
+      path: '/prensa'
+      fullPath: '/prensa'
+      preLoaderRoute: typeof PrensaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pitch': {
@@ -1379,8 +1419,10 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BibliotecaRoute: BibliotecaRoute,
   EmpresasRoute: EmpresasRoute,
+  EmprendedoresRoute: EmprendedoresRoute,
   HerramientasRoute: HerramientasRoute,
   PitchRoute: PitchRoute,
+  PrensaRoute: PrensaRoute,
   PortafolioRoute: PortafolioRoute,
   PrivacidadRoute: PrivacidadRoute,
   ResetPasswordRoute: ResetPasswordRoute,

@@ -96,6 +96,8 @@ const COPY = {
     footLegal: "Legal",
     nav: [["Inicio", "hl-inicio"], ["Herramientas", "hl-ecosistema"], ["Ideas", "hl-valores"], ["Comunidad", "hl-comunidad"]] as Array<[string, string]>,
     portfolioLong: "Portafolio y libros",
+    forBusiness: "Para emprendedores",
+    press: "Prensa",
     studio: "IsaroroStudio",
     privacy: "Privacidad",
     terms: "Términos",
@@ -155,6 +157,8 @@ const COPY = {
     footLegal: "Legal",
     nav: [["Home", "hl-inicio"], ["Tools", "hl-ecosistema"], ["Ideas", "hl-valores"], ["Community", "hl-comunidad"]] as Array<[string, string]>,
     portfolioLong: "Portfolio and books",
+    forBusiness: "For small businesses",
+    press: "Press",
     studio: "IsaroroStudio",
     privacy: "Privacy",
     terms: "Terms",
@@ -363,6 +367,8 @@ export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], ex
         <div className="hl-foot-col">
           <h4>{c.footAbout}</h4>
           <Link to="/portafolio">{c.portfolioLong}</Link>
+          <Link to="/emprendedores">{c.forBusiness}</Link>
+          <Link to="/prensa">{c.press}</Link>
           <a href="https://isarorostudio.com" target="_blank" rel="noopener">{c.studio}</a>
         </div>
         <div className="hl-foot-col">
