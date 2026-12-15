@@ -241,8 +241,7 @@
 @media (max-width: 960px) { .cc-grid { grid-template-columns: 1fr; } .cc-side { position: static; } }
 @media (max-width: 560px) { .cc-row { grid-template-columns: 1fr 1fr; } .cc-row .cc-wide { grid-column: 1 / -1; } .cc-item { grid-template-columns: 1fr 60px 40px; } .cc-item .cc-desc { grid-column: 1 / -1; } .cc-doc { padding: 26px 22px; } }
 @media print {
-  @page { size: letter; margin: 18mm; }
-  body * { visibility: hidden; }
+  body:has(.cc-page) * { visibility: hidden; }
   .cc-doc, .cc-doc * { visibility: visible; }
   .cc-doc { position: absolute; inset: 0 0 auto 0; border: 0; box-shadow: none; padding: 0; font-size: 12pt; }
   .cc-noprint { display: none !important; }
