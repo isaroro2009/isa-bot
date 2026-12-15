@@ -29,6 +29,20 @@ function rescale(doc: DesignDoc, w: number, h: number): DesignDoc {
   };
 }
 
+/** Una plantilla de otro tamaño se centra y escala para que quepa entera en el cuadro del video. */
+function fitInto(d: DesignDoc, w: number, h: number): DesignDoc {
+  const s = Math.min(w / d.w, h / d.h);
+  const ox = (w - d.w * s) / 2, oy = (h - d.h * s) / 2;
+  return {
+    ...d, w, h,
+    items: d.items.map((it) => ({
+      ...it,
+      x: Math.round(it.x * s + ox), y: Math.round(it.y * s + oy), w: Math.round(it.w * s), h: Math.round(it.h * s),
+      ...(it.size ? { size: Math.round(it.size * s) } : {}), ...(it.strokeW ? { strokeW: Math.round(it.strokeW * s) } : {}),
+    })),
+  };
+}
+
 export function VideoEditor({ doc, onChange, onAiImage, onAiText, title }: Props) {
   const [active, setActive] = useState(doc.scenes[0]?.id ?? "");
   const [preview, setPreview] = useState(false);
@@ -130,7 +144,7 @@ export function VideoEditor({ doc, onChange, onAiImage, onAiText, title }: Props
           <button type="button" className="ve-btn" onClick={() => setExporting(true)}><Film size={16} /> Exportar</button>
         </div>
         <div className="ve-editor">
-          <DesignEditor key={scene.id} doc={scene.doc} onChange={(d) => patchScene(scene.id, { doc: { ...d, w: doc.w, h: doc.h } })} onAiImage={onAiImage} onAiText={onAiText} title={`${title} · escena ${idx + 1}`} />
+          <DesignEditor key={scene.id} doc={scene.doc} onChange={(d) => patchScene(scene.id, { doc: d.w === doc.w && d.h === doc.h ? d : fitInto(d, doc.w, doc.h) })} onAiImage={onAiImage} onAiText={onAiText} title={`${title} · escena ${idx + 1}`} />
         </div>
       </section>
 
