@@ -104,6 +104,8 @@ const COPY = {
     nav: [["Inicio", "hl-inicio"], ["Herramientas", "hl-ecosistema"], ["Ideas", "hl-valores"], ["Comunidad", "hl-comunidad"]] as Array<[string, string]>,
     portfolioLong: "Portafolio y libros",
     forBusiness: "Para emprendedores",
+    freeTools: "Herramientas gratis",
+    freeToolsNote: "¿Solo necesitas algo rápido? Prueba las herramientas gratis sin crear cuenta →",
     press: "Prensa",
     studio: "IsaroroStudio",
     privacy: "Privacidad",
@@ -170,6 +172,8 @@ const COPY = {
     nav: [["Home", "hl-inicio"], ["Tools", "hl-ecosistema"], ["Ideas", "hl-valores"], ["Community", "hl-comunidad"]] as Array<[string, string]>,
     portfolioLong: "Portfolio and books",
     forBusiness: "For small businesses",
+    freeTools: "Free tools",
+    freeToolsNote: "Just need something quick? Try the free tools, no account needed →",
     press: "Press",
     studio: "IsaroroStudio",
     privacy: "Privacy",
@@ -250,7 +254,7 @@ export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], ex
               </>
             )}
           </div>
-          {!signedIn && <p className="hl-free-note">{c.freeNote}</p>}
+          {!signedIn && <p className="hl-free-note">{c.freeNote} <Link to="/gratis" className="hl-free-link">{c.freeToolsNote}</Link></p>}
           <ul className="hl-facts" aria-label="IsaHaven">
             {c.facts(rows.length, toolCount).map((f) => <li key={f}>{f}</li>)}
           </ul>
@@ -423,6 +427,7 @@ export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], ex
         <div className="hl-foot-col">
           <h4>{c.footAbout}</h4>
           <Link to="/portafolio">{c.portfolioLong}</Link>
+          <Link to="/gratis">{c.freeTools}</Link>
           <Link to="/emprendedores">{c.forBusiness}</Link>
           <Link to="/prensa">{c.press}</Link>
           <a href="https://isarorostudio.com" target="_blank" rel="noopener">{c.studio}</a>
