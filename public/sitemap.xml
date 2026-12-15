@@ -4,6 +4,8 @@
   <url><loc>https://isarorostudio.com/pro</loc><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://isarorostudio.com/emprendedores</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://isarorostudio.com/prensa</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://isarorostudio.com/calculadora-notas</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://isarorostudio.com/calculadora-precios</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://isarorostudio.com/libros</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://isarorostudio.com/videos</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://isarorostudio.com/apps</loc><changefreq>daily</changefreq><priority>0.7</priority></url>

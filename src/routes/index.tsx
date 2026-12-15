@@ -79,6 +79,8 @@ const TOOL_ART: Record<string, string> = {
   "Studio de Escritura Creativa": artNotes,
   "IsaClass": artLibrary,
   "Máquina de creación de videojuegos": artGames,
+  "IsaAcademy": artGuide, "Calculadora de notas": artTasks, "Constructor de mini-apps": artAgent,
+  "Galería de apps": artGames, "Calculadora de precios": artRewards, "IsaHaven para negocios": artStudio, "Retos": artRewards,
 };
 import { IsaHavenVisualTour, TourRestartButton, TOUR_RESTART_EVENT } from "@/components/IsaHavenVisualTour";
 import "../isabot.css";
@@ -2726,6 +2728,7 @@ ${rows}
       art: string;
       premium?: boolean;
       isNew?: boolean;
+      keywords?: string[];
       open: () => void;
     }>;
   }> = [
@@ -2734,27 +2737,44 @@ ${rows}
       eyebrow: "Para planear, avanzar y descansar a tiempo.",
       en: { title: "Your day", eyebrow: "Plan, make progress and rest on time." },
       items: [
-        { title: "Mi Día con IsaBot", description: "Le cuentas qué quieres lograr hoy y armamos un plan sencillo.", en: { title: "My Day with IsaBot", description: "Tell IsaBot what you want to get done today and get a simple plan." }, icon: "", art: "orbit", open: () => openTool("myday") },
-        { title: "Gestor de Tareas", description: "Tus pendientes en orden. Cada tarea terminada suma IBC.", en: { title: "Task Manager", description: "Your to-dos in order. Every finished task earns IBC." }, icon: "", art: "tasks", open: () => openTool("tasks") },
-        { title: "Pomodoro 25/5", description: "25 minutos de foco y 5 de pausa, sin distracciones.", en: { title: "Pomodoro 25/5", description: "25 minutes of focus and a 5-minute break, no distractions." }, icon: "", art: "focus", premium: true, open: () => tryOpenPremium("pomodoro") },
+        { title: "Mi Día con IsaBot", description: "Le cuentas qué quieres lograr hoy y armamos un plan sencillo.", en: { title: "My Day with IsaBot", description: "Tell IsaBot what you want to get done today and get a simple plan." }, keywords: ["plan", "agenda", "horario", "organizar"], icon: "", art: "orbit", open: () => openTool("myday") },
+        { title: "Gestor de Tareas", description: "Tus pendientes en orden. Cada tarea terminada suma IBC.", en: { title: "Task Manager", description: "Your to-dos in order. Every finished task earns IBC." }, keywords: ["pendientes", "lista", "todo", "deberes"], icon: "", art: "tasks", open: () => openTool("tasks") },
+        { title: "Pomodoro 25/5", description: "25 minutos de foco y 5 de pausa, sin distracciones.", en: { title: "Pomodoro 25/5", description: "25 minutes of focus and a 5-minute break, no distractions." }, keywords: ["temporizador", "concentración", "timer", "focus"], icon: "", art: "focus", premium: true, open: () => tryOpenPremium("pomodoro") },
+        { title: "Notas Rápidas", description: "Anota una idea antes de que se te olvide.", en: { title: "Quick Notes", description: "Write down an idea before you forget it." }, keywords: ["apuntes", "ideas", "notas"], icon: "", art: "notes", open: () => openTool("notes") },
       ],
     },
     {
-      title: "Estudiar y crear",
-      eyebrow: "Para escribir, diseñar, leer y construir cosas propias.",
-      en: { title: "Study and create", eyebrow: "Write, design, read and build your own things." },
+      title: "Estudiar",
+      eyebrow: "Para aprender, repasar y llevar tus materias al día.",
+      en: { title: "Study", eyebrow: "Learn, review and keep your subjects on track." },
       items: [
-        { title: "Máquina de creación de videojuegos", description: "Describe un juego con tus palabras y juégalo en segundos. Luego lo ajustas, lo descargas o lo publicas.", en: { title: "Game Making Machine", description: "Describe a game in your own words and play it in seconds. Then tweak it, download it or publish it." }, icon: "", art: "studio", isNew: true, open: () => openApp("/maquina-videojuegos", "isahaven-juegos") },
-        { title: "Proyectos con IsaBot", description: "Un espacio por proyecto, con sus propias instrucciones y memoria.", en: { title: "Projects with IsaBot", description: "One space per project, with its own instructions and memory." }, icon: "", art: "notes", open: () => { window.location.href = "/proyectos"; } },
-        { title: "IsaClass", description: "El aula conectada: cursos, tareas, cuadernos y mensajes con profesores.", en: { description: "A connected classroom: courses, assignments, notebooks and teacher messages." }, icon: "", art: "museum", open: () => { window.open("https://rhema-rhetoric-learning-hub.lovable.app", "_blank", "noopener,noreferrer"); } },
-        { title: "IsaVideo Studio", description: "Videos profesionales de 1 a 5 minutos, con guion, voz y música.", en: { description: "Professional 1 to 5 minute videos with a script, voice and music." }, icon: "", art: "studio", open: () => { if (needAuth()) return; window.open("/videos", "isavideo", "noopener"); } },
-        { title: "Studio de Escritura Creativa", description: "Escribe tus historias, ilústralas y sácalas en PDF.", en: { title: "Creative Writing Studio", description: "Write your stories, illustrate them and export a PDF." }, icon: "", art: "notes", open: () => openApp("/escritura", "isahaven-escritura") },
-        { title: "IsaStudio", description: "Posts, presentaciones, pósters y documentos con plantillas.", en: { description: "Posts, slides, posters and documents from templates." }, icon: "", art: "palette", open: () => openApp("/studio", "isahaven-studio") },
-        { title: "Herramientas Recomendadas", description: "Apps que uso y recomiendo para estudiar, crear y emprender.", en: { title: "Recommended Tools", description: "Apps I use and recommend for studying, creating and building." }, icon: "", art: "palette", open: () => { window.location.href = "/herramientas"; } },
-        { title: "Outlines para Procreate", description: "Bocetos listos para colorear en tu tableta.", en: { title: "Procreate Outlines", description: "Sketches ready to color on your tablet." }, icon: "", art: "outline", premium: true, open: () => tryOpenPremium("outlines") },
-        { title: "Paletas de Colores", description: "Combinaciones de color para tus diseños.", en: { title: "Color Palettes", description: "Color combinations for your designs." }, icon: "", art: "palette", open: () => openTool("palette") },
-        { title: "Notas Rápidas", description: "Anota una idea antes de que se te olvide.", en: { title: "Quick Notes", description: "Write down an idea before you forget it." }, icon: "", art: "notes", open: () => openTool("notes") },
-        { title: "Biblioteca Virtual", description: "Tus libros y lecturas, con notas y un diario de lectura.", en: { title: "Virtual Library", description: "Your books and reading, with notes and a reading journal." }, icon: "", art: "museum", open: () => { window.location.href = "/biblioteca"; } },
+        { title: "IsaClass", description: "El aula conectada: cursos, tareas, asistencia, notas y apuntes con IA.", en: { description: "A connected classroom: courses, assignments, attendance, grades and AI notes." }, keywords: ["colegio", "clases", "profesor", "escuela", "aula"], icon: "", art: "museum", open: () => { window.open("https://isaclass.lovable.app", "_blank", "noopener,noreferrer"); } },
+        { title: "IsaAcademy", description: "Rutas de aprendizaje de IA y tecnología, con quiz, XP y racha diaria.", en: { description: "AI and tech learning paths with quizzes, XP and a daily streak." }, keywords: ["cursos", "aprender", "programación", "quiz"], icon: "", art: "guide", isNew: true, open: () => openApp("/academy", "isahaven-academy") },
+        { title: "Calculadora de notas", description: "Saca tu promedio y cuánto necesitas en lo que falta para pasar.", en: { title: "Grade Calculator", description: "Get your average and what you need on what's left to pass." }, keywords: ["promedio", "nota", "pasar", "examen", "materia", "calificación"], icon: "", art: "tasks", isNew: true, open: () => { window.location.href = "/calculadora-notas"; } },
+        { title: "Biblioteca Virtual", description: "Tus libros y lecturas, con notas y un diario de lectura.", en: { title: "Virtual Library", description: "Your books and reading, with notes and a reading journal." }, keywords: ["libros", "leer", "lectura"], icon: "", art: "museum", open: () => { window.location.href = "/biblioteca"; } },
+        { title: "Proyectos con IsaBot", description: "Un espacio por proyecto, con sus propias instrucciones y memoria.", en: { title: "Projects with IsaBot", description: "One space per project, with its own instructions and memory." }, keywords: ["trabajo", "tarea larga", "memoria"], icon: "", art: "notes", open: () => { window.location.href = "/proyectos"; } },
+      ],
+    },
+    {
+      title: "Crear",
+      eyebrow: "Para diseñar, escribir y hacer videos con tu estilo.",
+      en: { title: "Create", eyebrow: "Design, write and make videos in your own style." },
+      items: [
+        { title: "IsaStudio", description: "Posts, planners, presentaciones y documentos con plantillas.", en: { description: "Posts, planners, slides and documents from templates." }, keywords: ["diseño", "canva", "post", "instagram", "flyer", "planner", "presentación", "quitar fondo"], icon: "", art: "palette", open: () => openApp("/studio", "isahaven-studio") },
+        { title: "IsaVideo Studio", description: "Videos profesionales de 1 a 5 minutos, con guion, voz y música.", en: { description: "Professional 1 to 5 minute videos with a script, voice and music." }, keywords: ["video", "reel", "tiktok", "youtube", "voz"], icon: "", art: "studio", open: () => { if (needAuth()) return; window.open("/videos", "isavideo", "noopener"); } },
+        { title: "Studio de Escritura Creativa", description: "Escribe tus historias, ilústralas y sácalas en PDF.", en: { title: "Creative Writing Studio", description: "Write your stories, illustrate them and export a PDF." }, keywords: ["cuento", "historia", "libro", "escribir", "kdp"], icon: "", art: "notes", open: () => openApp("/escritura", "isahaven-escritura") },
+        { title: "Paletas de Colores", description: "Combinaciones de color para tus diseños.", en: { title: "Color Palettes", description: "Color combinations for your designs." }, keywords: ["colores", "diseño"], icon: "", art: "palette", open: () => openTool("palette") },
+        { title: "Outlines para Procreate", description: "Bocetos listos para colorear en tu tableta.", en: { title: "Procreate Outlines", description: "Sketches ready to color on your tablet." }, keywords: ["dibujo", "colorear", "ipad"], icon: "", art: "outline", premium: true, open: () => tryOpenPremium("outlines") },
+      ],
+    },
+    {
+      title: "Construir con IA",
+      eyebrow: "Para hacer juegos y apps describiéndolos con tus palabras.",
+      en: { title: "Build with AI", eyebrow: "Make games and apps by describing them in your own words." },
+      items: [
+        { title: "Máquina de creación de videojuegos", description: "Describe un juego con tus palabras y juégalo en segundos. Luego lo ajustas, lo descargas o lo publicas.", en: { title: "Game Making Machine", description: "Describe a game in your own words and play it in seconds. Then tweak it, download it or publish it." }, keywords: ["juego", "videojuego", "game"], icon: "", art: "studio", isNew: true, open: () => openApp("/maquina-videojuegos", "isahaven-juegos") },
+        { title: "Constructor de mini-apps", description: "Describe una herramienta y IsaBot la construye con vista previa en vivo.", en: { title: "Mini-app Builder", description: "Describe a tool and IsaBot builds it with a live preview." }, keywords: ["app", "programar", "código", "herramienta"], icon: "", art: "agent", open: () => openApp("/constructor", "isahaven-constructor") },
+        { title: "Galería de apps", description: "Juega y usa las apps que publica la comunidad, y haz tu propia versión.", en: { title: "App Gallery", description: "Play and use apps the community publishes, and remix them." }, keywords: ["juegos", "comunidad", "remix"], icon: "", art: "orbit", open: () => { window.location.href = "/apps"; } },
       ],
     },
     {
@@ -2762,9 +2782,19 @@ ${rows}
       eyebrow: "Para que IsaBot haga el trabajo pesado y tú revises.",
       en: { title: "Research with AI", eyebrow: "IsaBot does the heavy lifting; you review." },
       items: [
-        { title: "Agente Autónomo PDF", description: "Le das un tema y te entrega un documento completo en PDF.", en: { title: "PDF Agent", description: "Give it a topic and get back a complete PDF document." }, icon: "", art: "agent", open: () => openTool("ibcagent") },
-        { title: "Guía de IA Responsable", description: "Cómo usar la IA con criterio: qué pedirle y qué revisar.", en: { title: "Responsible AI Guide", description: "How to use AI with good judgment: what to ask and what to check." }, icon: "", art: "guide", open: () => openTool("aiguide") },
-        { title: "IsaBrowser autónomo", description: "IsaBot busca y lee páginas por ti hasta encontrar la respuesta.", en: { title: "IsaBrowser", description: "IsaBot searches and reads pages for you until it finds the answer." }, icon: "", art: "guide", open: () => { if (needAuth()) return; setDashboardOpen(false); setBrowserOpen(true); } },
+        { title: "Agente Autónomo PDF", description: "Le das un tema y te entrega un documento completo en PDF.", en: { title: "PDF Agent", description: "Give it a topic and get back a complete PDF document." }, keywords: ["informe", "documento", "trabajo escrito", "pdf"], icon: "", art: "agent", open: () => openTool("ibcagent") },
+        { title: "IsaBrowser autónomo", description: "IsaBot busca y lee páginas por ti hasta encontrar la respuesta.", en: { title: "IsaBrowser", description: "IsaBot searches and reads pages for you until it finds the answer." }, keywords: ["buscar", "internet", "web", "navegador"], icon: "", art: "guide", open: () => { if (needAuth()) return; setDashboardOpen(false); setBrowserOpen(true); } },
+        { title: "Guía de IA Responsable", description: "Cómo usar la IA con criterio: qué pedirle y qué revisar.", en: { title: "Responsible AI Guide", description: "How to use AI with good judgment: what to ask and what to check." }, keywords: ["seguridad", "ética", "consejos"], icon: "", art: "guide", open: () => openTool("aiguide") },
+      ],
+    },
+    {
+      title: "Emprender",
+      eyebrow: "Para vender lo que haces y darlo a conocer.",
+      en: { title: "Build a business", eyebrow: "Sell what you make and get the word out." },
+      items: [
+        { title: "Calculadora de precios", description: "Pon tus costos y la ganancia que quieres, y te dice a cuánto vender.", en: { title: "Price Calculator", description: "Enter your costs and the profit you want, and it tells you what to charge." }, keywords: ["precio", "vender", "costos", "ganancia", "negocio", "iva"], icon: "", art: "rewards", isNew: true, open: () => { window.location.href = "/calculadora-precios"; } },
+        { title: "IsaHaven para negocios", description: "Cómo usar IsaStudio, IsaVideo e IsaBot para las redes de tu negocio.", en: { title: "IsaHaven for business", description: "How to use IsaStudio, IsaVideo and IsaBot for your business's social media." }, keywords: ["emprendedor", "agencia", "redes", "marketing"], icon: "", art: "studio", open: () => { window.location.href = "/emprendedores"; } },
+        { title: "Herramientas Recomendadas", description: "Apps que uso y recomiendo para estudiar, crear y emprender.", en: { title: "Recommended Tools", description: "Apps I use and recommend for studying, creating and building." }, keywords: ["apps", "recomendaciones"], icon: "", art: "palette", open: () => { window.location.href = "/herramientas"; } },
       ],
     },
     {
@@ -2772,10 +2802,11 @@ ${rows}
       eyebrow: "Para compartir lo que haces y celebrar lo que logras.",
       en: { title: "Community and rewards", eyebrow: "Share what you make and celebrate what you achieve." },
       items: [
-        { title: "IsaSpace", description: "La comunidad: comparte proyectos y avances, y colabora.", en: { description: "The community: share projects and progress, and collaborate." }, icon: "", art: "orbit", open: () => openApp("/isaspace", "isahaven-space") },
-        { title: "IsaMuseum", description: "Exhibe tus certificados y logros.", en: { description: "Show off your certificates and achievements." }, icon: "", art: "museum", open: () => openApp("/museo", "isahaven-museo") },
-        { title: "Tienda de Recompensas", description: "Cambia tus IsaBot Coins por premios.", en: { title: "Rewards Store", description: "Trade your IsaBot Coins for prizes." }, icon: "", art: "rewards", open: () => openApp("/recompensas", "isahaven-tienda") },
-        { title: "Portal de Padres", description: "Acompañamiento para familias, sin leer las conversaciones.", en: { title: "Parent Portal", description: "Support for families, without reading conversations." }, icon: "", art: "parents", open: () => openApp("/padres", "isabot-padres") },
+        { title: "IsaSpace", description: "La comunidad: comparte proyectos y avances, y colabora.", en: { description: "The community: share projects and progress, and collaborate." }, keywords: ["comunidad", "publicar", "compartir"], icon: "", art: "orbit", open: () => openApp("/isaspace", "isahaven-space") },
+        { title: "Retos", description: "Retos del mes para crear juegos, cuentos y videos, con votación de la comunidad.", en: { title: "Challenges", description: "Monthly challenges to make games, stories and videos, voted by the community." }, keywords: ["concurso", "hackathon", "reto"], icon: "", art: "rewards", open: () => { window.location.href = "/retos"; } },
+        { title: "IsaMuseum", description: "Exhibe tus certificados y logros.", en: { description: "Show off your certificates and achievements." }, keywords: ["certificados", "logros", "diplomas"], icon: "", art: "museum", open: () => openApp("/museo", "isahaven-museo") },
+        { title: "Tienda de Recompensas", description: "Cambia tus IsaBot Coins por premios.", en: { title: "Rewards Store", description: "Trade your IsaBot Coins for prizes." }, keywords: ["monedas", "ibc", "premios"], icon: "", art: "rewards", open: () => openApp("/recompensas", "isahaven-tienda") },
+        { title: "Portal de Padres", description: "Acompañamiento para familias, sin leer las conversaciones.", en: { title: "Parent Portal", description: "Support for families, without reading conversations." }, keywords: ["familia", "papás", "control parental"], icon: "", art: "parents", open: () => openApp("/padres", "isabot-padres") },
       ],
     },
   ];

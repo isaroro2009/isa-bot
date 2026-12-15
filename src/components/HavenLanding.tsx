@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, ArrowUpRight, MessageCircle } from "lucide-react";
+import { ArrowRight, ArrowUpRight, MessageCircle, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { BRAINS } from "@/lib/brains";
@@ -18,6 +18,8 @@ type LandingItem = {
   img?: string;
   locked?: boolean;
   isNew?: boolean;
+  /** Palabras extra para el buscador (sinónimos). */
+  keywords?: string[];
   open: () => void;
 };
 
@@ -73,6 +75,11 @@ const COPY = {
     open: "Abrir",
     pro: "PRO",
     newTag: "Nuevo",
+    searchLabel: "Buscar herramientas",
+    searchPlaceholder: "Busca una herramienta: video, tareas, notas, juegos…",
+    searchCount: (n: number) => (n === 1 ? "1 herramienta" : `${n} herramientas`),
+    searchEmpty: "No encontré herramientas con esa palabra. Prueba con otra, o pídeselo a IsaBot.",
+    searchClear: "Borrar búsqueda",
     modelsEyebrow: "Modelos de IA",
     modelsTitle: "Con quién habla IsaBot",
     modelsSub: "IsaBot responde con modelos reales de Google, OpenAI y Anthropic. Cada uno tiene su mascota, para que siempre sepas cuál te está respondiendo.",
@@ -134,6 +141,11 @@ const COPY = {
     open: "Open",
     pro: "PRO",
     newTag: "New",
+    searchLabel: "Search tools",
+    searchPlaceholder: "Search a tool: video, tasks, notes, games…",
+    searchCount: (n: number) => (n === 1 ? "1 tool" : `${n} tools`),
+    searchEmpty: "No tools match that word. Try another one, or ask IsaBot.",
+    searchClear: "Clear search",
     modelsEyebrow: "AI models",
     modelsTitle: "Who IsaBot talks with",
     modelsSub: "IsaBot answers with real models from Google, OpenAI and Anthropic. Each one has its own mascot, so you always know which one is answering.",
@@ -168,12 +180,41 @@ const COPY = {
 
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 const pad = (n: number) => String(n).padStart(2, "0");
+const normalize = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 
 export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], extra, actions, signedIn = false, isPremium = false, onTour }: Props) {
   const { lang } = useI18n();
   const c = COPY[lang];
   const en = lang === "en";
   const toolCount = rows.reduce((n, r) => n + r.items.length, 0);
+  const [query, setQuery] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || el?.closest("input, textarea, [contenteditable='true']")) return;
+      e.preventDefault();
+      searchRef.current?.focus();
+      searchRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  const q = normalize(query);
+  const shownRows = useMemo(() => {
+    if (!q) return rows;
+    const words = q.split(/\s+/).filter(Boolean);
+    return rows
+      .map((row) => ({
+        ...row,
+        items: row.items.filter((item) => {
+          const hay = normalize([item.title, item.description, item.en?.title, item.en?.description, row.title, row.en?.title, ...(item.keywords ?? [])].filter(Boolean).join(" "));
+          return words.every((w) => hay.includes(w));
+        }),
+      }))
+      .filter((row) => row.items.length > 0);
+  }, [rows, q]);
+  const shownCount = shownRows.reduce((n, r) => n + r.items.length, 0);
 
   return (
     <div className="hl">
@@ -226,7 +267,22 @@ export function HavenLanding({ mascotUrl, onTalk, onPlan, onSpace, rows = [], ex
           <h2>{c.ecoTitle}</h2>
           <p className="hl-sub">{c.ecoSub}</p>
         </div>
-        {rows.map((row, i) => {
+        <div className="hl-search" role="search">
+          <Search aria-hidden="true" />
+          <input
+            ref={searchRef}
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={c.searchPlaceholder}
+            aria-label={c.searchLabel}
+          />
+          {query && <button type="button" className="hl-search-clear" onClick={() => { setQuery(""); searchRef.current?.focus(); }} aria-label={c.searchClear}><X /></button>}
+          <kbd aria-hidden="true">/</kbd>
+        </div>
+        {q && <p className="hl-search-count" aria-live="polite">{shownCount ? c.searchCount(shownCount) : c.searchEmpty}</p>}
+        {shownRows.map((row) => {
+          const i = rows.findIndex((r) => r.title === row.title);
           const title = (en && row.en?.title) || row.title;
           const eyebrow = (en && row.en?.eyebrow) || row.eyebrow;
           return (

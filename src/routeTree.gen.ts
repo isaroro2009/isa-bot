@@ -15,6 +15,8 @@ import { Route as AppsRouteImport } from './routes/apps'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BibliotecaRouteImport } from './routes/biblioteca'
 import { Route as EmpresasRouteImport } from './routes/empresas'
+import { Route as CalculadoraPreciosRouteImport } from './routes/calculadora-precios'
+import { Route as CalculadoraNotasRouteImport } from './routes/calculadora-notas'
 import { Route as EmprendedoresRouteImport } from './routes/emprendedores'
 import { Route as HerramientasRouteImport } from './routes/herramientas'
 import { Route as PitchRouteImport } from './routes/pitch'
@@ -103,6 +105,16 @@ const BibliotecaRoute = BibliotecaRouteImport.update({
 const EmprendedoresRoute = EmprendedoresRouteImport.update({
   id: '/emprendedores',
   path: '/emprendedores',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalculadoraNotasRoute = CalculadoraNotasRouteImport.update({
+  id: '/calculadora-notas',
+  path: '/calculadora-notas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalculadoraPreciosRoute = CalculadoraPreciosRouteImport.update({
+  id: '/calculadora-precios',
+  path: '/calculadora-precios',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EmpresasRoute = EmpresasRouteImport.update({
@@ -430,6 +442,8 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/biblioteca': typeof BibliotecaRoute
   '/empresas': typeof EmpresasRoute
+  '/calculadora-precios': typeof CalculadoraPreciosRoute
+  '/calculadora-notas': typeof CalculadoraNotasRoute
   '/emprendedores': typeof EmprendedoresRoute
   '/herramientas': typeof HerramientasRoute
   '/pitch': typeof PitchRoute
@@ -497,6 +511,8 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/biblioteca': typeof BibliotecaRoute
   '/empresas': typeof EmpresasRoute
+  '/calculadora-precios': typeof CalculadoraPreciosRoute
+  '/calculadora-notas': typeof CalculadoraNotasRoute
   '/emprendedores': typeof EmprendedoresRoute
   '/herramientas': typeof HerramientasRoute
   '/pitch': typeof PitchRoute
@@ -565,6 +581,8 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/biblioteca': typeof BibliotecaRoute
   '/empresas': typeof EmpresasRoute
+  '/calculadora-precios': typeof CalculadoraPreciosRoute
+  '/calculadora-notas': typeof CalculadoraNotasRoute
   '/emprendedores': typeof EmprendedoresRoute
   '/herramientas': typeof HerramientasRoute
   '/pitch': typeof PitchRoute
@@ -634,6 +652,8 @@ export interface FileRouteTypes {
     | '/auth'
     | '/biblioteca'
     | '/empresas'
+    | '/calculadora-precios'
+    | '/calculadora-notas'
     | '/emprendedores'
     | '/herramientas'
     | '/pitch'
@@ -701,6 +721,8 @@ export interface FileRouteTypes {
     | '/auth'
     | '/biblioteca'
     | '/empresas'
+    | '/calculadora-precios'
+    | '/calculadora-notas'
     | '/emprendedores'
     | '/herramientas'
     | '/pitch'
@@ -768,6 +790,8 @@ export interface FileRouteTypes {
     | '/auth'
     | '/biblioteca'
     | '/empresas'
+    | '/calculadora-precios'
+    | '/calculadora-notas'
     | '/emprendedores'
     | '/herramientas'
     | '/pitch'
@@ -837,6 +861,8 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BibliotecaRoute: typeof BibliotecaRoute
   EmpresasRoute: typeof EmpresasRoute
+  CalculadoraPreciosRoute: typeof CalculadoraPreciosRoute
+  CalculadoraNotasRoute: typeof CalculadoraNotasRoute
   EmprendedoresRoute: typeof EmprendedoresRoute
   HerramientasRoute: typeof HerramientasRoute
   PitchRoute: typeof PitchRoute
@@ -918,6 +944,20 @@ declare module '@tanstack/react-router' {
       path: '/emprendedores'
       fullPath: '/emprendedores'
       preLoaderRoute: typeof EmprendedoresRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calculadora-notas': {
+      id: '/calculadora-notas'
+      path: '/calculadora-notas'
+      fullPath: '/calculadora-notas'
+      preLoaderRoute: typeof CalculadoraNotasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calculadora-precios': {
+      id: '/calculadora-precios'
+      path: '/calculadora-precios'
+      fullPath: '/calculadora-precios'
+      preLoaderRoute: typeof CalculadoraPreciosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/empresas': {
@@ -1419,6 +1459,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BibliotecaRoute: BibliotecaRoute,
   EmpresasRoute: EmpresasRoute,
+  CalculadoraPreciosRoute: CalculadoraPreciosRoute,
+  CalculadoraNotasRoute: CalculadoraNotasRoute,
   EmprendedoresRoute: EmprendedoresRoute,
   HerramientasRoute: HerramientasRoute,
   PitchRoute: PitchRoute,
