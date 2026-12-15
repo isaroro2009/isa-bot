@@ -80,7 +80,7 @@ const TOOL_ART: Record<string, string> = {
   "IsaClass": artLibrary,
   "Máquina de creación de videojuegos": artGames,
   "IsaAcademy": artGuide, "Herramientas para profes": artTasks, "Calculadora de notas": artTasks, "Constructor de mini-apps": artAgent,
-  "Galería de apps": artGames, "Calculadora de precios": artRewards, "IsaHaven para negocios": artStudio, "Retos": artRewards,
+  "Galería de apps": artGames, "Calculadora de precios": artRewards, "Código QR": artTasks, "IsaHaven para negocios": artStudio, "Retos": artRewards,
 };
 import { IsaHavenVisualTour, TourRestartButton, TOUR_RESTART_EVENT } from "@/components/IsaHavenVisualTour";
 import "../isabot.css";
@@ -2794,6 +2794,7 @@ ${rows}
       en: { title: "Build a business", eyebrow: "Sell what you make and get the word out." },
       items: [
         { title: "Calculadora de precios", description: "Pon tus costos y la ganancia que quieres, y te dice a cuánto vender.", en: { title: "Price Calculator", description: "Enter your costs and the profit you want, and it tells you what to charge." }, keywords: ["precio", "vender", "costos", "ganancia", "negocio", "iva"], icon: "", art: "rewards", isNew: true, open: () => { window.location.href = "/calculadora-precios"; } },
+        { title: "Código QR", description: "QR para tu WhatsApp, tu menú, tu página o el wifi del local, listo para imprimir.", en: { title: "QR Code", description: "A QR code for your WhatsApp, menu, website or shop wifi, ready to print." }, keywords: ["qr", "whatsapp", "menú", "wifi", "imprimir", "negocio"], icon: "", art: "rewards", isNew: true, open: () => { window.location.href = "/codigo-qr"; } },
         { title: "IsaHaven para negocios", description: "Cómo usar IsaStudio, IsaVideo e IsaBot para las redes de tu negocio.", en: { title: "IsaHaven for business", description: "How to use IsaStudio, IsaVideo and IsaBot for your business's social media." }, keywords: ["emprendedor", "agencia", "redes", "marketing"], icon: "", art: "studio", open: () => { window.location.href = "/emprendedores"; } },
         { title: "Herramientas Recomendadas", description: "Apps que uso y recomiendo para estudiar, crear y emprender.", en: { title: "Recommended Tools", description: "Apps I use and recommend for studying, creating and building." }, keywords: ["apps", "recomendaciones"], icon: "", art: "palette", open: () => { window.location.href = "/herramientas"; } },
       ],

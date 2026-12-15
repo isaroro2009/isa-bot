@@ -209,7 +209,7 @@ function ExportModal({ doc, title, onClose }: { doc: VideoDoc; title: string; on
     abort.current = new AbortController();
     try {
       const { blob, ext } = await exportVideo(doc, { music, onProgress: setProgress, signal: abort.current.signal });
-      const name = `${(title || "video").replace(/[^\p{L}\p{N}\s_-]+/gu, "").trim() || "video"}.${ext}`;
+      const name = `${(title || "video").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9\s_-]+/g, "").trim() || "video"}.${ext}`;
       setResult({ url: URL.createObjectURL(blob), name });
     } catch (e) {
       if ((e as Error).name !== "AbortError") setError(e instanceof Error ? e.message : "No se pudo exportar el video");
