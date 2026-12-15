@@ -79,7 +79,7 @@ const TOOL_ART: Record<string, string> = {
   "Studio de Escritura Creativa": artNotes,
   "IsaClass": artLibrary,
   "Máquina de creación de videojuegos": artGames,
-  "IsaAcademy": artGuide, "Calculadora de notas": artTasks, "Constructor de mini-apps": artAgent,
+  "IsaAcademy": artGuide, "Herramientas para profes": artTasks, "Calculadora de notas": artTasks, "Constructor de mini-apps": artAgent,
   "Galería de apps": artGames, "Calculadora de precios": artRewards, "IsaHaven para negocios": artStudio, "Retos": artRewards,
 };
 import { IsaHavenVisualTour, TourRestartButton, TOUR_RESTART_EVENT } from "@/components/IsaHavenVisualTour";
@@ -2749,6 +2749,7 @@ ${rows}
       en: { title: "Study", eyebrow: "Learn, review and keep your subjects on track." },
       items: [
         { title: "IsaClass", description: "El aula conectada: cursos, tareas, asistencia, notas y apuntes con IA.", en: { description: "A connected classroom: courses, assignments, attendance, grades and AI notes." }, keywords: ["colegio", "clases", "profesor", "escuela", "aula"], icon: "", art: "museum", open: () => { window.open("https://isaclass.lovable.app", "_blank", "noopener,noreferrer"); } },
+        { title: "Herramientas para profes", description: "Sorteo sin repetir, grupos al azar y temporizador para proyectar en clase.", en: { title: "Teacher Tools", description: "Random picker without repeats, random groups and a timer to project in class." }, keywords: ["sorteo", "grupos", "temporizador", "ruleta", "profesor", "docente", "aula"], icon: "", art: "tasks", isNew: true, open: () => { window.open("https://isaclass.lovable.app/herramientas", "_blank", "noopener,noreferrer"); } },
         { title: "IsaAcademy", description: "Rutas de aprendizaje de IA y tecnología, con quiz, XP y racha diaria.", en: { description: "AI and tech learning paths with quizzes, XP and a daily streak." }, keywords: ["cursos", "aprender", "programación", "quiz"], icon: "", art: "guide", isNew: true, open: () => openApp("/academy", "isahaven-academy") },
         { title: "Calculadora de notas", description: "Saca tu promedio y cuánto necesitas en lo que falta para pasar.", en: { title: "Grade Calculator", description: "Get your average and what you need on what's left to pass." }, keywords: ["promedio", "nota", "pasar", "examen", "materia", "calificación"], icon: "", art: "tasks", isNew: true, open: () => { window.location.href = "/calculadora-notas"; } },
         { title: "Biblioteca Virtual", description: "Tus libros y lecturas, con notas y un diario de lectura.", en: { title: "Virtual Library", description: "Your books and reading, with notes and a reading journal." }, keywords: ["libros", "leer", "lectura"], icon: "", art: "museum", open: () => { window.location.href = "/biblioteca"; } },
@@ -2760,7 +2761,7 @@ ${rows}
       eyebrow: "Para diseñar, escribir y hacer videos con tu estilo.",
       en: { title: "Create", eyebrow: "Design, write and make videos in your own style." },
       items: [
-        { title: "IsaStudio", description: "Posts, planners, presentaciones y documentos con plantillas.", en: { description: "Posts, planners, slides and documents from templates." }, keywords: ["diseño", "canva", "post", "instagram", "flyer", "planner", "presentación", "quitar fondo"], icon: "", art: "palette", open: () => openApp("/studio", "isahaven-studio") },
+        { title: "IsaStudio", description: "Posts, videos cortos, planners, presentaciones y documentos con plantillas.", en: { description: "Posts, short videos, planners, slides and documents from templates." }, keywords: ["diseño", "canva", "post", "instagram", "flyer", "planner", "presentación", "quitar fondo", "video", "reels", "tiktok", "historia"], icon: "", art: "palette", open: () => openApp("/studio", "isahaven-studio") },
         { title: "IsaVideo Studio", description: "Videos profesionales de 1 a 5 minutos, con guion, voz y música.", en: { description: "Professional 1 to 5 minute videos with a script, voice and music." }, keywords: ["video", "reel", "tiktok", "youtube", "voz"], icon: "", art: "studio", open: () => { if (needAuth()) return; window.open("/videos", "isavideo", "noopener"); } },
         { title: "Studio de Escritura Creativa", description: "Escribe tus historias, ilústralas y sácalas en PDF.", en: { title: "Creative Writing Studio", description: "Write your stories, illustrate them and export a PDF." }, keywords: ["cuento", "historia", "libro", "escribir", "kdp"], icon: "", art: "notes", open: () => openApp("/escritura", "isahaven-escritura") },
         { title: "Paletas de Colores", description: "Combinaciones de color para tus diseños.", en: { title: "Color Palettes", description: "Color combinations for your designs." }, keywords: ["colores", "diseño"], icon: "", art: "palette", open: () => openTool("palette") },
