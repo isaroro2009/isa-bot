@@ -18,6 +18,7 @@ import { Route as EmpresasRouteImport } from './routes/empresas'
 import { Route as CalculadoraPreciosRouteImport } from './routes/calculadora-precios'
 import { Route as CodigoQrRouteImport } from './routes/codigo-qr'
 import { Route as GratisRouteImport } from './routes/gratis'
+import { Route as PuenteRouteImport } from './routes/puente'
 import { Route as CuentaDeCobroRouteImport } from './routes/cuenta-de-cobro'
 import { Route as CalculadoraNotasRouteImport } from './routes/calculadora-notas'
 import { Route as EmprendedoresRouteImport } from './routes/emprendedores'
@@ -118,6 +119,11 @@ const CalculadoraNotasRoute = CalculadoraNotasRouteImport.update({
 const CuentaDeCobroRoute = CuentaDeCobroRouteImport.update({
   id: '/cuenta-de-cobro',
   path: '/cuenta-de-cobro',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PuenteRoute = PuenteRouteImport.update({
+  id: '/puente',
+  path: '/puente',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GratisRoute = GratisRouteImport.update({
@@ -463,6 +469,7 @@ export interface FileRoutesByFullPath {
   '/calculadora-precios': typeof CalculadoraPreciosRoute
   '/codigo-qr': typeof CodigoQrRoute
   '/gratis': typeof GratisRoute
+  '/puente': typeof PuenteRoute
   '/cuenta-de-cobro': typeof CuentaDeCobroRoute
   '/calculadora-notas': typeof CalculadoraNotasRoute
   '/emprendedores': typeof EmprendedoresRoute
@@ -535,6 +542,7 @@ export interface FileRoutesByTo {
   '/calculadora-precios': typeof CalculadoraPreciosRoute
   '/codigo-qr': typeof CodigoQrRoute
   '/gratis': typeof GratisRoute
+  '/puente': typeof PuenteRoute
   '/cuenta-de-cobro': typeof CuentaDeCobroRoute
   '/calculadora-notas': typeof CalculadoraNotasRoute
   '/emprendedores': typeof EmprendedoresRoute
@@ -608,6 +616,7 @@ export interface FileRoutesById {
   '/calculadora-precios': typeof CalculadoraPreciosRoute
   '/codigo-qr': typeof CodigoQrRoute
   '/gratis': typeof GratisRoute
+  '/puente': typeof PuenteRoute
   '/cuenta-de-cobro': typeof CuentaDeCobroRoute
   '/calculadora-notas': typeof CalculadoraNotasRoute
   '/emprendedores': typeof EmprendedoresRoute
@@ -682,6 +691,7 @@ export interface FileRouteTypes {
     | '/calculadora-precios'
     | '/codigo-qr'
     | '/gratis'
+    | '/puente'
     | '/cuenta-de-cobro'
     | '/calculadora-notas'
     | '/emprendedores'
@@ -754,6 +764,7 @@ export interface FileRouteTypes {
     | '/calculadora-precios'
     | '/codigo-qr'
     | '/gratis'
+    | '/puente'
     | '/cuenta-de-cobro'
     | '/calculadora-notas'
     | '/emprendedores'
@@ -826,6 +837,7 @@ export interface FileRouteTypes {
     | '/calculadora-precios'
     | '/codigo-qr'
     | '/gratis'
+    | '/puente'
     | '/cuenta-de-cobro'
     | '/calculadora-notas'
     | '/emprendedores'
@@ -900,6 +912,7 @@ export interface RootRouteChildren {
   CalculadoraPreciosRoute: typeof CalculadoraPreciosRoute
   CodigoQrRoute: typeof CodigoQrRoute
   GratisRoute: typeof GratisRoute
+  PuenteRoute: typeof PuenteRoute
   CuentaDeCobroRoute: typeof CuentaDeCobroRoute
   CalculadoraNotasRoute: typeof CalculadoraNotasRoute
   EmprendedoresRoute: typeof EmprendedoresRoute
@@ -997,6 +1010,13 @@ declare module '@tanstack/react-router' {
       path: '/cuenta-de-cobro'
       fullPath: '/cuenta-de-cobro'
       preLoaderRoute: typeof CuentaDeCobroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/puente': {
+      id: '/puente'
+      path: '/puente'
+      fullPath: '/puente'
+      preLoaderRoute: typeof PuenteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gratis': {
@@ -1522,6 +1542,7 @@ const rootRouteChildren: RootRouteChildren = {
   CalculadoraPreciosRoute: CalculadoraPreciosRoute,
   CodigoQrRoute: CodigoQrRoute,
   GratisRoute: GratisRoute,
+  PuenteRoute: PuenteRoute,
   CuentaDeCobroRoute: CuentaDeCobroRoute,
   CalculadoraNotasRoute: CalculadoraNotasRoute,
   EmprendedoresRoute: EmprendedoresRoute,

@@ -75,7 +75,7 @@ const TOOL_ART: Record<string, string> = {
   "Biblioteca Virtual": artLibrary, "Agente Autónomo PDF": artAgent, "Guía de IA Responsable": artGuide,
   "IsaBot Skills y Navegador": artSkills, "IsaSpace": artSpace, "IsaMuseum": artMuseum,
   "Tienda de Recompensas": artRewards, "Portal de Padres": artParents,
-  "IsaVideo Studio": artVideo, "IsaBrowser autónomo": artBrowser,
+  "IsaVideo Studio": artVideo, "IsaBrowser autónomo": artBrowser, "IsaPuente": artBrowser,
   "Studio de Escritura Creativa": artNotes,
   "IsaClass": artLibrary,
   "Máquina de creación de videojuegos": artGames,
@@ -2785,6 +2785,7 @@ ${rows}
       items: [
         { title: "Agente Autónomo PDF", description: "Le das un tema y te entrega un documento completo en PDF.", en: { title: "PDF Agent", description: "Give it a topic and get back a complete PDF document." }, keywords: ["informe", "documento", "trabajo escrito", "pdf"], icon: "", art: "agent", open: () => openTool("ibcagent") },
         { title: "IsaBrowser autónomo", description: "IsaBot busca y lee páginas por ti hasta encontrar la respuesta.", en: { title: "IsaBrowser", description: "IsaBot searches and reads pages for you until it finds the answer." }, keywords: ["buscar", "internet", "web", "navegador"], icon: "", art: "guide", open: () => { if (needAuth()) return; setDashboardOpen(false); setBrowserOpen(true); } },
+        { title: "IsaPuente", description: "Lleva un chat de ChatGPT, Claude o Gemini a otra IA, y pon a dos IAs a conversar.", en: { title: "IsaPuente", description: "Move a chat from ChatGPT, Claude or Gemini to another AI, and let two AIs talk." }, keywords: ["chatgpt", "claude", "gemini", "copilot", "migrar", "pasar chat", "trasladar", "conversación entre ias", "debate"], icon: "", art: "guide", isNew: true, open: () => { window.location.href = "/puente"; } },
         { title: "Guía de IA Responsable", description: "Cómo usar la IA con criterio: qué pedirle y qué revisar.", en: { title: "Responsible AI Guide", description: "How to use AI with good judgment: what to ask and what to check." }, keywords: ["seguridad", "ética", "consejos"], icon: "", art: "guide", open: () => openTool("aiguide") },
       ],
     },

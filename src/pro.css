@@ -247,3 +247,29 @@
   .cc-doc { position: absolute; inset: 0 0 auto 0; border: 0; box-shadow: none; padding: 0; font-size: 12pt; }
   .cc-noprint { display: none !important; }
 }
+
+/* IsaPuente */
+.pu-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; margin-top: 24px; }
+.pu-text { margin: 0; font-size: 15px; line-height: 1.55; }
+.pu-muted { color: var(--haven-muted); }
+.pu-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.pu-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; cursor: pointer; font: inherit; font-size: 14px; }
+.pu-btn:disabled { opacity: .5; cursor: default; }
+.pu-bookmarklet { display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; background: var(--haven-purple); color: #fff !important; font-weight: 600; text-decoration: none; cursor: grab; box-shadow: 0 6px 18px -8px var(--haven-purple); }
+.pu-bookmarklet::before { content: "⇱"; }
+.pu-dest { display: grid; gap: 8px; }
+.pu-dest .pro-btn { justify-content: space-between; }
+.calc-wrap select { padding: 10px 12px; border: 1px solid var(--haven-line); border-radius: 10px; background: var(--haven-surface); color: var(--haven-text); font: inherit; font-size: 15px; }
+.pu-talk { display: grid; gap: 24px; margin-top: 24px; }
+.pu-models { align-items: flex-end; }
+.pu-models .calc-field { flex: 1 1 180px; }
+.pu-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.pu-msg { max-width: 78%; padding: 14px 18px; border-radius: 16px; border: 1px solid var(--haven-line); background: var(--haven-surface); }
+.pu-msg.a { justify-self: start; border-bottom-left-radius: 4px; }
+.pu-msg.b { justify-self: end; border-bottom-right-radius: 4px; background: color-mix(in srgb, var(--haven-purple) 10%, var(--haven-surface)); }
+.pu-msg.err { border-color: #e0a3a3; }
+.pu-msg.wait { justify-self: center; color: var(--haven-muted); border-style: dashed; }
+.pu-msg strong { display: block; margin-bottom: 4px; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--haven-purple); }
+.pu-msg p { margin: 0; white-space: pre-wrap; line-height: 1.55; }
+.pu-msg small { display: block; margin-top: 6px; color: var(--haven-muted); }
+@media (max-width: 860px) { .pu-grid { grid-template-columns: 1fr; } .pu-msg { max-width: 100%; } }

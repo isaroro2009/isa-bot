@@ -57,3 +57,4 @@
 - /codigo-qr crea códigos QR (WhatsApp, enlace, wifi, texto) en el navegador con la librería qrcode; la clave del wifi nunca se guarda en localStorage.
 - /cuenta-de-cobro arma una cuenta de cobro en el navegador (valor en letras con src/lib/numero-a-letras.ts) y se guarda en PDF con window.print y una hoja de impresión; los datos solo quedan en localStorage.
 - /gratis reúne las herramientas públicas gratis (notas, precios, cuenta de cobro, QR y las del aula en isaClass).
+- /puente (IsaPuente) es pública: un marcador lee el chat abierto en ChatGPT, Claude o Gemini y lo copia al portapapeles (nada va a un servidor); la página arma el texto para pegar en otra IA. 'Que las IAs conversen' alterna dos modelos reales de brains.ts llamando a /api/chat con sesión, así que respeta sus límites y su aviso de modelo.
